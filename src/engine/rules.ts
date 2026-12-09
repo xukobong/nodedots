@@ -273,9 +273,11 @@ export function exportBreakageRule(
   for (const change of ctx.changes) {
     const baseFile = ctx.base.get(change.path);
     if (!baseFile || baseFile.exports.length === 0) continue;
-    const baseNames = new Set(baseFile.exports.map((exp) => exp.name));
+    // Importers name a default export "default", whatever its local name.
+    const importName = (exp: { name: string; isDefault: boolean }) => (exp.isDefault ? "default" : exp.name);
+    const baseNames = new Set(baseFile.exports.map(importName));
     const headFile = ctx.head.get(change.path);
-    const headNames = new Set((headFile?.exports ?? []).map((exp) => exp.name));
+    const headNames = new Set((headFile?.exports ?? []).map(importName));
     const removed = [...baseNames].filter((name) => !headNames.has(name));
     if (removed.length === 0) continue;
 
@@ -319,8 +321,8 @@ export function exportBreakageRule(
           },
           {
             path: change.path,
-            startLine: baseFile.exports.find((exp) => hit.names.includes(exp.name))?.line ?? 1,
-            endLine: baseFile.exports.find((exp) => hit.names.includes(exp.name))?.line ?? 1,
+            startLine: baseFile.exports.find((exp) => hit.names.includes(importName(exp)))?.line ?? 1,
+            endLine: baseFile.exports.find((exp) => hit.names.includes(importName(exp)))?.line ?? 1,
             origin: "rule",
             baseSide: true,
             note: "Base export that no longer exists in head.",

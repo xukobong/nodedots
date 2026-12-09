@@ -23,7 +23,8 @@ try {
  const archive=join(destination,packed[0].filename);
  const expected=["LICENSE","NOTICE","README.md","dist/build.json","dist/nodedots.cjs","package.json","verify-package.cjs"].sort();
  assert.deepEqual(packed[0].files.map(f=>f.path).sort(),expected,"Unexpected archive contents.");
- assert(packed[0].unpackedSize<500_000,"Bundle exceeds the release size budget.");
+ // The bundle includes the TypeScript parser (about 3.6 MB minified).
+ assert(packed[0].unpackedSize<5_000_000,"Bundle exceeds the release size budget.");
  const installation=join(temp,"installed");
  npm(["install","--prefix",installation,archive,"--ignore-scripts","--offline","--no-audit","--no-fund"]);
  const installed=join(installation,"node_modules/nodedots/dist/nodedots.cjs");

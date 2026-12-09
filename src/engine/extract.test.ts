@@ -1,0 +1,204 @@
+/**
+ * Syntax-aware extraction: cases that pattern matching got wrong, plus the
+ * shapes the TypeScript parser now recognizes.
+ */
+import { describe, expect, it } from "vitest";
+import { analyze } from "./index";
+import { extractFile, extractRoute, matchRoute } from "./extract";
+
+describe("extractFile", () => {
+  it("ignores code that only appears in comments, strings, and templates", () => {
+    const file = extractFile(
+      "lib/docs.ts",
+      [
+        "// fetch('/api/commented')",
+        "/* process.env.COMMENTED_SECRET */",
+        "export const sample = `fetch(\"/api/sample\"); import x from './y';`;",
+        "const label = \"process.env.IN_STRING\";",
+      ].join("\n"),
+    );
+    expect(file.fetches).toEqual([]);
+    expect(file.envRefs).toEqual([]);
+    expect(file.imports).toEqual([]);
+    expect(file.exports.map((exp) => exp.name)).toEqual(["sample"]);
+  });
+
+  it("does not treat lookalike identifiers as fetch or test calls", () => {
+    const file = extractFile(
+      "lib/form.ts",
+      "refetch('/api/x');\nsubmit('form');\nclient.fetch('/api/y');\nwindow.fetch('/api/z');\n",
+    );
+    expect(file.fetches.map((call) => call.url)).toEqual(["/api/z"]);
+    expect(file.testNames).toEqual([]);
+  });
+
+  it("reads the method from the same call only", () => {
+    const file = extractFile(
+      "lib/api.ts",
+      "fetch('/api/a');\nfetch('/api/b', { method: 'post' });\nfetch('/api/c', options);\n",
+    );
+    expect(file.fetches).toEqual([
+      { url: "/api/a", method: null, line: 1 },
+      { url: "/api/b", method: "POST", line: 2 },
+      { url: "/api/c", method: null, line: 3 },
+    ]);
+  });
+
+  it("keeps template substitutions as unknown segments", () => {
+    const file = extractFile("lib/team.ts", "fetch(`/api/team/${id}/members`);\n");
+    expect(file.fetches[0]?.url).toBe("/api/team/${}/members");
+    expect(matchRoute("/api/team/:id/members", "/api/team/${}/members")).toBe(true);
+    expect(matchRoute("/api/team/settings/members", "/api/team/${}/members")).toBe(true);
+    expect(matchRoute("/api/team/:id", "/api/team/${}/members")).toBe(false);
+  });
+
+  it("finds environment references in every access form", () => {
+    const file = extractFile(
+      "lib/env.ts",
+      [
+        "const a = process.env.API_KEY;",
+        "const b = process.env['DATABASE_URL'];",
+        "const { STRIPE_KEY, REGION: region } = process.env;",
+        "const c = import.meta.env.VITE_URL;",
+        "const d = process.env.lowercase;",
+      ].join("\n"),
+    );
+    expect(file.envRefs.map((ref) => [ref.name, ref.line])).toEqual([
+      ["API_KEY", 1],
+      ["DATABASE_URL", 2],
+      ["STRIPE_KEY", 3],
+      ["REGION", 3],
+      ["VITE_URL", 4],
+    ]);
+  });
+
+  it("records every export form", () => {
+    const file = extractFile(
+      "lib/mod.ts",
+      [
+        "export const a = 1, b = 2;",
+        "export const { c, d: [e] } = source;",
+        "export abstract class Base {}",
+        "export type Id = string;",
+        "export interface Shape {}",
+        "export enum Role { Admin }",
+        "export { f as g };",
+        "export default function Main() {}",
+      ].join("\n"),
+    );
+    expect(file.exports.map((exp) => [exp.name, exp.isDefault])).toEqual([
+      ["a", false],
+      ["b", false],
+      ["c", false],
+      ["e", false],
+      ["Base", false],
+      ["Id", false],
+      ["Shape", false],
+      ["Role", false],
+      ["g", false],
+      ["Main", true],
+    ]);
+  });
+
+  it("records anonymous defaults and CommonJS exports", () => {
+    expect(extractFile("a.ts", "export default () => 1;\n").exports).toEqual([
+      { name: "default", line: 1, isDefault: true },
+    ]);
+    const cjs = extractFile("b.cjs", "module.exports = { one, two: 2 };\nexports.three = 3;\nmodule.exports.four = 4;\n");
+    expect(cjs.exports.map((exp) => exp.name)).toEqual(["one", "two", "three", "four"]);
+  });
+
+  it("records named, type-only, re-exported, and required imports", () => {
+    const file = extractFile(
+      "app/page.tsx",
+      [
+        "import React, { useState as useLocal } from 'react';",
+        "import type { User } from '@/lib/user';",
+        "import * as db from './db';",
+        "import './side-effect.css';",
+        "export { helper } from './helpers';",
+        "const { parse } = require('./parse');",
+        "const lazy = import('./lazy');",
+        "const dynamic = import(path);",
+        "const legacy = require(name);",
+      ].join("\n"),
+    );
+    expect(file.imports.map((imp) => imp.specifier)).toEqual([
+      "react",
+      "@/lib/user",
+      "./db",
+      "./side-effect.css",
+      "./helpers",
+      "./parse",
+      "./lazy",
+    ]);
+    expect(file.namedImports.map((imp) => [imp.specifier, imp.names])).toEqual([
+      ["react", ["default", "useState"]],
+      ["@/lib/user", ["User"]],
+      ["./db", ["*"]],
+      ["./helpers", ["helper"]],
+      ["./parse", ["parse"]],
+    ]);
+    expect(file.dynamicLines).toEqual([8, 9]);
+  });
+
+  it("collects test names including modifiers", () => {
+    const file = extractFile(
+      "lib/a.test.ts",
+      "describe('suite', () => { it.only('one', () => {}); test.skip(`two`, () => {}); });\n",
+    );
+    expect(file.testNames).toEqual(["suite", "one", "two"]);
+  });
+
+  it("skips files the parser does not read", () => {
+    const file = extractFile("README.md", "fetch('/api/x') and process.env.SECRET");
+    expect(file.fetches).toEqual([]);
+    expect(file.envRefs).toEqual([]);
+  });
+
+  it("parses JSX in .js files and tolerates syntax errors", () => {
+    expect(extractFile("a.js", "export const A = () => <div>{process.env.FLAG}</div>;\n").envRefs).toHaveLength(1);
+    expect(extractFile("b.ts", "export const ok = 1;\nconst broken = (;\n").exports.map((exp) => exp.name)).toEqual([
+      "ok",
+    ]);
+  });
+});
+
+describe("extractRoute", () => {
+  it("reads function, const, and aliased handlers", () => {
+    const route = extractRoute(
+      "app/api/items/[id]/route.ts",
+      [
+        "// export function DELETE() {}",
+        "export async function GET() {}",
+        "export const POST = withAuth(handler);",
+        "export { handler as PUT };",
+        "export const dynamic = 'force-dynamic';",
+      ].join("\n"),
+    );
+    expect(route?.route).toBe("/api/items/:id");
+    expect(route?.methods).toEqual(["GET", "POST", "PUT"]);
+    expect(route?.methodLines).toEqual({ GET: 2, POST: 3, PUT: 4 });
+  });
+});
+
+describe("export breakage with default exports", () => {
+  it("flags a removed default export that is still imported", async () => {
+    const report = await analyze(
+      {
+        files: [{ path: "app/page.tsx", content: "import Button from '../lib/button';\nexport default Button;\n" }],
+        changes: [
+          {
+            path: "lib/button.tsx",
+            base: "export default function Button() { return null; }\n",
+            head: "export function Button() { return null; }\n",
+          },
+        ],
+      },
+      { enrichment: false },
+    );
+    const breakage = report.missing.filter((item) => item.ruleId === "EXPORT_BREAKAGE_001");
+    expect(breakage).toHaveLength(1);
+    expect(breakage[0]?.title).toContain("default");
+  });
+});

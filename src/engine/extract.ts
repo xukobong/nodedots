@@ -1,9 +1,13 @@
 /**
  * Static extraction without execution (docs/09).
- * Resolves relative paths and `@/` aliases within repository bounds.
- * Records unresolved imports and dynamic targets instead of pretending
- * they are absent. Heuristic patterns are documented where they appear.
+ * JavaScript and TypeScript files are read with the TypeScript parser
+ * (syntax only, no type checking), so comments, strings, and template text
+ * never produce matches. Import paths are resolved later by the graph.
+ * Unresolved imports and dynamic targets are recorded instead of being
+ * treated as absent. Prisma and `.env` inventories use line parsers.
  */
+
+import ts from "typescript";
 
 export interface ImportRef {
   specifier: string;
@@ -85,160 +89,311 @@ export function lineOf(content: string, index: number): number {
   return line;
 }
 
-/** Strip line/block comments. String contents are preserved (URLs live in strings). */
-export function stripComments(content: string): string {
-  return content
-    .replace(/\/\*[\s\S]*?\*\//g, (match) => "\n".repeat((match.match(/\n/g) ?? []).length))
-    .replace(/(^|[^\S\n])\/\/[^\n]*/g, "$1");
+const HTTP_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
+const ENV_NAME = /^[A-Z][A-Z0-9_]*$/;
+const TEST_CALLEES = new Set(["describe", "it", "test"]);
+const FETCH_RECEIVERS = new Set(["window", "globalThis", "self"]);
+
+/** Script kind by extension; null for files the TypeScript parser does not read. */
+export function scriptKindOf(path: string): ts.ScriptKind | null {
+  const lower = path.toLowerCase();
+  if (lower.endsWith(".d.ts") || lower.endsWith(".ts") || lower.endsWith(".mts") || lower.endsWith(".cts")) {
+    return ts.ScriptKind.TS;
+  }
+  if (lower.endsWith(".tsx")) return ts.ScriptKind.TSX;
+  if (lower.endsWith(".jsx")) return ts.ScriptKind.JSX;
+  if (lower.endsWith(".js") || lower.endsWith(".mjs") || lower.endsWith(".cjs")) return ts.ScriptKind.JS;
+  return null;
 }
 
-const IMPORT_FROM = /import\s+(?:[^'"]*?\sfrom\s+)?['"]([^'"]+)['"]/g;
-const EXPORT_FROM = /export\s+(?:[^'"]*?\sfrom\s+)['"]([^'"]+)['"]/g;
-const REQUIRE_CALL = /require\(\s*['"]([^'"]+)['"]\s*\)/g;
-const DYNAMIC_IMPORT_LITERAL = /import\(\s*['"]([^'"]+)['"]\s*\)/g;
-const DYNAMIC_IMPORT_ANY = /import\(/g;
-const REQUIRE_DYNAMIC = /require\(\s*[^'"\s]/g;
-const EXPORT_NAMED =
-  /export\s+(?:async\s+)?(?:function|class|enum|interface|type|const|let|var)\s+([A-Za-z_$][\w$]*)/g;
-const EXPORT_LIST = /export\s*\{([^}]*)\}/g;
-const EXPORT_DEFAULT_NAMED = /export\s+default\s+(?:async\s+)?(?:function|class)\s+([A-Za-z_$][\w$]*)/g;
-const MODULE_EXPORTS = /module\.exports\s*=\s*\{([^}]*)\}/g;
-const EXPORTS_ASSIGN = /exports\.([A-Za-z_$][\w$]*)\s*=/g;
-const ENV_REF = /(?:process\.env|import\.meta\.env)\.([A-Z][A-Z0-9_]*)/g;
-const FETCH_CALL = /fetch\(\s*[`'"]([^`'"]+)[`'"]/g;
-const METHOD_LITERAL = /method\s*:\s*['"](GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)['"]/i;
-const ARRAY_STRINGS = /\[(?:\s*['"][^'"]+['"]\s*,?){2,8}\s*\]/g;
-const STRING_LITERAL = /['"]([^'"]+)['"]/g;
-const TEST_DECL = /(?:describe|it|test)\(\s*['"`]([^'"`]+)['"`]/g;
-const ROUTE_METHOD = /export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
-const IMPORT_NAMED = /import\s+(?:([A-Za-z_$][\w$]*)\s*,\s*)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g;
-const IMPORT_DEFAULT = /import\s+([A-Za-z_$][\w$]*)\s+from\s*['"]([^'"]+)['"]/g;
-const IMPORT_NAMESPACE = /import\s+\*\s+as\s+[A-Za-z_$][\w$]*\s+from\s*['"]([^'"]+)['"]/g;
+/** Parse a source file without type checking. Syntax errors still yield a best-effort tree. */
+export function parseSource(path: string, content: string, kind: ts.ScriptKind): ts.SourceFile {
+  return ts.createSourceFile(path, content, ts.ScriptTarget.Latest, false, kind);
+}
 
+/** Literal text of a string or substitution-free template; null otherwise. */
+function literalText(node: ts.Node | undefined): string | null {
+  if (node === undefined) return null;
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  return null;
+}
+
+/**
+ * A URL from a template with substitutions: each `${…}` becomes a `${}`
+ * placeholder, which `matchRoute` treats as one unknown path segment.
+ */
+function templateUrl(node: ts.Node): string | null {
+  if (!ts.isTemplateExpression(node)) return null;
+  let url = node.head.text;
+  for (const span of node.templateSpans) url += "${}" + span.literal.text;
+  return url;
+}
+
+function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
+  return ts.canHaveModifiers(node) && (ts.getModifiers(node) ?? []).some((modifier) => modifier.kind === kind);
+}
+
+function bindingNames(name: ts.BindingName, out: string[] = []): string[] {
+  if (ts.isIdentifier(name)) {
+    out.push(name.text);
+  } else {
+    for (const element of name.elements) {
+      if (ts.isBindingElement(element)) bindingNames(element.name, out);
+    }
+  }
+  return out;
+}
+
+function moduleName(name: ts.ModuleExportName): string {
+  return name.text;
+}
+
+/** `process.env` or `import.meta.env`. */
+function isEnvObject(node: ts.Expression): boolean {
+  if (!ts.isPropertyAccessExpression(node) || node.name.text !== "env") return false;
+  const target = node.expression;
+  if (ts.isIdentifier(target)) return target.text === "process";
+  return ts.isMetaProperty(target) && target.keywordToken === ts.SyntaxKind.ImportKeyword && target.name.text === "meta";
+}
+
+/** `fetch(…)`, `window.fetch(…)`, `globalThis.fetch(…)`, `self.fetch(…)`. */
+function isFetchCallee(node: ts.Expression): boolean {
+  if (ts.isIdentifier(node)) return node.text === "fetch";
+  return (
+    ts.isPropertyAccessExpression(node) &&
+    node.name.text === "fetch" &&
+    ts.isIdentifier(node.expression) &&
+    FETCH_RECEIVERS.has(node.expression.text)
+  );
+}
+
+/** `describe`, `it`, `test`, and modifiers such as `it.only` or `describe.skip`. */
+function isTestCallee(node: ts.Expression): boolean {
+  let current = node;
+  while (ts.isPropertyAccessExpression(current)) current = current.expression;
+  return ts.isIdentifier(current) && TEST_CALLEES.has(current.text);
+}
+
+function isRequireCall(node: ts.CallExpression): boolean {
+  return ts.isIdentifier(node.expression) && node.expression.text === "require" && node.arguments.length === 1;
+}
+
+/** `method: "POST"` in a literal options object. */
+function methodOf(options: ts.Expression | undefined): string | null {
+  if (options === undefined || !ts.isObjectLiteralExpression(options)) return null;
+  for (const property of options.properties) {
+    if (!ts.isPropertyAssignment(property)) continue;
+    const key = property.name;
+    const keyText = ts.isIdentifier(key) || ts.isStringLiteral(key) ? key.text : null;
+    if (keyText !== "method") continue;
+    const value = literalText(property.initializer)?.toUpperCase();
+    return value !== undefined && HTTP_METHODS.has(value) ? value : null;
+  }
+  return null;
+}
+
+function emptyExtraction(path: string): ExtractedFile {
+  return {
+    path,
+    imports: [],
+    namedImports: [],
+    exports: [],
+    envRefs: [],
+    fetches: [],
+    optionLists: [],
+    dynamicLines: [],
+    testNames: [],
+  };
+}
+
+/**
+ * Extract relationships from a JavaScript or TypeScript file using the
+ * TypeScript parser. Only syntax is read: comments, strings, and template
+ * text never produce matches, and no type information is assumed.
+ */
 export function extractFile(path: string, content: string): ExtractedFile {
-  const code = stripComments(content);
-  const imports: ImportRef[] = [];
-  const namedImports: NamedImport[] = [];
-  const exports: ExportDef[] = [];
-  const envRefs: EnvRef[] = [];
-  const fetches: FetchCall[] = [];
-  const optionLists: OptionList[] = [];
-  const dynamicLines: number[] = [];
-  const testNames: string[] = [];
+  const kind = scriptKindOf(path);
+  const result = emptyExtraction(path);
+  if (kind === null) return result;
+  const source = parseSource(path, content, kind);
+  const line = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+  const { imports, namedImports, exports, envRefs, fetches, optionLists, dynamicLines, testNames } = result;
 
-  const pushImport = (specifier: string, index: number) => {
-    imports.push({ specifier, line: lineOf(code, index), dynamic: false });
+  const addExport = (name: string, node: ts.Node, isDefault = false) => {
+    exports.push({ name, line: line(node), isDefault });
   };
 
-  for (const match of code.matchAll(IMPORT_FROM)) {
-    if (match[1] !== undefined && match.index !== undefined) pushImport(match[1], match.index);
-  }
-  for (const match of code.matchAll(EXPORT_FROM)) {
-    if (match[1] !== undefined && match.index !== undefined) pushImport(match[1], match.index);
-  }
-  for (const match of code.matchAll(REQUIRE_CALL)) {
-    if (match[1] !== undefined && match.index !== undefined) pushImport(match[1], match.index);
-  }
-  for (const match of code.matchAll(DYNAMIC_IMPORT_LITERAL)) {
-    if (match[1] !== undefined && match.index !== undefined) pushImport(match[1], match.index);
-  }
-  for (const match of code.matchAll(IMPORT_NAMED)) {
-    if (match.index === undefined || match[2] === undefined || match[3] === undefined) continue;
-    const names = match[2]
-      .split(",")
-      .map((part) => part.trim().split(/\s+as\s+/).pop()?.trim())
-      .filter((name): name is string => !!name && /^[A-Za-z_$][\w$]*$/.test(name));
-    if (match[1] !== undefined) names.push("default");
-    namedImports.push({ specifier: match[3], names, line: lineOf(code, match.index) });
-  }
-  for (const match of code.matchAll(IMPORT_DEFAULT)) {
-    if (match.index === undefined || match[1] === undefined || match[2] === undefined) continue;
-    namedImports.push({ specifier: match[2], names: ["default"], line: lineOf(code, match.index) });
-  }
-  for (const match of code.matchAll(IMPORT_NAMESPACE)) {
-    if (match.index === undefined || match[1] === undefined) continue;
-    namedImports.push({ specifier: match[1], names: ["*"], line: lineOf(code, match.index) });
-  }
-
-  const literalDynamicAt = new Set<number>();
-  for (const match of code.matchAll(DYNAMIC_IMPORT_LITERAL)) {
-    if (match.index !== undefined) literalDynamicAt.add(lineOf(code, match.index));
-  }
-  for (const match of code.matchAll(DYNAMIC_IMPORT_ANY)) {
-    if (match.index === undefined) continue;
-    const line = lineOf(code, match.index);
-    if (!literalDynamicAt.has(line)) dynamicLines.push(line);
-  }
-  for (const match of code.matchAll(REQUIRE_DYNAMIC)) {
-    if (match.index !== undefined) dynamicLines.push(lineOf(code, match.index));
-  }
-
-  for (const match of code.matchAll(EXPORT_NAMED)) {
-    if (match[1] !== undefined && match.index !== undefined) {
-      exports.push({ name: match[1], line: lineOf(code, match.index), isDefault: false });
+  const visitStatement = (statement: ts.Statement) => {
+    if (ts.isImportDeclaration(statement)) {
+      const specifier = literalText(statement.moduleSpecifier);
+      if (specifier === null) return;
+      imports.push({ specifier, line: line(statement), dynamic: false });
+      const clause = statement.importClause;
+      if (clause === undefined) return;
+      const names: string[] = [];
+      if (clause.name !== undefined) names.push("default");
+      const bindings = clause.namedBindings;
+      if (bindings !== undefined) {
+        if (ts.isNamespaceImport(bindings)) names.push("*");
+        else for (const element of bindings.elements) names.push(moduleName(element.propertyName ?? element.name));
+      }
+      if (names.length > 0) namedImports.push({ specifier, names, line: line(statement) });
+      return;
     }
-  }
-  for (const match of code.matchAll(EXPORT_LIST)) {
-    if (match[1] === undefined || match.index === undefined) continue;
-    const baseLine = lineOf(code, match.index);
-    for (const part of match[1].split(",")) {
-      const name = part.trim().split(/\s+as\s+/).pop()?.trim();
-      if (name && /^[A-Za-z_$][\w$]*$/.test(name)) {
-        exports.push({ name, line: baseLine, isDefault: false });
+
+    if (ts.isImportEqualsDeclaration(statement)) {
+      const reference = statement.moduleReference;
+      if (ts.isExternalModuleReference(reference)) {
+        const specifier = literalText(reference.expression);
+        if (specifier !== null) imports.push({ specifier, line: line(statement), dynamic: false });
+      }
+      return;
+    }
+
+    if (ts.isExportDeclaration(statement)) {
+      const specifier = statement.moduleSpecifier === undefined ? null : literalText(statement.moduleSpecifier);
+      if (specifier !== null) imports.push({ specifier, line: line(statement), dynamic: false });
+      const clause = statement.exportClause;
+      if (clause === undefined) return;
+      if (ts.isNamespaceExport(clause)) {
+        addExport(moduleName(clause.name), statement);
+        return;
+      }
+      const reExported: string[] = [];
+      for (const element of clause.elements) {
+        const exported = moduleName(element.name);
+        const local = moduleName(element.propertyName ?? element.name);
+        if (exported === "default") addExport(local, element, true);
+        else addExport(exported, element);
+        reExported.push(local);
+      }
+      // `export { a } from "./x"` depends on `a` existing in ./x.
+      if (specifier !== null && reExported.length > 0) {
+        namedImports.push({ specifier, names: reExported, line: line(statement) });
+      }
+      return;
+    }
+
+    if (ts.isExportAssignment(statement)) {
+      // `export default <expression>` (not `export =`).
+      if (!statement.isExportEquals) {
+        const expression = statement.expression;
+        addExport(ts.isIdentifier(expression) ? expression.text : "default", statement, true);
+      }
+      return;
+    }
+
+    if (!hasModifier(statement, ts.SyntaxKind.ExportKeyword)) return;
+    const isDefault = hasModifier(statement, ts.SyntaxKind.DefaultKeyword);
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        for (const name of bindingNames(declaration.name)) addExport(name, statement);
+      }
+      return;
+    }
+    if (
+      ts.isFunctionDeclaration(statement) ||
+      ts.isClassDeclaration(statement) ||
+      ts.isInterfaceDeclaration(statement) ||
+      ts.isTypeAliasDeclaration(statement) ||
+      ts.isEnumDeclaration(statement) ||
+      ts.isModuleDeclaration(statement)
+    ) {
+      const name = statement.name;
+      if (name !== undefined && ts.isIdentifier(name)) addExport(name.text, statement, isDefault);
+      else if (isDefault) addExport("default", statement, true);
+    }
+  };
+
+  const visitCommonJsExport = (node: ts.BinaryExpression) => {
+    if (node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return;
+    const left = node.left;
+    if (!ts.isPropertyAccessExpression(left)) return;
+    const target = left.expression;
+    // module.exports = { a, b: c }
+    if (ts.isIdentifier(target) && target.text === "module" && left.name.text === "exports") {
+      if (ts.isObjectLiteralExpression(node.right)) {
+        for (const property of node.right.properties) {
+          const name = property.name;
+          if (name !== undefined && (ts.isIdentifier(name) || ts.isStringLiteral(name))) addExport(name.text, node);
+        }
+      }
+      return;
+    }
+    // exports.a = … and module.exports.a = …
+    const isExportsObject =
+      (ts.isIdentifier(target) && target.text === "exports") ||
+      (ts.isPropertyAccessExpression(target) &&
+        ts.isIdentifier(target.expression) &&
+        target.expression.text === "module" &&
+        target.name.text === "exports");
+    if (isExportsObject) addExport(left.name.text, node);
+  };
+
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const first = node.arguments[0];
+      if (callee.kind === ts.SyntaxKind.ImportKeyword || isRequireCall(node)) {
+        const specifier = literalText(first);
+        if (specifier !== null) imports.push({ specifier, line: line(node), dynamic: false });
+        else dynamicLines.push(line(node));
+      } else if (isFetchCallee(callee)) {
+        const url = literalText(first) ?? (first === undefined ? null : templateUrl(first));
+        if (url !== null) fetches.push({ url, method: methodOf(node.arguments[1]), line: line(node) });
+      } else if (isTestCallee(callee)) {
+        const name = literalText(first);
+        if (name !== null) testNames.push(name);
+      }
+    } else if (ts.isPropertyAccessExpression(node)) {
+      if (isEnvObject(node.expression) && ENV_NAME.test(node.name.text)) {
+        envRefs.push({ name: node.name.text, line: line(node) });
+      }
+    } else if (ts.isElementAccessExpression(node)) {
+      const name = literalText(node.argumentExpression);
+      if (name !== null && isEnvObject(node.expression) && ENV_NAME.test(name)) {
+        envRefs.push({ name, line: line(node) });
+      }
+    } else if (ts.isVariableDeclaration(node) && node.initializer !== undefined) {
+      const init = node.initializer;
+      // const { A, B } = process.env
+      if (ts.isObjectBindingPattern(node.name) && isEnvObject(init)) {
+        for (const element of node.name.elements) {
+          const key = element.propertyName ?? element.name;
+          const name = ts.isIdentifier(key) || ts.isStringLiteral(key) ? key.text : null;
+          if (name !== null && ENV_NAME.test(name)) envRefs.push({ name, line: line(element) });
+        }
+      }
+      // const { a, b } = require("./x")
+      if (ts.isObjectBindingPattern(node.name) && ts.isCallExpression(init) && isRequireCall(init)) {
+        const specifier = literalText(init.arguments[0]);
+        if (specifier !== null) {
+          const names: string[] = [];
+          for (const element of node.name.elements) {
+            const key = element.propertyName ?? element.name;
+            if (ts.isIdentifier(key) || ts.isStringLiteral(key)) names.push(key.text);
+          }
+          if (names.length > 0) namedImports.push({ specifier, names, line: line(node) });
+        }
+      }
+    } else if (ts.isBinaryExpression(node)) {
+      visitCommonJsExport(node);
+    } else if (ts.isArrayLiteralExpression(node)) {
+      const elements = node.elements;
+      if (elements.length >= 2 && elements.length <= 8) {
+        const values = elements.map((element) => literalText(element));
+        if (values.every((value): value is string => value !== null && value.length > 0)) {
+          optionLists.push({ values, line: line(node) });
+        }
       }
     }
-  }
-  for (const match of code.matchAll(EXPORT_DEFAULT_NAMED)) {
-    if (match[1] !== undefined && match.index !== undefined) {
-      exports.push({ name: match[1], line: lineOf(code, match.index), isDefault: true });
-    }
-  }
-  for (const match of code.matchAll(MODULE_EXPORTS)) {
-    if (match[1] === undefined || match.index === undefined) continue;
-    const baseLine = lineOf(code, match.index);
-    for (const part of match[1].split(",")) {
-      const name = part.trim().split(/[:\s]/)[0]?.trim();
-      if (name && /^[A-Za-z_$][\w$]*$/.test(name)) {
-        exports.push({ name, line: baseLine, isDefault: false });
-      }
-    }
-  }
-  for (const match of code.matchAll(EXPORTS_ASSIGN)) {
-    if (match[1] !== undefined && match.index !== undefined) {
-      exports.push({ name: match[1], line: lineOf(code, match.index), isDefault: false });
-    }
-  }
+    ts.forEachChild(node, visit);
+  };
 
-  for (const match of code.matchAll(ENV_REF)) {
-    if (match[1] !== undefined && match.index !== undefined) {
-      envRefs.push({ name: match[1], line: lineOf(code, match.index) });
-    }
-  }
-
-  for (const match of code.matchAll(FETCH_CALL)) {
-    if (match[1] === undefined || match.index === undefined) continue;
-    const line = lineOf(code, match.index);
-    const window = code.slice(match.index, match.index + 400);
-    const method = window.match(METHOD_LITERAL);
-    fetches.push({ url: match[1], method: method?.[1]?.toUpperCase() ?? null, line });
-  }
-
-  for (const match of code.matchAll(ARRAY_STRINGS)) {
-    if (match.index === undefined) continue;
-    const values: string[] = [];
-    for (const inner of match[0].matchAll(STRING_LITERAL)) {
-      if (inner[1] !== undefined) values.push(inner[1]);
-    }
-    if (values.length >= 2) optionLists.push({ values, line: lineOf(code, match.index) });
-  }
-
-  for (const match of code.matchAll(TEST_DECL)) {
-    if (match[1] !== undefined) testNames.push(match[1]);
-  }
-
-  return { path, imports, namedImports, exports, envRefs, fetches, optionLists, dynamicLines, testNames };
+  for (const statement of source.statements) visitStatement(statement);
+  visit(source);
+  return result;
 }
-
 /** Parse `KEY=...` inventories (`.env.example`). Comments and blanks ignored. */
 export function parseEnvExample(content: string): Map<string, number> {
   const names = new Map<string, number>();
@@ -293,24 +448,49 @@ export function toRoutePattern(path: string): string | null {
   return `/${segments.join("/")}`;
 }
 
+function handlerName(statement: ts.Statement): { name: string; node: ts.Node }[] {
+  if (!hasModifier(statement, ts.SyntaxKind.ExportKeyword)) return [];
+  if (ts.isFunctionDeclaration(statement) && statement.name !== undefined) {
+    return [{ name: statement.name.text, node: statement }];
+  }
+  // export const GET = handler;
+  if (ts.isVariableStatement(statement)) {
+    return statement.declarationList.declarations.flatMap((declaration) =>
+      ts.isIdentifier(declaration.name) ? [{ name: declaration.name.text, node: statement }] : [],
+    );
+  }
+  return [];
+}
+
 /** Extract route definitions (pattern + exported HTTP methods) from route files. */
 export function extractRoute(path: string, content: string): RouteDef | null {
   const pattern = toRoutePattern(path);
   if (pattern === null || !/(^|\/)route\.(tsx?|jsx?)$/.test(path.replace(/\\/g, "/"))) return null;
-  const code = stripComments(content);
+  const kind = scriptKindOf(path);
   const methods: string[] = [];
   const methodLines: Record<string, number> = {};
-  for (const match of code.matchAll(ROUTE_METHOD)) {
-    if (match[1] === undefined || match.index === undefined) continue;
-    methods.push(match[1]);
-    methodLines[match[1]] = lineOf(code, match.index);
+  if (kind === null) return { route: pattern, methods, methodLines, path, line: 1 };
+  const source = parseSource(path, content, kind);
+  const record = (name: string, node: ts.Node) => {
+    if (!HTTP_METHODS.has(name) || methodLines[name] !== undefined) return;
+    methods.push(name);
+    methodLines[name] = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+  };
+  for (const statement of source.statements) {
+    for (const handler of handlerName(statement)) record(handler.name, handler.node);
+    // export { handler as GET, handler as POST }
+    if (ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+      for (const element of statement.exportClause.elements) record(element.name.text, element);
+    }
   }
   return { route: pattern, methods, methodLines, path, line: 1 };
 }
 
 /**
  * Match a fetched URL against a route pattern. Query strings and hashes are
- * ignored; `:param` segments match any single path segment.
+ * ignored; `:param` segments match any single path segment, and a URL
+ * segment built from a template substitution (`${}`) matches any pattern
+ * segment because its runtime value is unknown.
  */
 export function matchRoute(pattern: string, url: string): boolean {
   const clean = url.split("?")[0]?.split("#")[0] ?? url;
@@ -318,6 +498,7 @@ export function matchRoute(pattern: string, url: string): boolean {
   const urlSegments = clean.split("/").filter(Boolean);
   if (patternSegments.length !== urlSegments.length) return false;
   return patternSegments.every(
-    (segment, index) => segment.startsWith(":") || segment === urlSegments[index],
+    (segment, index) =>
+      segment.startsWith(":") || segment === urlSegments[index] || (urlSegments[index] ?? "").includes("${}"),
   );
 }
