@@ -102,7 +102,7 @@ describe("extractFile", () => {
 
   it("records anonymous defaults and CommonJS exports", () => {
     expect(extractFile("a.ts", "export default () => 1;\n").exports).toEqual([
-      { name: "default", line: 1, isDefault: true },
+      expect.objectContaining({ name: "default", line: 1, isDefault: true, kind: "value" }),
     ]);
     const cjs = extractFile("b.cjs", "module.exports = { one, two: 2 };\nexports.three = 3;\nmodule.exports.four = 4;\n");
     expect(cjs.exports.map((exp) => exp.name)).toEqual(["one", "two", "three", "four"]);
@@ -200,5 +200,80 @@ describe("export breakage with default exports", () => {
     const breakage = report.missing.filter((item) => item.ruleId === "EXPORT_BREAKAGE_001");
     expect(breakage).toHaveLength(1);
     expect(breakage[0]?.title).toContain("default");
+  });
+});
+
+describe("export kinds and hashes", () => {
+  const exportsOf = (content: string) => extractFile("lib/mod.ts", content).exports;
+
+  it("classifies value, type, and re-exported bindings", () => {
+    const kinds = exportsOf(
+      [
+        "export const a = 1;",
+        "export type T = string;",
+        "export interface I {}",
+        "export declare function d(): void;",
+        "interface Local {}",
+        "export { Local };",
+        "export type { Other } from './other';",
+        "export { x } from './x';",
+        "export * as ns from './ns';",
+      ].join("\n"),
+    ).map((exp) => [exp.name, exp.kind]);
+    expect(kinds).toEqual([
+      ["a", "value"],
+      ["T", "type"],
+      ["I", "type"],
+      ["d", "type"],
+      ["Local", "type"],
+      ["Other", "type"],
+      ["x", "reexport"],
+      ["ns", "reexport"],
+    ]);
+  });
+
+  it("ignores comment and formatting edits but not behavior edits", () => {
+    const [base] = exportsOf("export function f(a: number) {\n  return a + 1;\n}\n");
+    const [reformatted] = exportsOf("// note\nexport function f( a:number ){ /* why */ return a+1 }\n");
+    const [changed] = exportsOf("export function f(a: number) {\n  return a + 2;\n}\n");
+    expect(reformatted?.hash).toBe(base?.hash);
+    expect(changed?.hash).not.toBe(base?.hash);
+  });
+
+  it("hashes the local declaration behind an export list", () => {
+    const [base] = exportsOf("const f = () => 1;\nexport { f };\n");
+    const [changed] = exportsOf("const f = () => 2;\nexport { f };\n");
+    expect(changed?.hash).not.toBe(base?.hash);
+  });
+});
+
+describe("test coverage precision", () => {
+  const coverage = async (path: string, base: string | null, head: string) => {
+    const report = await analyze({ files: [], changes: [{ path, base, head }] }, { enrichment: false });
+    return report.untested.filter((item) => item.ruleId === "TEST_COVERAGE_001");
+  };
+
+  it("reports only exports whose behavior changed", async () => {
+    const [finding] = await coverage(
+      "lib/math.ts",
+      "export const add = (a: number, b: number) => a + b;\nexport const sub = (a: number, b: number) => a - b;\n",
+      "export const add = (a: number, b: number) => a + b;\nexport const sub = (a: number, b: number) => b - a;\n",
+    );
+    expect(finding?.explanation).toContain("changes sub.");
+    expect(finding?.evidence[0]?.startLine).toBe(2);
+  });
+
+  it("stays quiet for comment, formatting, and type-only edits", async () => {
+    expect(
+      await coverage("lib/math.ts", "export const add = (a: number) => a + 1;\n", "// Adds one.\nexport const add = (a:number)=>a+1\n"),
+    ).toHaveLength(0);
+    expect(await coverage("lib/types.ts", "export type Id = string;\n", "export type Id = number;\n")).toHaveLength(0);
+  });
+
+  it("skips framework entry points", async () => {
+    const head = "export default function Page() { return 1; }\n";
+    expect(await coverage("app/about/page.tsx", null, head)).toHaveLength(0);
+    expect(await coverage("next.config.ts", null, "export default { a: 1 };\n")).toHaveLength(0);
+    expect(await coverage("pages/api/items.ts", null, head)).toHaveLength(1);
   });
 });

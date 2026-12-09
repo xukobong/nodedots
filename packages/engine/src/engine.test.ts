@@ -54,8 +54,9 @@ describe("auth migration (overview §6)", () => {
 
   it("flags changed behavior without related tests", () => {
     const paths = report.untested.map((item) => item.evidence[0]?.path);
-    expect(paths).toContain("app/login/page.tsx");
     expect(paths).toContain("db/schema/users.ts");
+    // App Router pages are framework entry points, not unit-test targets.
+    expect(paths).not.toContain("app/login/page.tsx");
   });
 
   it("traces affected consumers through imports", () => {

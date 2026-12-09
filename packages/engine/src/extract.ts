@@ -23,10 +23,24 @@ export interface NamedImport {
   line: number;
 }
 
+export type ExportKind = "value" | "type" | "reexport";
+
 export interface ExportDef {
   name: string;
   line: number;
   isDefault: boolean;
+  /**
+   * `value` has runtime behavior in this file; `type` is erased at runtime
+   * (interfaces, type aliases, `declare`, `export type`); `reexport`
+   * forwards a binding whose body lives in another module.
+   */
+  kind: ExportKind;
+  /**
+   * Hash of the declaration printed without comments or original
+   * formatting. Equal hashes on base and head mean the export did not
+   * change in substance.
+   */
+  hash: string;
 }
 
 export interface EnvRef {
@@ -192,6 +206,59 @@ function methodOf(options: ts.Expression | undefined): string | null {
   return null;
 }
 
+const printer = ts.createPrinter({ removeComments: true });
+
+/** FNV-1a over the comment-free, whitespace-normalized declaration text. */
+function declarationHash(node: ts.Node, source: ts.SourceFile): string {
+  // The printer drops comments and most formatting but keeps single-line
+  // blocks on one line, so whitespace is normalized as well: runs collapse,
+  // and spaces next to punctuation are removed.
+  const text = printer
+    .printNode(ts.EmitHint.Unspecified, node, source)
+    .replace(/\s+/g, " ")
+    .replace(/ ?([^\w$ ]) ?/g, "$1");
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+function isTypeDeclaration(node: ts.Node): boolean {
+  return (
+    ts.isInterfaceDeclaration(node) ||
+    ts.isTypeAliasDeclaration(node) ||
+    hasModifier(node, ts.SyntaxKind.DeclareKeyword)
+  );
+}
+
+/** Top-level declarations by local name, for `export { name }` lists. */
+function localDeclarations(source: ts.SourceFile): Map<string, ts.Node> {
+  const locals = new Map<string, ts.Node>();
+  for (const statement of source.statements) {
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        for (const name of bindingNames(declaration.name)) locals.set(name, declaration);
+      }
+    } else if (
+      ts.isFunctionDeclaration(statement) ||
+      ts.isClassDeclaration(statement) ||
+      ts.isInterfaceDeclaration(statement) ||
+      ts.isTypeAliasDeclaration(statement) ||
+      ts.isEnumDeclaration(statement) ||
+      ts.isModuleDeclaration(statement)
+    ) {
+      const name = statement.name;
+      if (name !== undefined && ts.isIdentifier(name)) {
+        // Overloads and merged declarations: keep the implementation (last).
+        locals.set(name.text, statement);
+      }
+    }
+  }
+  return locals;
+}
+
 function emptyExtraction(path: string): ExtractedFile {
   return {
     path,
@@ -219,8 +286,20 @@ export function extractFile(path: string, content: string): ExtractedFile {
   const line = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
   const { imports, namedImports, exports, envRefs, fetches, optionLists, dynamicLines, testNames } = result;
 
-  const addExport = (name: string, node: ts.Node, isDefault = false) => {
-    exports.push({ name, line: line(node), isDefault });
+  const locals = localDeclarations(source);
+  const addExport = (
+    name: string,
+    node: ts.Node,
+    options: { isDefault?: boolean; kind?: ExportKind; body?: ts.Node } = {},
+  ) => {
+    const body = options.body ?? node;
+    exports.push({
+      name,
+      line: line(node),
+      isDefault: options.isDefault ?? false,
+      kind: options.kind ?? (isTypeDeclaration(body) ? "type" : "value"),
+      hash: declarationHash(body, source),
+    });
   };
 
   const visitStatement = (statement: ts.Statement) => {
@@ -256,15 +335,27 @@ export function extractFile(path: string, content: string): ExtractedFile {
       const clause = statement.exportClause;
       if (clause === undefined) return;
       if (ts.isNamespaceExport(clause)) {
-        addExport(moduleName(clause.name), statement);
+        addExport(moduleName(clause.name), statement, { kind: "reexport" });
         return;
       }
       const reExported: string[] = [];
       for (const element of clause.elements) {
         const exported = moduleName(element.name);
         const local = moduleName(element.propertyName ?? element.name);
-        if (exported === "default") addExport(local, element, true);
-        else addExport(exported, element);
+        const declaration = specifier === null ? locals.get(local) : undefined;
+        const kind: ExportKind =
+          statement.isTypeOnly || element.isTypeOnly
+            ? "type"
+            : specifier !== null
+              ? "reexport"
+              : declaration !== undefined && isTypeDeclaration(declaration)
+                ? "type"
+                : "value";
+        addExport(exported === "default" ? local : exported, element, {
+          isDefault: exported === "default",
+          kind,
+          body: declaration ?? element,
+        });
         reExported.push(local);
       }
       // `export { a } from "./x"` depends on `a` existing in ./x.
@@ -278,7 +369,12 @@ export function extractFile(path: string, content: string): ExtractedFile {
       // `export default <expression>` (not `export =`).
       if (!statement.isExportEquals) {
         const expression = statement.expression;
-        addExport(ts.isIdentifier(expression) ? expression.text : "default", statement, true);
+        const local = ts.isIdentifier(expression) ? locals.get(expression.text) : undefined;
+        addExport(ts.isIdentifier(expression) ? expression.text : "default", statement, {
+          isDefault: true,
+          body: local ?? expression,
+          kind: local !== undefined && isTypeDeclaration(local) ? "type" : "value",
+        });
       }
       return;
     }
@@ -286,8 +382,11 @@ export function extractFile(path: string, content: string): ExtractedFile {
     if (!hasModifier(statement, ts.SyntaxKind.ExportKeyword)) return;
     const isDefault = hasModifier(statement, ts.SyntaxKind.DefaultKeyword);
     if (ts.isVariableStatement(statement)) {
+      const declared = hasModifier(statement, ts.SyntaxKind.DeclareKeyword);
       for (const declaration of statement.declarationList.declarations) {
-        for (const name of bindingNames(declaration.name)) addExport(name, statement);
+        for (const name of bindingNames(declaration.name)) {
+          addExport(name, statement, { body: declaration, kind: declared ? "type" : "value" });
+        }
       }
       return;
     }
@@ -300,8 +399,8 @@ export function extractFile(path: string, content: string): ExtractedFile {
       ts.isModuleDeclaration(statement)
     ) {
       const name = statement.name;
-      if (name !== undefined && ts.isIdentifier(name)) addExport(name.text, statement, isDefault);
-      else if (isDefault) addExport("default", statement, true);
+      if (name !== undefined && ts.isIdentifier(name)) addExport(name.text, statement, { isDefault });
+      else if (isDefault) addExport("default", statement, { isDefault: true });
     }
   };
 

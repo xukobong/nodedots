@@ -212,22 +212,65 @@ export function apiMethodRule(ctx: RuleContext): RuleResult {
 }
 
 /**
- * TEST_COVERAGE_001 — changed supported symbols with no detected related
- * test. State is Missing, facet is UNTESTED (docs/08). A test import is
- * association; naming proximity alone keeps confidence at medium and says so.
+ * Framework entry points whose behavior is exercised through the framework
+ * (end-to-end or rendering tests) rather than unit tests that import them:
+ * Next.js App Router special files, Pages Router pages (API routes stay
+ * in scope), tool configuration, and declaration files.
+ */
+const FRAMEWORK_ENTRY = [
+  /(^|\/)app\/(?:.+\/)?(page|layout|template|loading|error|global-error|not-found|default|sitemap|robots|manifest|opengraph-image|twitter-image|icon|apple-icon)\.(tsx?|jsx?)$/,
+  /(^|\/)pages\/(?!api\/).+\.(tsx?|jsx?)$/,
+  /(^|\/)[^/]+\.config\.(ts|mts|cts|js|mjs|cjs)$/,
+  /\.d\.ts$/,
+];
+
+export function isFrameworkEntry(path: string): boolean {
+  return FRAMEWORK_ENTRY.some((pattern) => pattern.test(path));
+}
+
+/** Importers name a default export "default", whatever its local name. */
+function importName(exp: { name: string; isDefault: boolean }): string {
+  return exp.isDefault ? "default" : exp.name;
+}
+
+/** Export name → combined declaration hashes (overloads share a name). */
+function exportHashes(file: ExtractedFile | undefined): Map<string, string> {
+  const hashes = new Map<string, string>();
+  for (const exp of file?.exports ?? []) {
+    const name = importName(exp);
+    hashes.set(name, `${hashes.get(name) ?? ""}${exp.hash}`);
+  }
+  return hashes;
+}
+
+/**
+ * TEST_COVERAGE_001 — exports whose runtime behavior changed, with no
+ * detected related test. State is Missing, facet is UNTESTED (docs/08).
+ * Only value exports whose comment-free, reformatted declaration differs
+ * from base count as changed: type-only, re-exported, comment, and
+ * formatting edits do not. A test import is association; naming proximity
+ * alone keeps confidence at medium and says so.
  */
 export function testCoverageRule(ctx: RuleContext): RuleResult {
   const findings: Finding[] = [];
   for (const change of ctx.changes) {
-    if (change.kind === "removed") continue;
+    if (change.kind === "removed" || isFrameworkEntry(change.path)) continue;
     const file = ctx.head.get(change.path);
     if (!file || file.exports.length === 0) continue;
     const assoc = ctx.testAssoc.get(change.path);
     if (assoc?.strong) continue;
-    const symbols = [...new Set(file.exports.map((exp) => exp.name))].slice(0, 8).join(", ");
+    const baseHashes = exportHashes(ctx.base.get(change.path));
+    const headHashes = exportHashes(file);
+    const changed = file.exports.filter(
+      (exp) => exp.kind === "value" && baseHashes.get(importName(exp)) !== headHashes.get(importName(exp)),
+    );
+    if (changed.length === 0) continue;
+    const symbols = [...new Set(changed.map((exp) => exp.name))];
+    const listed = symbols.slice(0, 8).join(", ") + (symbols.length > 8 ? ` and ${symbols.length - 8} more` : "");
     const proximityNote = assoc
       ? `Naming proximity to ${assoc.via} is weaker evidence, not proof of behavior coverage.`
       : `No importing test and no naming-proximate test file were detected.`;
+    const first = changed[0];
     findings.push({
       fingerprint: fingerprint("TEST_COVERAGE_001", change.path),
       ruleId: "TEST_COVERAGE_001",
@@ -243,14 +286,14 @@ export function testCoverageRule(ctx: RuleContext): RuleResult {
       },
       origin: "rule",
       title: `Changed ${change.kind === "modified" ? "behavior" : "symbols"} without a related test`,
-      explanation: `${change.path} changes ${symbols}. ${proximityNote}`,
+      explanation: `${change.path} ${change.kind === "modified" ? "changes" : "adds"} ${listed}. ${proximityNote}`,
       evidence: [
         {
           path: change.path,
-          startLine: file.exports[0]?.line ?? 1,
-          endLine: file.exports[0]?.line ?? 1,
+          startLine: first?.line ?? 1,
+          endLine: first?.line ?? 1,
           origin: "rule",
-          note: `Changed export in ${change.kind} file.`,
+          note: `${change.kind === "modified" ? "Changed" : "New"} export ${first?.name ?? ""} in ${change.kind} file.`,
         },
       ],
       nextStep: `Add a test covering the changed behavior in ${change.path} before merging.`,
@@ -273,8 +316,6 @@ export function exportBreakageRule(
   for (const change of ctx.changes) {
     const baseFile = ctx.base.get(change.path);
     if (!baseFile || baseFile.exports.length === 0) continue;
-    // Importers name a default export "default", whatever its local name.
-    const importName = (exp: { name: string; isDefault: boolean }) => (exp.isDefault ? "default" : exp.name);
     const baseNames = new Set(baseFile.exports.map(importName));
     const headFile = ctx.head.get(change.path);
     const headNames = new Set((headFile?.exports ?? []).map(importName));
