@@ -3,6 +3,10 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 initOpenNextCloudflareForDev();
 const nextConfig: NextConfig = {
  turbopack: { root: process.cwd() },
+ // The analysis engine parses source with the TypeScript compiler API.
+ // Next.js keeps `typescript` external by default; bundle it so the
+ // Cloudflare Worker build can resolve it.
+ transpilePackages: ["typescript"],
  async headers() {
   return [
    { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
