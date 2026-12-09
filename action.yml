@@ -1,0 +1,44 @@
+name: NodeDots Pre-flight
+description: Follow a pull request's changes into connected code, configuration, and tests, and annotate what needs attention.
+author: NodeDots
+branding:
+  icon: git-pull-request
+  color: yellow
+inputs:
+  version:
+    description: Version of the nodedots CLI to run from npm.
+    default: "0.2.0"
+  fail-on:
+    description: Fail the step when a finding reaches this severity (none, high, medium, low).
+    default: none
+  require-full:
+    description: Fail the step when coverage is incomplete or findings were withheld (true or false).
+    default: "false"
+  env-example:
+    description: Repository-relative environment inventory to check new variables against.
+    default: .env.example
+  working-directory:
+    description: Repository directory, relative to the workspace.
+    default: .
+  summary:
+    description: Write a Markdown report to the job summary (true or false).
+    default: "true"
+outputs:
+  exit-code:
+    description: The CLI exit code (0 passed, 1 finding threshold reached, 3 coverage incomplete).
+    value: ${{ steps.check.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/action/check.sh"
+      env:
+        NODEDOTS_VERSION: ${{ inputs.version }}
+        NODEDOTS_FAIL_ON: ${{ inputs.fail-on }}
+        NODEDOTS_REQUIRE_FULL: ${{ inputs.require-full }}
+        NODEDOTS_ENV_EXAMPLE: ${{ inputs.env-example }}
+        NODEDOTS_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        NODEDOTS_SUMMARY: ${{ inputs.summary }}
+        NODEDOTS_EVENT: ${{ github.event_name }}
+        NODEDOTS_PUSH_BEFORE: ${{ github.event.before }}

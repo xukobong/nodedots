@@ -42,7 +42,7 @@ nodedots check --help
 
 ## Output and exit codes
 
-Terminal and JSON reports include evidence, severity, coverage, skipped files, and unknowns. JSON schema version is 1; `cliVersion`, snapshot metadata, `advisory`, `exitCode`, and the engine `report` are included. Redirect stdout to retain a report; errors go to stderr.
+Terminal and JSON reports include evidence, severity, coverage, skipped files, and unknowns. `--format markdown` renders the same report for job summaries or pull request comments, and `--format github` prints GitHub Actions annotations; the [GitHub Action](../../docs/github-action.md) uses both. JSON schema version is 1; `cliVersion`, snapshot metadata, `advisory`, `exitCode`, and the engine `report` are included. Redirect stdout to retain a report; errors go to stderr.
 
 | Code | Meaning |
 | --- | --- |

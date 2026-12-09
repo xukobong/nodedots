@@ -19,7 +19,7 @@
     "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-runtime.d.ts",
     "cli:build": "node scripts/build-cli.mjs",
     "preflight": "node packages/cli/dist/nodedots.cjs check",
-    "cli:test": "vitest run src/cli/cli.test.ts packages/engine",
+    "cli:test": "vitest run src/cli packages/engine",
     "cli:smoke": "node scripts/test-cli-package.mjs",
     "cli:release-check": "npm run cli:build && npm run cli:test && npm run cli:smoke",
     "cli:verify-registry": "node scripts/test-cli-package.mjs --registry"

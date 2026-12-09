@@ -43,7 +43,7 @@ This repository contains the NodeDots Code MVP and the public early-access site.
 
 | Area | Implemented in the repository |
 | --- | --- |
-| **Pre-flight CLI** | Local working-tree, staged, and commit checks with text/JSON evidence and optional failure policies. Install with `npx nodedots check`; [usage guide](packages/cli/README.md). |
+| **Pre-flight CLI** | Local working-tree, staged, and commit checks with text, JSON, Markdown, or GitHub-annotation output and optional failure policies. Install with `npx nodedots check`; [usage guide](packages/cli/README.md). |
 | **Change-impact engine** | Static extraction, relationship traversal, and deterministic rules for supported TypeScript/JavaScript patterns. |
 | **Inspectable reports** | Findings, source evidence, affected areas, coverage notes, and review checklists. |
 | **GitHub ingestion** | Signed webhook verification, deduplication, commit-pinned snapshot retrieval, and check-run payloads. Live delivery needs configured credentials. |
@@ -75,6 +75,17 @@ npx nodedots check --cwd /path/to/repository
 ```
 
 Use `--format json` for structured output, `--base REF --head REF` for commit comparisons, and optional `--fail-on high --require-full` policies. Read the [CLI guide](packages/cli/README.md) for installation, scope, and exit codes.
+
+## Check every pull request
+
+The [GitHub Action](docs/github-action.md) runs the same CLI in your workflow, annotates findings inline on the pull request, and writes a report to the job summary. It needs no app installation or token, and source stays on the runner.
+
+```yaml
+- uses: actions/checkout@v6
+- uses: xukobong/nodedots@main
+  with:
+    fail-on: none
+```
 
 ## How it works
 

@@ -3,9 +3,9 @@ on:
   workflow_call:
   workflow_dispatch:
   push:
-    paths: ['src/cli/**', 'packages/engine/**', 'src/workspace/model.ts', 'packages/cli/**', 'scripts/*cli*', 'package*.json', '.github/workflows/cli-checks.yml']
+    paths: ['src/cli/**', 'packages/engine/**', 'action/**', 'action.yml', 'src/workspace/model.ts', 'packages/cli/**', 'scripts/*cli*', 'package*.json', '.github/workflows/cli-checks.yml']
   pull_request:
-    paths: ['src/cli/**', 'packages/engine/**', 'src/workspace/model.ts', 'packages/cli/**', 'scripts/*cli*', 'package*.json', '.github/workflows/cli-checks.yml']
+    paths: ['src/cli/**', 'packages/engine/**', 'action/**', 'action.yml', 'src/workspace/model.ts', 'packages/cli/**', 'scripts/*cli*', 'package*.json', '.github/workflows/cli-checks.yml']
 permissions:
   contents: read
 jobs:

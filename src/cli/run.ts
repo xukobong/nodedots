@@ -3,7 +3,8 @@ import { findings } from "@/workspace/model";
 import type { ImpactReport } from "@nodedots/engine/types";
 import { snapshot } from "./git";
 import { CliError, help, parseOptions, type Options } from "./options";
-export const version = "0.1.1";
+import { renderGithub, renderMarkdown } from "./render";
+export const version = "0.2.0";
 export function exitCode(report: ImpactReport, options: Options) {
     if (options.requireFull && (report.coverage.completeness !== "full" || report.coverage.totalCandidates > report.coverage.publishedFindings))
         return 3;
@@ -27,8 +28,13 @@ export async function run(args: string[], cwd: string, stdout: (text: string) =>
         if (input.retrievalNotes!.truncation.length && report.coverage.completeness === "full")
             report.coverage.completeness = "partial";
         const code = exitCode(report, options), result = { ...metadata, cliVersion: version, advisory: true, exitCode: code, report };
+        const policy = { failOn: options.failOn, requireFull: options.requireFull, exitCode: code };
         if (options.format === "json")
             stdout(JSON.stringify(result, null, 2) + "\n");
+        else if (options.format === "markdown")
+            stdout(renderMarkdown(report, metadata, policy));
+        else if (options.format === "github")
+            stdout(renderGithub(report, metadata, policy));
         else {
             const lines = [`NodeDots Pre-flight · ${metadata.mode}`, `Base: ${metadata.base} · Head: ${metadata.head}`, `${metadata.selectedChanges} selected changes · ${report.coverage.analyzedFiles} files examined · ${report.coverage.completeness} coverage`, ""];
             if (!metadata.selectedChanges)

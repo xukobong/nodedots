@@ -1,0 +1,23 @@
+name: NodeDots Pre-flight
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    name: Pre-flight (source build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run cli:build
+      # Runs this repository's action against its own pull requests with the
+      # CLI built from source, so unpublished engine changes are exercised.
+      - uses: ./
+        env:
+          NODEDOTS_CLI_PATH: ${{ github.workspace }}/packages/cli/dist/nodedots.cjs
