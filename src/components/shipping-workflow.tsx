@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState,useId} from "react";
 import {defaultSettings,emptyBrief,type Settings,type Brief,type Check} from "@/shipping/model";
-import type {ImpactReport} from "@/engine/types";
+import type {ImpactReport} from "@nodedots/engine/types";
 import {findings} from "@/workspace/model";
 async function request(url:string,input?:unknown,method="POST",signal?:AbortSignal){const response=await fetch(url,{cache:"no-store",signal,...(input?{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(input)}:{})});const body=await response.json();if(!response.ok)throw new Error(body.message??"Could not complete this request.");return body;}
 const lines=(value:string)=>value.split("\n").map(s=>s.trim()).filter(Boolean);

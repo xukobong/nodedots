@@ -4,7 +4,7 @@
  * the authenticated report. Summaries carry counts and states only — no
  * private code excerpts leave the report boundary by default.
  */
-import type { ImpactReport } from "@/engine/types";
+import type { ImpactReport } from "@nodedots/engine/types";
 
 export interface CheckRunPayload {
   name: string;

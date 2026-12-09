@@ -1,6 +1,6 @@
-import { analyze } from "@/engine";
+import { analyze } from "@nodedots/engine";
 import { findings } from "@/workspace/model";
-import type { ImpactReport } from "@/engine/types";
+import type { ImpactReport } from "@nodedots/engine/types";
 import { snapshot } from "./git";
 import { CliError, help, parseOptions, type Options } from "./options";
 export const version = "0.1.1";

@@ -31,8 +31,8 @@ import {
   testCoverageRule,
 } from "./rules";
 import { assembleReport } from "./report";
-import { enrich, heuristicProvider, type EnrichmentProvider } from "@/ai/index";
-import type { EnrichmentContext } from "@/ai/hypotheses";
+import { enrich, heuristicProvider, type EnrichmentProvider } from "./ai/index";
+import type { EnrichmentContext } from "./ai/hypotheses";
 import {
   type AffectedEntity,
   type AnalysisInput,

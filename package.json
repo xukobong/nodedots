@@ -19,7 +19,7 @@
     "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-runtime.d.ts",
     "cli:build": "node scripts/build-cli.mjs",
     "preflight": "node packages/cli/dist/nodedots.cjs check",
-    "cli:test": "vitest run src/cli/cli.test.ts src/engine/engine.test.ts src/eval/eval.test.ts",
+    "cli:test": "vitest run src/cli/cli.test.ts packages/engine",
     "cli:smoke": "node scripts/test-cli-package.mjs",
     "cli:release-check": "npm run cli:build && npm run cli:test && npm run cli:smoke",
     "cli:verify-registry": "node scripts/test-cli-package.mjs --registry"
@@ -30,7 +30,8 @@
     "postgres": "^3.4.9",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "@nodedots/engine": "0.1.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261008.1",
@@ -48,5 +49,8 @@
     "tailwindcss": "^4",
     "vitest": "^3",
     "wrangler": "^4.148.0"
-  }
+  },
+  "workspaces": [
+    "packages/engine"
+  ]
 }

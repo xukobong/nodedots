@@ -1,7 +1,7 @@
 import {accountRuntime,currentSession} from "@/accounts/runtime";
 import {AccountError,authorizedRepository} from "@/accounts/github";
 import {unseal,validMutation} from "@/accounts/security";
-import type {ImpactReport} from "@/engine/types";
+import type {ImpactReport} from "@nodedots/engine/types";
 export const privateHeaders={"Cache-Control":"private, no-store"};
 export async function workspaceAccess(request?:Request){const runtime=await accountRuntime();if(request&&!validMutation(request,runtime.origin))throw new AccountError(403,"This request is not allowed.");const session=await currentSession(runtime);if(!session)throw new AccountError(401,"Sign in to continue.");return {runtime,session};}
 export async function readInput(request:Request,limit=4096){const reader=request.body?.getReader();if(!reader)throw new AccountError(400,"Missing input.");let size=0,text="";const decoder=new TextDecoder();for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw new AccountError(413,"Input is too large.");}text+=decoder.decode(value,{stream:true});}try{return JSON.parse(text+decoder.decode()) as Record<string,unknown>;}catch{throw new AccountError(400,"Invalid input.");}}

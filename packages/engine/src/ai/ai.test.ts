@@ -13,7 +13,7 @@ import {
   requestLlmCandidates,
   type LlmConfig,
 } from "./llm";
-import { extractFile } from "@/engine/extract";
+import { extractFile } from "../extract";
 
 function ctxWith(files: Record<string, string>, changes: { path: string; kind: "added" | "modified" | "removed" }[] = []): EnrichmentContext {
   const head = new Map(

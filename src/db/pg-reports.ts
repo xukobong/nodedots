@@ -5,7 +5,7 @@
  * Saves are idempotent upserts so a retried job never double-records.
  */
 import type { SqlClient } from "./sql";
-import type { Finding } from "@/engine/types";
+import type { Finding } from "@nodedots/engine/types";
 import type { ReportStore, StoredAnalysis } from "@/reports/store";
 
 function findingId(analysisId: string, fingerprint: string): string {

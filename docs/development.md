@@ -60,7 +60,7 @@ real waitlist API (consent, privacy, bot protection) — never a fake submit. Pr
   (`POSTGRES_RETENTION_SQL`).
 - **Observability** — single-line JSON logs with delivery/analysis IDs (`src/lib/log.ts`); emails,
   tokens, raw source, and PR bodies are redacted at the boundary, never logged.
-- **Eval harness** — `src/eval/eval.test.ts` pins expected rules per fixture and fails on any
+- **Eval harness** — `packages/engine/src/eval.test.ts` pins expected rules per fixture and fails on any
   unexpected high-severity finding (false-positive proxy). Thresholds live there, not in unit tests.
 
 ## Product preview gate

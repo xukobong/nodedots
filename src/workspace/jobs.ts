@@ -6,7 +6,7 @@ import {authorizedRepository,github,AccountError} from "@/accounts/github";
 import {seal,unseal} from "@/accounts/security";
 import {githubSnapshotProvider,GitHubApiError} from "@/github/retrieval";
 import {mintInstallationToken} from "@/github/app-auth";
-import {analyze} from "@/engine";
+import {analyze} from "@nodedots/engine";
 import {findings,type Job} from "./model";
 
 export async function enqueue(id:string) {

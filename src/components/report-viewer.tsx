@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Finding, ImpactReport } from "@/engine/types";
+import type { Finding, ImpactReport } from "@nodedots/engine/types";
 import {
   COMPLETENESS_LABEL,
   DISPOSITIONS,

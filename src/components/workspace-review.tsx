@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import type {ImpactReport,Finding} from "@/engine/types";
+import type {ImpactReport,Finding} from "@nodedots/engine/types";
 import {ShippingReview} from "@/components/shipping-workflow";
 import {findings} from "@/workspace/model";
 type Decision={disposition:string;reason:string|null;created_at:number};

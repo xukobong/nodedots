@@ -1,4 +1,4 @@
-import type { Finding, ImpactReport } from "@/engine/types";
+import type { Finding, ImpactReport } from "@nodedots/engine/types";
 export const stages = ["queued", "retrieving", "mapping", "checking", "preparing", "completed"] as const;
 export const stageLabels: Record<string,string> = {queued:"Waiting to start",retrieving:"Reading pinned source",mapping:"Mapping relationships",checking:"Checking for gaps",preparing:"Preparing your report",completed:"Review ready",failed:"Review interrupted"};
 export function findings(report: ImpactReport): Finding[] {

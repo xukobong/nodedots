@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-d5ef79?labelColor=1a1030" alt="License: Apache 2.0" /></a>
   <img src="https://img.shields.io/badge/status-development_preview-d5ef79?labelColor=1a1030" alt="Status: development preview" />
-  <a href="src/engine"><img src="https://img.shields.io/badge/built_with-TypeScript-d5ef79?labelColor=1a1030" alt="Built with TypeScript" /></a>
+  <a href="packages/engine"><img src="https://img.shields.io/badge/built_with-TypeScript-d5ef79?labelColor=1a1030" alt="Built with TypeScript" /></a>
   <a href="https://github.com/xukobong/nodedots/stargazers"><img src="https://img.shields.io/github/stars/xukobong/nodedots?style=flat&color=d5ef79&labelColor=1a1030" alt="GitHub stars" /></a>
 </p>
 
@@ -86,7 +86,7 @@ Pull request → Commit-pinned snapshot → Extracted relationships
                              Evidence → Findings → Checklist
 ```
 
-Start with the [engine](src/engine), [GitHub pipeline](src/github), and [report viewer](src/reports). The [architecture](docs/07-system-architecture.md) and [evidence policy](docs/15-ai-safety-confidence-and-evidence-policy.md) explain the intended design and its boundaries.
+Start with the [engine](packages/engine), [GitHub pipeline](src/github), and [report viewer](src/reports). The [architecture](docs/07-system-architecture.md) and [evidence policy](docs/15-ai-safety-confidence-and-evidence-policy.md) explain the intended design and its boundaries.
 
 ## Quick start
 
@@ -124,14 +124,13 @@ GitHub ingestion, Postgres persistence, and email delivery require their own con
 The waitlist runs on **Cloudflare Workers + D1** through OpenNext. Product ingestion supports **Postgres** persistence; local report exploration uses built-in fixtures.
 
 ```text
-src/engine/                 Extraction, graph traversal, and deterministic rules
-src/ai/                     Hypotheses, provider integration, and evidence gates
+packages/engine/            @nodedots/engine: extraction, graph, rules, enrichment, evals
+packages/cli/               The published nodedots CLI package
 src/github/                 Webhooks, snapshots, outbox, and check-run integration
 src/reports/                Reports, storage, feedback, and preview gating
 src/components/             Marketing, navigation, and report interfaces
 src/db/                     SQL migrations and Postgres adapters
 src/waitlist/               D1 signup storage and confirmation delivery
-src/eval/                   Evaluation fixtures and regression checks
 docs/                       Product direction, architecture, and operating guides
 ```
 

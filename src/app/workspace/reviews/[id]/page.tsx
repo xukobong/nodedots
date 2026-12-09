@@ -2,7 +2,7 @@ import type {Metadata} from "next";
 import {notFound,redirect} from "next/navigation";
 import {AccountError,github} from "@/accounts/github";
 import {unseal} from "@/accounts/security";
-import type {ImpactReport} from "@/engine/types";
+import type {ImpactReport} from "@nodedots/engine/types";
 import {reviewAccess} from "@/workspace/access";
 import {comparison} from "@/workspace/model";
 import {WorkspaceShell} from "@/components/workspace-shell";

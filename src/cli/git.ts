@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve, relative, isAbsolute, dirname } from "node:path";
-import { checkEligible, MAX_FILE_BYTES, MAX_CHANGED_FILES } from "@/engine/eligibility";
-import type { AnalysisInput } from "@/engine/types";
+import { checkEligible, MAX_FILE_BYTES, MAX_CHANGED_FILES } from "@nodedots/engine/eligibility";
+import type { AnalysisInput } from "@nodedots/engine/types";
 import { CliError, type Options } from "./options";
 const MAX_FILES = 10000, MAX_BYTES = 100000000, MAX_GIT_OUTPUT = 104000000;
 type Entry = {

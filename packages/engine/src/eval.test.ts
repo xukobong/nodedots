@@ -5,7 +5,7 @@
  * quality regressions fail loudly with scenario attribution.
  */
 import { describe, expect, it } from "vitest";
-import { analyze } from "@/engine/index";
+import { analyze } from "./index";
 import {
   apiContracts,
   authMigration,
@@ -14,8 +14,8 @@ import {
   importChain,
   manyUntested,
   roleEnum,
-} from "@/engine/fixtures";
-import type { AnalysisInput } from "@/engine/types";
+} from "./fixtures";
+import type { AnalysisInput } from "./types";
 
 interface EvalCase {
   name: string;

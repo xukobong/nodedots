@@ -2,8 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { analyze } from "@/engine/index";
-import { envVar } from "@/engine/fixtures";
+import { analyze } from "@nodedots/engine";
+import { envVar } from "@nodedots/engine/fixtures";
 import { createFileReportStore, createMemoryReportStore } from "./store";
 
 const dirs: string[] = [];

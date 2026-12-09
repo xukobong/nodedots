@@ -1,4 +1,4 @@
-import type {ImpactReport} from "@/engine/types";
+import type {ImpactReport} from "@nodedots/engine/types";
 export type Settings={criticalPaths:string[];requiredChecks:string[];reviewers:string[];acknowledge:"high"|"all"|"none";releaseSteps:string[]};
 export type Brief={outcome:string;criteria:string[];constraints:string};
 export type ChecklistItem={key:string;label:string;source:string};

@@ -5,7 +5,7 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ImpactReport } from "@/engine/types";
+import type { ImpactReport } from "@nodedots/engine/types";
 
 export interface StoredAnalysis {
   id: string;

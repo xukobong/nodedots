@@ -3,7 +3,7 @@ import { analysisIdFor, buildCheckRunPayload, deliverCheckRun, reportUrlFor, ups
 import { createMemoryOutbox } from "./outbox";
 import { coordsFromPayload, drainQueue, handleCheckRerequest, processOutboxEvent } from "./pipeline";
 import { createMemoryReportStore } from "@/reports/store";
-import { envVar } from "@/engine/fixtures";
+import { envVar } from "@nodedots/engine/fixtures";
 
 const PR_PAYLOAD = {
   action: "opened",

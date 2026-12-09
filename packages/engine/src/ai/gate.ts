@@ -7,7 +7,7 @@
  * fabricated result.
  */
 import type { CandidateHypothesis, EnrichmentContext } from "./hypotheses";
-import type { ConfidenceBand, Finding } from "@/engine/types";
+import type { ConfidenceBand, Finding } from "../types";
 
 export const MAX_ENRICHMENT_FINDINGS = 5;
 

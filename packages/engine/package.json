@@ -1,0 +1,26 @@
+{
+  "name": "@nodedots/engine",
+  "version": "0.1.0",
+  "description": "Deterministic change-impact analysis for JavaScript and TypeScript repositories",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./extract": "./src/extract.ts",
+    "./eligibility": "./src/eligibility.ts",
+    "./fixtures": "./src/fixtures.ts",
+    "./ai": "./src/ai/index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --root ../.. packages/engine"
+  },
+  "dependencies": {
+    "typescript": "~6.0.3"
+  }
+}

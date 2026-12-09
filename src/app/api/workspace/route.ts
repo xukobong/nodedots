@@ -1,7 +1,7 @@
 import { accountRuntime,currentSession } from "@/accounts/runtime";
 import { AccountError,github,installations,repositories,authorizedRepository } from "@/accounts/github";
 import {unseal} from "@/accounts/security";
-import type {ImpactReport} from "@/engine/types";
+import type {ImpactReport} from "@nodedots/engine/types";
 import {findings} from "@/workspace/model";
 const headers={"Cache-Control":"private, no-store"};
 export async function GET(request:Request) {

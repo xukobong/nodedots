@@ -5,7 +5,7 @@
  * until a keyed LLM provider is enabled; every candidate is explicitly
  * labeled, confidence-capped, and gated before publication — never asserted.
  */
-import type { ExtractedFile } from "@/engine/extract";
+import type { ExtractedFile } from "../extract";
 
 export type HypothesisConfidence = "low" | "medium";
 

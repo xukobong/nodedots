@@ -7,7 +7,7 @@ import react from "eslint-plugin-react";
 
 const eslintConfig = defineConfig([
   {
-    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/**/*.{js,jsx,ts,tsx}", "packages/engine/src/**/*.ts"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -34,6 +34,22 @@ const eslintConfig = defineConfig([
       "react/prop-types": "off",
       "react/react-in-jsx-scope": "off",
       "react/no-unknown-property": "off",
+    },
+  },
+  {
+    // The engine stays framework-free: callers pass contents in, reports come out.
+    files: ["packages/engine/src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["@/*"], message: "The engine cannot import application code." },
+            { group: ["next", "next/*", "react", "react-dom"], message: "The engine is framework-free." },
+            { group: ["@opennextjs/*", "@cloudflare/*", "postgres"], message: "The engine has no runtime or storage bindings." },
+          ],
+        },
+      ],
     },
   },
   globalIgnores([

@@ -10,10 +10,10 @@ import {
   envVar,
   exportRename,
   roleEnum,
-} from "@/engine/fixtures";
-import { analyze } from "@/engine/index";
+} from "@nodedots/engine/fixtures";
+import { analyze } from "@nodedots/engine";
 import type { DotState } from "@/components/state-dot";
-import type { Evidence, Finding, ImpactReport } from "@/engine/types";
+import type { Evidence, Finding, ImpactReport } from "@nodedots/engine/types";
 
 export interface DemoScenario {
   id: string;

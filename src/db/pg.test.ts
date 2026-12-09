@@ -5,8 +5,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { analyze } from "@/engine/index";
-import { envVar } from "@/engine/fixtures";
+import { analyze } from "@nodedots/engine";
+import { envVar } from "@nodedots/engine/fixtures";
 import { createPostgresOutbox } from "./pg-outbox";
 import { createPostgresReportStore } from "./pg-reports";
 import { createPgliteClient, type SqlClient } from "./sql";

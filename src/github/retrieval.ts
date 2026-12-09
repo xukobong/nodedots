@@ -5,8 +5,8 @@
  * an explicit partial scope, never an assumed absence. Rate limits surface
  * as typed errors so the queue backs off instead of burning retries.
  */
-import { checkEligible, isTestPath, MAX_CHANGED_FILES, MAX_FILE_BYTES, normalizePath } from "@/engine/eligibility";
-import type { AnalysisInput, FileChange, RepoFile } from "@/engine/types";
+import { checkEligible, isTestPath, MAX_CHANGED_FILES, MAX_FILE_BYTES, normalizePath } from "@nodedots/engine/eligibility";
+import type { AnalysisInput, FileChange, RepoFile } from "@nodedots/engine/types";
 import { mintInstallationToken } from "./app-auth";
 import { devSnapshotProvider, type PullRequestCoords, type SnapshotProvider } from "./snapshots";
 

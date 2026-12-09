@@ -5,8 +5,8 @@
  * the GitHub App credentials; until then the dev provider serves a named
  * fixture so the full loop runs end to end.
  */
-import type { AnalysisInput } from "@/engine/types";
-import { apiContracts, authMigration, envVar, exportRename, roleEnum } from "@/engine/fixtures";
+import type { AnalysisInput } from "@nodedots/engine/types";
+import { apiContracts, authMigration, envVar, exportRename, roleEnum } from "@nodedots/engine/fixtures";
 
 export interface PullRequestCoords {
   owner: string;

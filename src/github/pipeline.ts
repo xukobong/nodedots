@@ -4,8 +4,8 @@
  * attempts, never contradictory state rewrites; old-head work is superseded
  * by keying analyses on the captured head SHA (docs/11, docs/13).
  */
-import { analyze } from "@/engine/index";
-import type { ImpactReport } from "@/engine/types";
+import { analyze } from "@nodedots/engine";
+import type { ImpactReport } from "@nodedots/engine/types";
 import {
   type CheckRunPayload,
   analysisIdFor,
