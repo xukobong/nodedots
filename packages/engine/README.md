@@ -24,6 +24,7 @@ const report = await analyze({
 | `@nodedots/engine/types` | Report, finding, evidence, and input types |
 | `@nodedots/engine/extract` | Syntax extraction (TypeScript parser), route and inventory parsers |
 | `@nodedots/engine/eligibility` | File eligibility rules and analysis budgets |
+| `@nodedots/engine/resolve` | Module resolution from tsconfig/jsconfig `paths`, `baseUrl`, and `extends` |
 | `@nodedots/engine/ai` | Enrichment providers and the publication gate |
 | `@nodedots/engine/fixtures` | Scenario fixtures used by tests, evals, and demos |
 

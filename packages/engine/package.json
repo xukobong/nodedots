@@ -11,7 +11,8 @@
     "./extract": "./src/extract.ts",
     "./eligibility": "./src/eligibility.ts",
     "./fixtures": "./src/fixtures.ts",
-    "./ai": "./src/ai/index.ts"
+    "./ai": "./src/ai/index.ts",
+    "./resolve": "./src/resolve.ts"
   },
   "engines": {
     "node": ">=22"

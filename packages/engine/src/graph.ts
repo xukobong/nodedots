@@ -8,6 +8,7 @@
 
 import { MAX_TRAVERSAL_DEPTH, MAX_VISITED_ENTITIES, normalizePath } from "./eligibility";
 import { type ExtractedFile, matchRoute } from "./extract";
+import { createResolver, type ModuleResolver } from "./resolve";
 
 export type EdgeRelation = "IMPORTS" | "TESTED_BY" | "CONFIGURED_BY" | "READS" | "HAS_ROUTE";
 
@@ -28,33 +29,13 @@ export function symbolKey(path: string, symbol: string): string {
   return `${normalizePath(path)}#${symbol}`;
 }
 
+/**
+ * Resolve without repository configs: relative paths, and `@/` mapped to
+ * the repository root or `src/`. The pipeline uses `createResolver` with
+ * the snapshot's tsconfig/jsconfig files instead.
+ */
 export function resolveImport(fromPath: string, specifier: string, knownFiles: Set<string>): string | null {
-  if (!specifier.startsWith(".") && !specifier.startsWith("@/")) return null;
-  const from = normalizePath(fromPath);
-  const dir = from.split("/").slice(0, -1);
-  const raw = specifier.startsWith("@/")
-    ? specifier.slice(2).split("/")
-    : [...dir, ...specifier.split("/").filter((segment) => segment !== ".")];
-  const resolved: string[] = [];
-  for (const segment of raw) {
-    if (segment === "..") resolved.pop();
-    else if (segment !== "") resolved.push(segment);
-  }
-  const base = resolved.join("/");
-  const candidates = [
-    base,
-    `${base}.ts`,
-    `${base}.tsx`,
-    `${base}.js`,
-    `${base}.jsx`,
-    `${base}/index.ts`,
-    `${base}/index.tsx`,
-    `${base}/index.js`,
-  ];
-  for (const candidate of candidates) {
-    if (knownFiles.has(candidate)) return candidate;
-  }
-  return null;
+  return createResolver(knownFiles, []).resolve(fromPath, specifier);
 }
 
 export interface GraphInput {
@@ -65,6 +46,8 @@ export interface GraphInput {
   testFiles: Set<string>;
   envExampleNames: Set<string>;
   routePatterns: Map<string, { methods: string[]; path: string }>;
+  /** Defaults to config-free resolution (relative paths and `@/`). */
+  resolver?: ModuleResolver;
 }
 
 export function buildGraph(input: GraphInput): {
@@ -87,12 +70,13 @@ export function buildGraph(input: GraphInput): {
     reverse.set(to, rev);
   };
 
+  const resolver = input.resolver ?? createResolver(input.knownFiles, []);
   for (const [path, file] of input.extracted) {
     const from = normalizePath(path);
     for (const imp of file.imports) {
-      const target = resolveImport(from, imp.specifier, input.knownFiles);
+      const target = resolver.resolve(from, imp.specifier);
       if (target === null) {
-        if (imp.specifier.startsWith(".") || imp.specifier.startsWith("@/")) {
+        if (resolver.isLocal(from, imp.specifier)) {
           unresolvedImports.push({ path: from, specifier: imp.specifier, line: imp.line });
         }
         continue;

@@ -19,7 +19,8 @@ import {
   parsePrisma,
 } from "./extract";
 import type { ExtractedFile } from "./extract";
-import { buildGraph, resolveImport, traverseImpact } from "./graph";
+import { buildGraph, traverseImpact } from "./graph";
+import { createResolver, parseModuleConfigs } from "./resolve";
 import {
   apiMethodRule,
   apiRouteRule,
@@ -140,6 +141,8 @@ export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}
   }
 
   const knownFiles = new Set(head.keys());
+  const moduleConfigs = parseModuleConfigs(headContents);
+  const resolver = createResolver(knownFiles, moduleConfigs);
   const exampleContent = headContents.get(examplePath) ?? headContents.get(".env.sample");
   const exampleNames = exampleContent !== undefined ? parseEnvExample(exampleContent) : null;
 
@@ -160,7 +163,7 @@ export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}
   const testAssoc = new Map<string, { strong: boolean; via: string }>();
   for (const [testPath, test] of extractedTests) {
     for (const imp of test.imports) {
-      const target = resolveImport(testPath, imp.specifier, knownFiles);
+      const target = resolver.resolve(testPath, imp.specifier);
       if (target !== null && !testFiles.has(target)) {
         testAssoc.set(target, { strong: true, via: testPath });
       }
@@ -201,6 +204,7 @@ export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}
     testFiles,
     envExampleNames,
     routePatterns,
+    resolver,
   });
   const changedPaths = budgetedChanges.filter((change) => change.head !== null).map((change) => change.path);
   const impact = traverseImpact(changedPaths, reverse, graph);
@@ -233,7 +237,7 @@ export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}
     apiRouteRule(ctx),
     apiMethodRule(ctx),
     testCoverageRule(ctx),
-    exportBreakageRule(ctx, (from, specifier) => resolveImport(from, specifier, knownFiles)),
+    exportBreakageRule(ctx, (from, specifier) => resolver.resolve(from, specifier)),
     prismaEnumRule(ctx),
     authBoundaryRule(ctx),
   ];
@@ -265,7 +269,7 @@ export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}
     for (const [specifier, paths] of bySpecifier) {
       unknown.push({
         category: "unresolved",
-        detail: `Relative import "${specifier}" resolves to no known file; recorded rather than assumed absent.`,
+        detail: `Local import "${specifier}" resolves to no known file; recorded rather than assumed absent.`,
         paths: [...new Set(paths)],
       });
     }

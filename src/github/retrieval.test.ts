@@ -98,6 +98,8 @@ describe("retrieval", () => {
           tree: [
             { path: "lib/a.ts", size: 20, type: "blob" },
             { path: "tests/a.test.ts", size: 30, type: "blob" },
+            { path: "tsconfig.json", size: 50, type: "blob" },
+            { path: "README.md", size: 50, type: "blob" },
           ],
         },
       },
@@ -109,6 +111,10 @@ describe("retrieval", () => {
         status: 200,
         body: { content: b64(aBase), encoding: "base64", size: aBase.length },
       },
+      [`${API}/repos/octo/demo/contents/tsconfig.json?ref=${"a".repeat(40)}`]: {
+        status: 200,
+        body: { content: b64('{"compilerOptions":{"paths":{"@/*":["./lib/*"]}}}'), encoding: "base64", size: 50 },
+      },
       [`${API}/repos/octo/demo/contents/tests/a.test.ts?ref=${"a".repeat(40)}`]: {
         status: 200,
         body: { content: b64("import { a } from '../lib/a';\ntest('a', () => {});\n"), encoding: "base64", size: 40 },
@@ -116,7 +122,7 @@ describe("retrieval", () => {
     });
     const snapshot = await retrieveSnapshot({ token: "tok", get }, COORDS);
     expect(snapshot.changes).toEqual([{ path: "lib/a.ts", base: aBase, head: aHead }]);
-    expect(snapshot.unchanged.map((file) => file.path)).toEqual(["tests/a.test.ts"]);
+    expect(snapshot.unchanged.map((file) => file.path)).toEqual(["tests/a.test.ts", "tsconfig.json"]);
     expect(snapshot.notes.skipped).toEqual([]);
     const input = toAnalysisInput(snapshot);
     expect(input.retrievalNotes?.forkPartial).toBeNull();

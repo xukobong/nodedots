@@ -6,6 +6,7 @@
  * as typed errors so the queue backs off instead of burning retries.
  */
 import { checkEligible, isTestPath, MAX_CHANGED_FILES, MAX_FILE_BYTES, normalizePath } from "@nodedots/engine/eligibility";
+import { isModuleConfigFamilyPath } from "@nodedots/engine/resolve";
 import type { AnalysisInput, FileChange, RepoFile } from "@nodedots/engine/types";
 import { mintInstallationToken } from "./app-auth";
 import { devSnapshotProvider, type PullRequestCoords, type SnapshotProvider } from "./snapshots";
@@ -168,6 +169,7 @@ async function getBlobContent(
 }
 
 export const MAX_TEST_CONTEXT_FILES = 200;
+export const MAX_MODULE_CONFIG_FILES = 20;
 
 export interface RetrievalNotes {
   skipped: { path: string; reason: string }[];
@@ -261,7 +263,12 @@ export async function retrieveSnapshot(
   if (treeSizes.size > 0 && candidates.length === MAX_TEST_CONTEXT_FILES) {
     notes.truncation.push(`Test context capped at ${MAX_TEST_CONTEXT_FILES} files; further test relations may be missed.`);
   }
-  for (const path of candidates) {
+  // tsconfig/jsconfig files so path aliases (for example "@/*") resolve.
+  const configs = [...treeSizes.keys()].filter(isModuleConfigFamilyPath);
+  if (configs.length > MAX_MODULE_CONFIG_FILES) {
+    notes.truncation.push(`Module configs capped at ${MAX_MODULE_CONFIG_FILES} files; some path aliases may not resolve.`);
+  }
+  for (const path of [...candidates, ...configs.slice(0, MAX_MODULE_CONFIG_FILES)]) {
     if (changes.some((change) => change.path === path)) continue;
     const content = await headContentOf(options, sourceOwner, sourceRepo, path, coords.headSha, notes);
     if (content !== null) unchanged.push({ path, content });
