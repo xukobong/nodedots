@@ -2,8 +2,9 @@
 
 ## Identity
 
-Keep the established NodeDots symbol: two opposing strokes around a central
-ring. The SVG paths match the site header. The wordmark is always **NodeDots**.
+The NodeDots symbol is a solid N whose diagonal swells into a node: one
+filled shape, one color. The SVG paths match the site header and
+`scripts/generate-brand-assets.cjs`. The wordmark is always **NodeDots**.
 Use the dark-purple canvas and lemon accent for social presence; keep the
 website's existing light and dark themes.
 
@@ -40,8 +41,8 @@ is preserved but is no longer the manifest icon.
 ## Usage
 
 Use light marks on dark backgrounds and dark marks on light backgrounds. Leave
-at least one central-ring width of clear space around the visible mark. Do not
-stretch, add shadows, rotate, replace the ring, or place text over the mark.
+at least one node width of clear space around the visible mark. Do not
+stretch, outline, add shadows, rotate, replace the node, or place text over the mark.
 
 The symbol and name identify NodeDots, not a certification or affiliation with
 another product. Third-party stack logos keep their separate attribution.
