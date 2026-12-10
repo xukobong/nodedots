@@ -1,11 +1,12 @@
 "use client";
 
 export function Mark() {
-  // A solid N whose diagonal swells into a node. Matches public/brand.
+  // An N drawn as one path between two nodes. Matches public/brand.
   return (
-    <svg viewBox="4 4 40 40" aria-hidden="true" className="brand-mark" fill="currentColor">
-      <path d="M6 6H14V42H6Z M34 6H42V42H34Z M6 6H14L42 42H34Z" />
-      <circle cx="24" cy="24" r="7.5" />
+    <svg viewBox="3 3 42 42" aria-hidden="true" className="brand-mark" fill="currentColor">
+      <path d="M11 37V12L37 36V11" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="11" cy="36.5" r="7" />
+      <circle cx="37" cy="11.5" r="7" />
     </svg>
   );
 }

@@ -6,10 +6,10 @@ const { chromium } = require(process.env.NODEDOTS_PLAYWRIGHT_MODULE || 'playwrig
 const out = path.join(process.cwd(), 'public', 'brand');
 fs.mkdirSync(out, { recursive: true });
 const ink = '#1a1030', paper = '#fbfafd', lime = '#d5ef79', muted = '#b8adc9';
-// The mark: a solid N whose diagonal swells into a node. Drawn on a 48-unit
-// grid (glyph 6..42) and centered in the 64-unit box the layouts below use.
-const markShape = '<path d="M6 6H14V42H6Z M34 6H42V42H34Z M6 6H14L42 42H34Z"/><circle cx="24" cy="24" r="7.5"/>';
-const mark = (x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 64})" fill="${color}"><g transform="translate(12 12) scale(.8333)">${markShape}</g></g>`;
+// The mark: an N drawn as one path between two nodes. Drawn on a 48-unit
+// grid and centered in the 64-unit box the layouts below use.
+const markShape = color => `<path d="M11 37V12L37 36V11" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="36.5" r="7"/><circle cx="37" cy="11.5" r="7"/>`;
+const mark = (x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 64})" fill="${color}"><g transform="translate(12 12) scale(.8333)">${markShape(color)}</g></g>`;
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>NodeDots</title>${body}</svg>`;
 const text = (x, y, size, color, content, weight = 400, extra = '') => `<text x="${x}" y="${y}" font-family="Arial, Helvetica, sans-serif" font-size="${size}" font-weight="${weight}" fill="${color}" ${extra}>${content}</text>`;
 const background = (w, h, dark = true) => `<rect width="${w}" height="${h}" fill="${dark ? ink : paper}"/><defs><radialGradient id="glow"><stop stop-color="${lime}" stop-opacity=".12"/><stop offset="1" stop-color="${lime}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${w * .9}" cy="${h * .15}" rx="${w * .5}" ry="${h}" fill="url(#glow)"/>`;
