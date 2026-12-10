@@ -1,58 +1,111 @@
 # NodeDots brand kit
 
-## Identity
+## Idea
 
-The NodeDots symbol is a solid block with a node and its edge cut through
-to the corner: a change traced out to where it leads, in one color. The SVG paths match the site header and
-`scripts/generate-brand-assets.cjs`. The wordmark is always **NodeDots**.
-Use the dark-purple canvas and lemon accent for social presence; keep the
-website's existing light and dark themes.
+**Connect the dots before you act.** Every change reaches further than its
+diff. The brand shows that one move: a changed node, and the traces it draws to
+everything that has to move with it.
+
+The signature graphic is the **dot field**: a quiet grid of dots, one solid
+node (the change), and colored traces to labeled files. The trace colors are
+the product's finding states, so the graphic is never decoration: red is a
+conflict, green is confirmed, amber is missing, violet needs action. The same
+geometry is the home-page hero and every banner in this kit.
+
+## Mark and wordmark
+
+The mark ("Trace") is a solid block with a node and its edge cut through to
+the corner: a change traced out to where it leads. It is always one color.
+The wordmark is always **NodeDots**, set in Geist SemiBold.
+
+- On ink or dark photos: white mark.
+- On white or light surfaces: ink mark.
+- Lemon (`mark-lemon`, `x-avatar-lemon`) is an alternate for places that need
+  a stronger accent. Do not mix lemon and state colors in one composition.
+
+Leave at least one node width of clear space around the mark. Do not stretch,
+outline, add shadows, rotate, recolor parts of it, or place text over it.
+
+## Color
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Ink | `#1a1030` | Dark background and light-theme text |
-| Paper | `#fbfafd` | Light background and reversed wordmark |
-| Lemon | `#d5ef79` | Symbol and restrained accents |
-| Muted | `#b8adc9` | Secondary text on dark assets |
+| Ink | `#1a1030` | Banners, icons, light-theme text |
+| White | `#ffffff` | Site background, marks and type on ink |
+| Muted (dark) | `#a69dbd` | Secondary text on ink |
+| Muted (light) | `#5c566e` | Secondary text on white |
+| Dot (dark / light) | `#3a2e54` / `#d6d1e3` | The dot grid |
+| Confirmed | `#3fbf8a` on ink, `#1e7a55` on white | Trace state |
+| Missing | `#e6a23c` on ink, `#a86400` on white | Trace state |
+| Conflicting | `#ff8a7a` on ink, `#c23b2e` on white | Trace state |
+| Action | `#b4a2ff` on ink, `#5b3fd6` on white | Trace state |
+| Lemon | `#d5ef79` | Alternate mark color only |
 
-The site uses Geist. Editable SVG assets use Arial/Helvetica fallbacks to remain
-self-contained across tools; no font files are bundled with the brand kit.
+## Type
+
+Geist for everything; Geist Mono for file paths and commands. PNG exports are
+rendered in Geist. Editable SVGs name Geist first and fall back to Inter and
+Arial, so they stay self-contained when the font is not installed.
+
+Headlines are sentence case, set tight (−4.5% tracking), two lines at most.
+Commands are shown with a muted `$` prompt.
+
+## Voice
+
+Plain and specific. Name the file, the line, the state. Say what works today
+and label what doesn't ("Early access", "Planned"). No hype words, no
+invented numbers, no claims of safety: NodeDots is advisory.
 
 ## Files in `public/brand`
 
-All listed assets include editable `.svg` sources and ready-to-upload `.png` exports.
+Every asset has an editable `.svg` source and a ready-to-upload `.png`.
 
-- `mark-dark`, `mark-light`, `mark-lemon`: transparent symbols, 64 × 64.
+**Mark and logo**
+
+- `mark-dark`, `mark-light`, `mark-lemon`: transparent marks, 64 × 64.
 - `logo-dark`, `logo-light`: transparent wordmarks, 450 × 100.
-- `favicon-16`, `favicon-32`: small browser icons.
-- `apple-touch-icon`: 180 × 180.
-- `icon-192`, `icon-512`: standard app icons.
-- `icon-maskable-512`: 512 × 512, solid background with a safe centered mark.
-- `social-card`: 1200 × 630, default Open Graph and X sharing image.
-- `vision-card`: 1200 × 630, future-direction sharing image.
-- `x-avatar`: 400 × 400, centered symbol with space for circular cropping.
-- `x-cover`: 1500 × 500, text kept clear of the lower-left profile avatar.
-- `x-pinned-post`: 1200 × 675, image for the pinned post.
 
-Root `public/favicon.svg` is the mark alone in one color: ink in light browser themes, white in dark ones. `public/favicon.ico` and the `favicon-16`/`favicon-32` PNGs are the fallbacks: a white mark on an ink tile. App and home-screen icons keep the lemon mark on ink.
-The web manifest references the new matching icons. The old `public/nodedots.png`
-is preserved but is no longer the manifest icon.
+**Icons**
 
-## Usage
+- `favicon-16`, `favicon-32`: white mark on an ink tile.
+- `apple-touch-icon` (180), `icon-192`, `icon-512`: white mark on ink.
+- `icon-maskable-512`: solid ink with a safe centered mark.
+- Root `public/favicon.svg`: the bare mark, ink in light browser themes and
+  white in dark ones. `public/favicon.ico` is the PNG fallback.
 
-Use light marks on dark backgrounds and dark marks on light backgrounds. Leave
-at least one node width of clear space around the visible mark. Do not
-stretch, outline, add shadows, rotate, replace the node, or place text over the mark.
+**Sharing cards, 1200 × 630**
 
-The symbol and name identify NodeDots, not a certification or affiliation with
-another product. Third-party stack logos keep their separate attribution.
+- `social-card`: default Open Graph and X card for the site.
+- `social-card-light`: the same on white, for decks and light documents.
+- `cli-card`: Pre-flight CLI pages and posts.
+- `action-card`: GitHub Action pages and posts.
+- `vision-card`: roadmap and future directions.
+
+**GitHub**
+
+- `github-social-preview`: 1280 × 640 repository social preview.
+- `readme-banner-dark`, `readme-banner-light`: 1280 × 400 README banners,
+  swapped by the viewer's color scheme.
+
+**Social profiles**
+
+- `x-avatar`: 400 × 400 white mark on ink; `x-avatar-lemon` is the alternate.
+- `x-cover`: 1500 × 500. Copy sits right of center, clear of the avatar.
+- `x-pinned-post`: 1200 × 675 image for the pinned post.
+- `linkedin-banner`: 1584 × 396. Copy clear of the profile photo.
+
+The downloadable `nodedots-brand-kit.zip` holds all of the above plus this
+guide, the social profile kit, and the promotional kit.
 
 ## Regeneration
 
-Run `node scripts/generate-brand-assets.cjs` with Playwright and Microsoft Edge
-available. If Playwright lives outside this project's dependencies, set
-`NODEDOTS_PLAYWRIGHT_MODULE` to its installed module path first. Exports are
-deterministic browser renders of the editable SVG sources, not AI bitmap edits.
+Run `node scripts/generate-brand-assets.cjs` with Playwright available. If
+Playwright lives outside this project, set `NODEDOTS_PLAYWRIGHT_MODULE` to its
+module path. Exports are deterministic browser renders of the SVG sources.
 
-See `docs/x-profile-kit.md` for profile copy and `docs/search-optimization.md`
-for search metadata and publishing notes.
+See [`X-PROFILE-KIT.md`](X-PROFILE-KIT.md) for profile copy,
+[`PROMO-KIT.md`](PROMO-KIT.md) for launch and promotional copy, and
+[`search-optimization.md`](https://github.com/xukobong/nodedots/blob/main/docs/search-optimization.md) for search metadata.
+
+The mark and name identify NodeDots. They do not imply certification by, or
+affiliation with, any other product. Third-party logos keep their own terms.

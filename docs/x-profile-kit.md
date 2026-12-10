@@ -1,118 +1,90 @@
-# NodeDots X profile kit
+# NodeDots social profile kit
 
-Ready-to-use drafts for [@nodedots](https://x.com/nodedots). These assets and
-posts have been prepared, not uploaded or published to the account.
+Ready-to-use profile copy and images for X, GitHub, and LinkedIn. These are
+prepared drafts: nothing here has been uploaded or posted to any account.
 
-## Profile fields
+## X (@nodedots)
 
 - Display name: **NodeDots**
-- Handle: **@nodedots**
-- Website: **https://nodedots.com/waitlist**
-- Avatar: `public/brand/x-avatar.png` — 400 × 400.
-- Header: `public/brand/x-cover.png` — 1500 × 500.
-- Location: leave blank unless the owner supplies a public location.
-- Category, if using a professional profile: choose a relevant software or technology category available in X.
+- Website: **https://nodedots.com**
+- Avatar: `public/brand/x-avatar.png` (400 × 400)
+- Header: `public/brand/x-cover.png` (1500 × 500)
+- Location: leave blank.
 
-## Recommended bio
+### Bio
 
 ```text
-Catch what your pull request missed. Building GitHub PR reviews that flag broken assumptions, missing work, and tests to check. Early access ↓
+Connect the dots before you act. NodeDots traces a code change through the files, config, and tests it touches. Free, open-source CLI and GitHub Action ↓
 ```
 
-## Alternative bio
+Alternative:
 
 ```text
-Building a clearer review before you merge. NodeDots checks GitHub pull requests for broken assumptions, missing work, and untested changes. Waitlist ↓
+Every change reaches further than its diff. See what has to move with it before you push. npx nodedots check
 ```
 
-Use the website field for the waitlist URL so the bio stays readable. Neither
-bio claims the product is already available or promises a free plan.
-
-## Pinned post
+### Pinned post
 
 ```text
-Your pull request can pass and still forget something.
+Every change reaches further than its diff.
 
-We're building NodeDots Code to catch broken assumptions, missing work, and untested changes across your repo before you merge.
+NodeDots traces a change through the code, config, and tests it touches, and tells you what has to move with it. Each finding cites a file and line.
 
-Starting with GitHub pull requests. Join the waitlist:
-https://nodedots.com/waitlist
+Free and open source, for TypeScript and JavaScript:
+
+npx nodedots check --staged
+
+https://nodedots.com
 ```
 
-Attach `public/brand/x-pinned-post.png`.
-
-Image alt text:
+Attach `public/brand/x-pinned-post.png`. Alt text:
 
 ```text
-NodeDots Code: Catch What Your Pull Request Missed. See what breaks, is missing, or needs a test. A connected example highlights a conflict and a missing check. Join the early-access waitlist at nodedots.com/waitlist.
+NodeDots: Connect the dots before you act. A changed file, lib/auth.ts, traced to four files: billing/lookup.ts still reads session.uid, login/page.ts uses the new session, .env.example is missing CLERK_SECRET_KEY, and auth.test.ts tests the old session shape.
 ```
 
-Suggested first reply:
+First reply:
 
 ```text
-The site includes illustrative examples: switching auth providers, deleting an account, and adding team roles. Explore the report and tell us what your last pull request forgot.
+Add it to every pull request with the GitHub Action. Findings show up inline on the changed lines. No token, no account, and your source stays on the runner.
 
-https://nodedots.com/
+https://github.com/xukobong/nodedots/blob/main/docs/github-action.md
 ```
 
-## Five starter posts
+## GitHub (xukobong/nodedots)
 
-### 1. Why we're building it
+- **About**: `Connect the dots before you act. Trace a code change through the code, config, and tests it touches. CLI and GitHub Action for TypeScript and JavaScript.`
+- **Website**: `https://nodedots.com`
+- **Topics**: `change-impact-analysis`, `code-review`, `static-analysis`, `typescript`, `javascript`, `github-actions`, `cli`, `pull-requests`, `developer-tools`, `nodejs`
+- **Social preview**: Settings → General → Social preview → upload
+  `public/brand/github-social-preview.png` (1280 × 640).
+- The README banner switches between `readme-banner-light.png` and
+  `readme-banner-dark.png` with the reader's theme.
 
-```text
-A diff tells you what changed. It doesn't always tell you what was left behind.
+## LinkedIn
 
-We're building NodeDots Code to review a pull request in the context of the rest of your repo, with evidence and a checklist before merging.
-```
-
-### 2. Authentication example
-
-```text
-You replace Firebase Auth with Clerk. Login works. Billing still looks up the old Firebase ID.
-
-That's the kind of missed connection we're exploring with NodeDots Code. See the illustrative review:
-https://nodedots.com/
-```
-
-### 3. Account-deletion example
+- Banner: `public/brand/linkedin-banner.png` (1584 × 396).
+- Logo: `public/brand/icon-512.png`.
+- Tagline: `Connect the dots before you act. Change-impact analysis for code.`
+- About:
 
 ```text
-The account-deletion button works. The database row is gone.
+Every change reaches further than its diff. NodeDots traces a code change through the code, configuration, and tests it touches, and shows what has to move with it, with the evidence.
 
-What about the Stripe customer, uploaded files, and active sessions?
-
-NodeDots looks for what a change forgot. Join the early-access waitlist:
-https://nodedots.com/waitlist
-```
-
-### 4. Invite the conversation
-
-```text
-What's the most surprising side effect you've found after merging a pull request?
-
-An old API assumption? A missing migration? A test nobody thought to add?
-
-We're building NodeDots Code around those moments. Tell us your story.
-```
-
-### 5. The wider vision
-
-```text
-Code is our first focus. We're also exploring how NodeDots could bring clearer evidence to applications, contracts, research, and decisions.
-
-These are future directions, not released services. Explore the vision:
-https://nodedots.com/vision
+Available today, free and open source under Apache 2.0: the Pre-flight CLI (npx nodedots check) and the GitHub Action, for TypeScript and JavaScript. Hosted pull request reports are in early access.
 ```
 
 ## Publishing sequence
 
-1. Upload the avatar and header; inspect desktop and mobile crops.
-2. Set the display name, bio, and website field.
-3. Publish the pinned post with its image and alt text, then pin it.
-4. Add the first reply and publish starter posts when there is something useful to discuss.
+1. Upload avatars and banners; check desktop and mobile crops.
+2. Set bios, website fields, and GitHub topics.
+3. Upload the GitHub social preview.
+4. Post and pin the X post with its image and alt text, then add the reply.
 
-No launch date, pricing, language support, customer count, affiliation, or
-security claim is implied. Announce these only after owner confirmation.
+Do not announce pricing, dates, customer counts, language support beyond
+TypeScript and JavaScript, or security claims until the owner confirms them.
 
-X recommends 400 × 400 profile photos and 1500 × 500 headers:
-[X profile customization guide](https://help.x.com/en/managing-your-account/how-to-customize-your-profile).
+Sizes: X recommends 400 × 400 avatars and 1500 × 500 headers
+([X help](https://help.x.com/en/managing-your-account/how-to-customize-your-profile)).
+GitHub recommends a 1280 × 640 social preview
+([GitHub docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)).

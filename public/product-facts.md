@@ -1,25 +1,53 @@
-# NodeDots Code: current hosted beta
+# NodeDots product facts
 
-Canonical website: https://nodedots.com/
-Documentation: https://nodedots.com/doc
-Legal and trust: https://nodedots.com/legal
-Official X: https://x.com/nodedots
+Updated 10 December 2026. Canonical site: https://nodedots.com
 
-NodeDots provides advisory impact reviews for public GitHub repositories. Sign in with GitHub, connect selected repositories through the GitHub App, and run a commit-pinned PR review. The workspace includes an inbox, evidence-backed impact map, saved reviewer decisions, history, shipping setup, intent briefs, CI visibility, release assessments, and individually shared reports.
+## In one sentence
 
-The hosted workflow uses deterministic rules for supported JavaScript/TypeScript relationships, selected routes, schemas, environment references, and test imports. It does not execute repository code, autonomously fix or merge changes, or send source to an external AI provider. Public marketing demos remain illustrative.
+NodeDots traces a code change through the code, configuration, and tests it touches, and reports what has to change with it, citing the file and line for each finding.
 
-Finding states, severity, confidence, coverage, CI status, and human decisions are separate. No findings in the checked scope does not establish safety. CI snapshots are for the reviewed head; freshness checks the current PR head and base. Human assessments do not prove acceptance criteria or fixes.
+## Available now
 
-Reports and jobs expire after seven days. Sessions last at most eight hours. Shipping policies and intent briefs persist until replaced or cleared. Named sharing requires both a grant and current repository access through NodeDots. Exports are controlled by the person copying or downloading them.
+| Product | What it is | How to use it |
+| --- | --- | --- |
+| Pre-flight CLI | Local command-line check of staged files, the working tree, or two commits | `npx nodedots check --staged` |
+| GitHub Action | The same check on every pull request, with inline annotations and a job summary | `uses: xukobong/nodedots@main` |
 
-Only maintainers or administrators configure shipping policy and opt-in automation. NodeDots GitHub checks are advisory and neutral. Private repositories are disabled. Pricing, certifications, uptime commitments, private-repository agreements, and release dates are not promised.
+- Price: free. License: Apache 2.0. Source: https://github.com/xukobong/nodedots
+- npm package: `nodedots`, version 0.2.0 (first public release, 10 December 2026).
+- Languages: TypeScript and JavaScript, plus selected Prisma schema, environment-variable, and test-import patterns.
+- Requirements: Node.js 22 or later and Git. Release checks pass on Linux, macOS, and Windows with Node 22, 24, and 26.
+- Output: text, JSON, Markdown, or GitHub annotations. Optional `--fail-on high|medium|low` and `--require-full` policies.
+- No account, sign-in, or token. Source code is not uploaded and no external AI service is called.
 
-Full guides: https://nodedots.com/doc
-Current data handling: https://nodedots.com/privacy
-Necessary browser storage: https://nodedots.com/cookies
-Analysis disclosure: https://nodedots.com/ai-disclosure
+## How it works
 
-## Local Pre-flight CLI
+1. Parses both versions of each changed file with the TypeScript compiler and compares exports. Reformatting and comments are not behavior changes.
+2. Follows changed exports through imports, `tsconfig.json`/`jsconfig.json` path aliases, environment-variable references, and tests.
+3. Applies deterministic rules and reports findings with evidence (file and line), a severity, a state, and a next step.
+4. Lists what it could not verify as unknown, and reports skipped files and coverage.
 
-Install from npm with npx nodedots check, or build from the NodeDots repository with npm run cli:build. Check staged changes, working-tree files, or two locally available commits with terminal or JSON output and optional failure policies. No GitHub connection, source upload, external AI call, or running web app is needed. The package is nodedots, with release checks covering Linux, Windows, and macOS on Node 22, 24, and 26. Local checks can examine accessible public or private repositories; hosted beta restrictions are separate. Coverage limits remain advisory. Guide: https://nodedots.com/doc/pre-flight-cli
+Finding states: Confirmed, Missing, Conflicting, Uncertain, Action required.
+
+## Early access (not generally available)
+
+Hosted pull request impact reports, AI change verification (checking what a coding agent changed), and automatic reviews on each new commit. Sign up: https://nodedots.com/waitlist
+
+## Planned
+
+Software memory (why a file exists and what changes with it) and architecture-drift checks.
+
+## What NodeDots does not do
+
+- It does not execute repository code, apply fixes, merge, or install Git hooks.
+- It does not prove a change is safe. "No findings" describes only the checked scope.
+- It does not replace tests, linters, type checking, or human review.
+- It does not support languages other than TypeScript and JavaScript today.
+
+## Limits
+
+1 MB per file, 500 changed files, 10,000 eligible files. Dynamic relationships, unsupported patterns, generated files, dependencies, binaries, and private `.env` files are excluded and reported as coverage notes.
+
+## Contact
+
+Issues: https://github.com/xukobong/nodedots/issues · X: https://x.com/nodedots

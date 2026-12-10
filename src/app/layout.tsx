@@ -24,7 +24,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  ...pageMetadata("/", clarityTitle, clarityDescription, undefined, "NodeDots — Connect the dots. Before you ship."),
+  ...pageMetadata("/", clarityTitle, clarityDescription, undefined, "NodeDots — Connect the dots before you act."),
   title: {
     default: clarityTitle,
     template: "%s | NodeDots",
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
   },
   keywords: [
     "NodeDots",
-    "NodeDots Code",
-    "pull request review",
     "change impact analysis",
-    "missing tests",
-    "API contract drift",
+    "TypeScript static analysis",
+    "pre-commit check",
+    "pull request review",
+    "GitHub Action",
+    "code review CLI",
     "AI code verification",
-    "GitHub pull requests",
   ],
   icons: {
     icon: [{ url: "/favicon.svg?v=nodedots-20261210e", type: "image/svg+xml", sizes: "any" }, { url: "/brand/favicon-32.png?v=nodedots-20261210e", type: "image/png", sizes: "32x32" }, { url: "/brand/favicon-16.png?v=nodedots-20261210e", type: "image/png", sizes: "16x16" }],

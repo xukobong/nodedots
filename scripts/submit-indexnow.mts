@@ -12,7 +12,7 @@ const origin = "https://nodedots.com";
 const keyLocation = `${origin}/${keyFiles[0]}`;
 const check = await fetch(keyLocation, { signal: AbortSignal.timeout(15000) });
 if (!check.ok || (await check.text()).trim() !== key) throw new Error("Deploy the matching key file before submitting.");
-const urlList = ["/", "/waitlist", "/vision", "/privacy"].map(path => `${origin}${path}`);
+const urlList = ["/", "/doc", "/doc/pre-flight-cli", "/doc/github-action", "/vision", "/waitlist", "/about", "/pricing", "/resources/changelog"].map(path => `${origin}${path}`);
 const response = await fetch("https://api.indexnow.org/indexnow", {
   method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" },
   body: JSON.stringify({ host: "nodedots.com", key, keyLocation, urlList }),

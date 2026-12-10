@@ -2,16 +2,33 @@
   "id": "/",
   "name": "NodeDots",
   "short_name": "NodeDots",
-  "description": "Review GitHub pull requests in the context of your codebase. Join the NodeDots Code early-access waitlist.",
+  "description": "Connect the dots before you act. NodeDots traces a code change through the code, configuration, and tests it touches.",
   "start_url": "/",
   "scope": "/",
   "lang": "en",
   "display": "standalone",
-  "background_color": "#fbfafd",
+  "background_color": "#ffffff",
   "theme_color": "#1a1030",
   "icons": [
-    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    { "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    { "src": "/brand/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "developer",
+    "productivity",
+    "utilities"
   ]
 }

@@ -1,24 +1,29 @@
 # NodeDots
 
-> NodeDots Code is an open-source public-repository beta for advisory GitHub pull request impact reviews.
+> Connect the dots before you act. NodeDots traces a code change through the code, configuration, and tests it touches, and reports what has to change with it, citing the file and line for each finding. Available today, free and open source (Apache 2.0): the Pre-flight CLI (`npx nodedots check`) and a GitHub Action, for TypeScript and JavaScript repositories on Node.js 22+.
 
-## Product and documentation
+NodeDots reads both versions of each changed file with the TypeScript compiler, finds which exports changed behavior (formatting and comments do not count), and follows them through imports, tsconfig/jsconfig path aliases, environment variables, and tests. It runs locally or on your CI runner: no account, no upload, and it never executes repository code. Findings are advisory; what cannot be verified is listed as unknown.
 
-- [Product](https://nodedots.com/): Overview and illustrative examples.
-- [Documentation](https://nodedots.com/doc): Dedicated in-app setup and usage guides.
-- [Quickstart](https://nodedots.com/doc/getting-started): Sign in, connect a public repository, and review a PR.
-- [Shipping workflow](https://nodedots.com/doc/shipping): Policies, intent briefs, CI snapshots, and release assessments.
-- [Sharing](https://nodedots.com/doc/sharing): Permission-checked reports and exported handoffs.
-- [Troubleshooting](https://nodedots.com/doc/troubleshooting): Auth, access, reviews, and missing signals.
-- [Pre-flight CLI](https://nodedots.com/doc/pre-flight-cli): Local staged, working-tree, and commit checks; npm installation with npx nodedots check; advisory analysis.
-- [Waitlist](https://nodedots.com/waitlist): Early-access email signup.
-- [Future directions](https://nodedots.com/vision): Exploratory concepts, not released services.
-- [Legal and trust](https://nodedots.com/legal): Terms, privacy, cookies, security, analysis disclosure, and license.
-- [Product facts](https://nodedots.com/product-facts.md): Current scope and limitations.
+## Use it
 
-## Limits
+- [Pre-flight CLI guide](https://nodedots.com/doc/pre-flight-cli): Check staged files, the working tree, or two commits. Output formats, failure policies, exit codes, and limits.
+- [GitHub Action guide](https://nodedots.com/doc/github-action): Run the check on every pull request, with annotations on changed lines and a job summary.
+- [npm package](https://www.npmjs.com/package/nodedots): `nodedots`, current version 0.2.0.
+- [Source code](https://github.com/xukobong/nodedots): Apache 2.0.
+- [Changelog](https://nodedots.com/resources/changelog): Release notes.
 
-The hosted review path uses deterministic analysis of supported JavaScript/TypeScript relationships, reads commit-pinned source, and does not execute repository code or send source to an external AI provider. Reports are advisory. Coverage and unknowns remain visible. Private repositories are disabled. Reports and jobs expire after seven days. Shipping policies and briefs persist until replaced or cleared. Pricing and wider availability are not promised.
+## About
 
-Official profile: https://x.com/nodedots
-This file supports discovery; it is not a crawler permission mechanism or a guarantee of AI-search inclusion. See robots.txt for crawl directives.
+- [Home](https://nodedots.com/): What NodeDots does, an example, and the FAQ.
+- [Roadmap](https://nodedots.com/vision): Available now, early access, planned, and exploring.
+- [Early access](https://nodedots.com/waitlist): Hosted pull request reports, AI change verification, and automatic reviews (not generally available).
+- [Pricing](https://nodedots.com/pricing): The CLI and Action are free. Hosted pricing is not announced.
+- [Product facts](https://nodedots.com/product-facts.md): Current scope, limits, and what NodeDots does not do.
+- [Full summary for LLMs](https://nodedots.com/llms-full.txt)
+
+## Optional
+
+- [Documentation index](https://nodedots.com/doc)
+- [Legal and trust](https://nodedots.com/legal)
+- [About](https://nodedots.com/about)
+- [X: @nodedots](https://x.com/nodedots)

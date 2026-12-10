@@ -2,13 +2,15 @@ import { AvailabilityList, CtaBand, PageHero, PageShell, Section, Status } from 
 import { InstallCommand } from "@/components/install-command";
 import { roadmap } from "@/content/roadmap";
 import { directions } from "@/content/directions";
-import { pageMetadata } from "@/lib/site-metadata";
+import { pageMetadata, socialImages } from "@/lib/site-metadata";
+import { SiteStructuredData } from "@/components/site-structured-data";
 
-export const metadata = pageMetadata("/vision", "NodeDots Roadmap", "What NodeDots offers today, what is in early access, what is planned, and where the idea goes beyond code.", "/brand/vision-card.png");
+export const metadata = pageMetadata("/vision", "NodeDots Roadmap", "What NodeDots offers today, what is in early access, what is planned, and where the idea goes beyond code.", socialImages.roadmap.url);
 
 export default function RoadmapPage() {
   return (
     <PageShell>
+      <SiteStructuredData path="/vision" title="NodeDots Roadmap" description="What NodeDots offers today, what is in early access, what is planned, and where the idea goes beyond code." image={socialImages.roadmap.url} breadcrumbs={[{ name: "Roadmap", path: "/vision" }]} />
       <PageHero
         title="Roadmap"
         lead="NodeDots starts with code: trace a change before you merge it. Here is what you can use today, what is in early access, and what comes after."

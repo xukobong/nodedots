@@ -1,12 +1,14 @@
 import { CtaBand, PageHero, PageShell } from "@/components/page-kit";
 import { InstallCommand } from "@/components/install-command";
 import { pageMetadata } from "@/lib/site-metadata";
+import { SiteStructuredData } from "@/components/site-structured-data";
 
 export const metadata = pageMetadata("/about", "About NodeDots", "NodeDots helps you connect the dots before you act, starting with code: trace a change through everything it touches before you merge.");
 
 export default function AboutPage() {
   return (
     <PageShell>
+      <SiteStructuredData path="/about" title="About NodeDots" description="NodeDots helps you connect the dots before you act, starting with code: trace a change through everything it touches before you merge." breadcrumbs={[{ name: "About", path: "/about" }]} />
       <PageHero title="About NodeDots" lead="Most mistakes aren't in the change itself. They are in what the change forgot to reach." />
       <div className="cx-prose">
         <p>A pull request shows you the lines that changed. It doesn&apos;t show the billing lookup that still reads the old user ID, the environment variable nobody added to the example file, or the test that still checks the old shape. Those are the dots NodeDots connects.</p>

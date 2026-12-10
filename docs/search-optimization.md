@@ -2,34 +2,44 @@
 
 ## What is implemented
 
-- Unique page titles, descriptions, and absolute canonical URLs for home,
-  waitlist, vision, and privacy.
-- Matching Open Graph and X large-image cards with local 1200 × 630 assets,
-  image descriptions, and the official `@nodedots` account.
-- Organization, WebSite, SoftwareApplication, and WebPage JSON-LD identities;
-  `sameAs` links NodeDots to its X profile. No invented prices, reviews, ratings,
-  contact details, certifications, launch date, or offers.
-- FAQ JSON-LD uses exactly the same source as the visible FAQ answers.
-  It describes content; it does not promise a Google FAQ rich result.
-- A sitemap containing only the primary public content URLs: `/`, `/waitlist`,
-  `/vision`, and `/privacy`. The alternate `/waitlist/vision` route stays usable
-  but canonicalizes to `/vision`, avoiding duplicate indexing signals.
-- Removed request-time `lastModified` values. Add per-page modification dates
-  only when a real, maintained content-change source exists.
-- Robots allows public pages and image assets, and excludes API/report routes.
-  Existing broad public-crawler permission is preserved for search and AI
-  retrieval bots; no new opt-in training policy is invented.
-- Private API/report/email-preference responses have `X-Robots-Tag` exclusions;
-  email preferences also retain their page-level noindex directive. Robots
-  directives are not access control; existing product-preview gating remains.
-- Updated favicon SVG/ICO, PNG fallbacks, Apple touch icon, standard and maskable
-  app icons, manifest, and theme-color metadata.
-- `llms.txt`, `llms-full.txt`, and `product-facts.md` give a concise factual
-  public summary with clear prelaunch and illustrative-example limitations.
-- An IndexNow ownership file and `scripts/submit-indexnow.mts` allow one batch
-  notification of the four canonical pages after content deployment. The script
-  checks the live ownership file first. A successful submission is receipt,
-  not confirmation of indexing. Do not run it repeatedly for unchanged content.
+Updated 10 December 2026 for the "Connect the dots before you act" direction,
+with the CLI and GitHub Action as the available products.
+
+- **Titles and descriptions**: every public page sets a unique title,
+  description, and canonical URL through `pageMetadata` in
+  `src/lib/site-metadata.ts`. Live doc guides are titled by product
+  ("Pre-flight CLI: Check before you push | NodeDots Docs").
+- **Sharing cards**: Open Graph and X large-image cards with matching alt text.
+  The home page and most pages use `social-card.png`; the CLI guide and
+  changelog use `cli-card.png`; the Action guide uses `action-card.png`; the
+  roadmap uses `vision-card.png`. All are 1200 × 630.
+- **Structured data** (`src/components/site-structured-data.tsx`): Organization
+  (with X, GitHub, and npm in `sameAs`), WebSite, two SoftwareApplication
+  entries (the CLI, with its version read from `packages/cli/package.json`, and
+  the Action), SoftwareSourceCode, and a WebPage or TechArticle per page. Doc
+  guides, the roadmap, and About add a BreadcrumbList. The home page adds an
+  FAQPage built from the same source as the visible FAQ. The only offer is the
+  true one: free. No ratings, reviews, user counts, or dates are invented.
+- **Sitemap** (`src/app/sitemap.ts`): home, docs and every guide, roadmap,
+  early access, pricing, about, contact, changelog, and legal pages. The CLI
+  guide and docs index carry the highest priority after home.
+- **Robots** (`src/app/robots.ts`): public pages are open to all crawlers. AI
+  search and answer agents (OpenAI, Anthropic, Perplexity, Google-Extended,
+  Applebot-Extended, Bing, DuckDuckGo) are named explicitly with the same
+  rules, so the policy is visible. API, report, onboarding, and workspace
+  routes are excluded. This keeps the existing open policy; it does not opt in
+  to anything new.
+- **Machine-readable summaries**: `llms.txt` (an index following the llms.txt
+  format), `llms-full.txt` (facts, FAQ, CLI and Action usage, an example, and
+  how to describe NodeDots), and `product-facts.md` (scope, limits, and what
+  NodeDots does not do).
+- **Icons and manifest**: one-color SVG favicon, ICO and PNG fallbacks, app
+  icons, and a manifest with the current description.
+- **IndexNow**: `scripts/submit-indexnow.mts` notifies the canonical pages
+  after a content deployment. A 202 is receipt, not indexing.
+- **GitHub**: README banner (light and dark), a 1280 × 640 social preview to
+  upload in repository settings, and suggested About text and topics in
+  `docs/x-profile-kit.md`.
 
 ## SEO, AIO, and GEO approach
 
@@ -58,8 +68,8 @@ tokens, or account connections were supplied, so no submission is claimed.
 
 1. In Google Search Console, add a Domain property for `nodedots.com`. Add the
    exact verification TXT value Google provides to Cloudflare DNS, then verify.
-2. Submit `https://nodedots.com/sitemap.xml`. Inspect the home, waitlist, and
-   vision URLs and request indexing through Search Console where appropriate.
+2. Submit `https://nodedots.com/sitemap.xml`. Inspect the home, CLI guide, and
+   Action guide URLs and request indexing through Search Console where appropriate.
 3. Add the site to Bing Webmaster Tools (or import the verified Search Console
    property), and submit the same sitemap.
 4. Check Cloudflare's AI-crawler/WAF settings and actual crawler requests.

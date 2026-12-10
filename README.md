@@ -1,59 +1,67 @@
 <p align="center">
-  <img src="public/brand/x-cover.png" alt="NodeDots — Catch What Your Pull Request Missed. A clearer review before you merge." width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/readme-banner-dark.png" />
+    <img src="public/brand/readme-banner-light.png" alt="NodeDots: Connect the dots before you act. A changed file, lib/auth.ts, traced to four connected files: billing/lookup.ts still reads the old session, login/page.ts uses the new one, .env.example is missing a key, and auth.test.ts tests the old session shape." width="100%" />
+  </picture>
 </p>
 
 <h1 align="center">NodeDots</h1>
 
 <p align="center">
   <strong>Connect the dots before you act.</strong><br />
-  Open-source change-impact analysis for code, contracts, configuration, and tests.
+  Trace a change through the code, configuration, and tests it touches, and see what has to move with it.
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-d5ef79?labelColor=1a1030" alt="License: Apache 2.0" /></a>
-  <img src="https://img.shields.io/badge/status-development_preview-d5ef79?labelColor=1a1030" alt="Status: development preview" />
-  <a href="packages/engine"><img src="https://img.shields.io/badge/built_with-TypeScript-d5ef79?labelColor=1a1030" alt="Built with TypeScript" /></a>
-  <a href="https://github.com/xukobong/nodedots/stargazers"><img src="https://img.shields.io/github/stars/xukobong/nodedots?style=flat&color=d5ef79&labelColor=1a1030" alt="GitHub stars" /></a>
+  <a href="https://www.npmjs.com/package/nodedots"><img src="https://img.shields.io/npm/v/nodedots?color=1a1030&label=npm" alt="npm version" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-1a1030" alt="License: Apache 2.0" /></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A522-1a1030" alt="Node.js 22 or newer" />
+  <a href="https://github.com/xukobong/nodedots/stargazers"><img src="https://img.shields.io/github/stars/xukobong/nodedots?style=flat&color=1a1030" alt="GitHub stars" /></a>
 </p>
 
 <p align="center">
   <a href="https://nodedots.com">Website</a> ·
-  <a href="https://nodedots.com/waitlist">Join the waitlist</a> ·
   <a href="https://nodedots.com/doc">Documentation</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#contributing">Contribute</a> ·
-  <a href="https://x.com/nodedots">Follow on X</a>
+  <a href="#check-before-you-push">CLI</a> ·
+  <a href="#check-every-pull-request">GitHub Action</a> ·
+  <a href="https://nodedots.com/vision">Roadmap</a> ·
+  <a href="https://x.com/nodedots">X</a>
 </p>
 
 ---
 
-## A small change can leave a big gap
+```sh
+npx nodedots check --staged
+```
+
+## Every change reaches further than its diff
 
 You replace Firebase Auth with Clerk. Login works. Sessions work. The pull request looks ready.
 
-But billing still looks up customers using a Firebase UID.
+But `billing/lookup.ts` still looks up customers by the Firebase UID, `.env.example` never got `CLERK_SECRET_KEY`, and `auth.test.ts` still tests the old session shape.
 
-**NodeDots Code follows a change into the code around it.** It connects affected files, contracts, configuration, and tests, then turns supported findings into an inspectable report: what changed, what disagrees, what is missing, and what needs your attention before merging.
+**NodeDots follows a change into the code around it.** It reads both versions of each changed file with the TypeScript compiler, walks the imports, path aliases, environment variables, and tests that reach it, and reports what has to move with the change. Each finding cites the file and line it rests on. What it cannot verify, it lists as unknown.
 
-The goal is a clearer review, with evidence you can check.
+## Available now
 
-## What is here today
+| | What it does | Start |
+| --- | --- | --- |
+| **Pre-flight CLI** | Checks staged files, your working tree, or any two commits before you push. Text, JSON, Markdown, or GitHub-annotation output, with optional failure policies. | `npx nodedots check` · [guide](packages/cli/README.md) |
+| **GitHub Action** | Runs the same check on every pull request. Findings appear inline on the changed lines and as a job summary. | `uses: xukobong/nodedots@main` · [guide](docs/github-action.md) |
 
-This repository contains the NodeDots Code MVP and the public early-access site. The product is a **development preview**. The marketing demos are illustrative; they do not analyze visitor code.
+Both are free and open source. No account, no upload: the analysis runs where your code already is, and it never runs your code.
 
-| Area | Implemented in the repository |
+### In early access and planned
+
+| Status | Feature |
 | --- | --- |
-| **Pre-flight CLI** | Local working-tree, staged, and commit checks with text, JSON, Markdown, or GitHub-annotation output and optional failure policies. Install with `npx nodedots check`; [usage guide](packages/cli/README.md). |
-| **Change-impact engine** | Static extraction, relationship traversal, and deterministic rules for supported TypeScript/JavaScript patterns. |
-| **Inspectable reports** | Findings, source evidence, affected areas, coverage notes, and review checklists. |
-| **GitHub ingestion** | Signed webhook verification, deduplication, commit-pinned snapshot retrieval, and check-run payloads. Live delivery needs configured credentials. |
-| **Bounded enrichment** | Heuristic hypotheses and an optional OpenAI-compatible provider, filtered through evidence and confidence checks. |
-| **Reviewer feedback** | Accept, dismiss, resolve, or mark a finding intentional, with persisted feedback events. |
-| **Shipping workflow** | Repository readiness, shared shipping policy, change-intent briefs, real commit CI, release assessments, and permission-checked reviewer handoffs. See the [workflow guide](docs/workspace-workflow.md). |
-| **Early-access site** | Marketing pages, interactive examples, a D1-backed waitlist, and configurable Resend confirmations. |
-| **Account onboarding** | GitHub sign-in, selected-repository connection, and a manual review workspace. Requires registering and configuring a GitHub App; see the [setup guide](docs/onboarding-setup.md). |
+| Early access | Hosted pull request impact reports, AI change verification, automatic reviews |
+| Planned | Software memory, architecture-drift checks |
+| Exploring | Connecting the dots beyond code |
 
-### Five states. One connected view.
+The [roadmap](https://nodedots.com/vision) has details. To hear when early access opens, [leave your email](https://nodedots.com/waitlist).
+
+### Five states, one connected view
 
 | State | Meaning |
 | --- | --- |
@@ -63,7 +71,7 @@ This repository contains the NodeDots Code MVP and the public early-access site.
 | **Uncertain** | Evidence is incomplete or the conclusion needs verification. |
 | **Action required** | A decision or follow-up is needed. |
 
-Analysis is advisory. Partial or unsupported scope is reported explicitly. Live retrieval currently does not fetch every unchanged file, so findings cannot establish that a repository is safe. Keep tests and human review in the workflow.
+Analysis is advisory. Partial or unsupported scope is reported explicitly, and no findings in the checked scope does not mean a change is safe. Keep tests and human review in the workflow.
 
 ## Check before you push
 
@@ -90,11 +98,13 @@ The [GitHub Action](docs/github-action.md) runs the same CLI in your workflow, a
 ## How it works
 
 ```text
-Pull request → Commit-pinned snapshot → Extracted relationships
-                                            ↓
-                              Rules + bounded enrichment
-                                            ↓
-                             Evidence → Findings → Checklist
+Change: staged files, working tree, two commits, or a pull request
+   ↓  parse both versions with the TypeScript compiler
+Changed exports and behavior
+   ↓  follow imports, path aliases, environment variables, and tests
+Connected files
+   ↓  deterministic rules
+Findings with evidence, a next step, and a list of unknowns
 ```
 
 Start with the [engine](packages/engine), [GitHub pipeline](src/github), and [report viewer](src/reports). The [architecture](docs/07-system-architecture.md) and [evidence policy](docs/15-ai-safety-confidence-and-evidence-policy.md) explain the intended design and its boundaries.
@@ -110,7 +120,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) for the site and illustrative demos.
+Open [localhost:3000](http://localhost:3000) for the site.
 
 To explore fixture-backed product reports, add the following to a local `.env.local` file, then restart the development server:
 
@@ -132,7 +142,7 @@ GitHub ingestion, Postgres persistence, and email delivery require their own con
 
 **Next.js · React · TypeScript · Tailwind CSS · Vitest**
 
-The waitlist runs on **Cloudflare Workers + D1** through OpenNext. Product ingestion supports **Postgres** persistence; local report exploration uses built-in fixtures.
+The site runs on **Cloudflare Workers + D1** through OpenNext. Product ingestion supports **Postgres** persistence; local report exploration uses built-in fixtures.
 
 ```text
 packages/engine/            @nodedots/engine: extraction, graph, rules, enrichment, evals
@@ -147,11 +157,7 @@ docs/                       Product direction, architecture, and operating guide
 
 ## What is next
 
-The focus is useful, evidence-backed reviews of GitHub pull requests. The **pre-flight CLI** provides local advisory checks. **Software memory** and **architecture-drift workflows** remain planned directions.
-
-See the [roadmap](docs/21-product-roadmap.md) and [product vision](docs/01-product-vision-and-strategy.md). The 24 product documents include proposals and launch targets; they are not a list of capabilities already available.
-
-There is no published `nodedots check` package to install yet. To follow the hosted product, [join the early-access waitlist](https://nodedots.com/waitlist).
+The CLI and the Action are the foundation. Hosted pull request reports are next, then **software memory** and **architecture-drift** checks. See the [roadmap](https://nodedots.com/vision), the [changelog](packages/cli/CHANGELOG.md), and the [product vision](docs/01-product-vision-and-strategy.md). The 24 product documents include proposals and launch targets; they are not a list of capabilities already available.
 
 ## Contributing
 
@@ -170,17 +176,19 @@ npm run build
 
 Use synthetic or public examples in issues and fixtures. Keep private repository content and credentials out of contributions. Original contributions submitted for inclusion follow the project's [Apache 2.0 licensing policy](docs/licensing.md).
 
-If NodeDots is useful to you, **star the repository**, share a concrete review scenario, or [join the conversation on X](https://x.com/nodedots).
+If NodeDots catches something for you, **star the repository**, share the scenario in an issue, or [tell us on X](https://x.com/nodedots).
 
 ## Documentation
 
 | Start here | Go deeper |
 | --- | --- |
-| [Product vision](docs/01-product-vision-and-strategy.md) | Why NodeDots exists and where Code fits. |
+| [CLI guide](packages/cli/README.md) | Install, select a snapshot, output formats, and exit codes. |
+| [GitHub Action](docs/github-action.md) | Inputs, compared commits, annotations, and failure policies. |
+| [Product vision](docs/01-product-vision-and-strategy.md) | Why NodeDots exists and where it goes beyond code. |
 | [Development guide](docs/development.md) | Local ingestion, persistence, enrichment, and demo playback. |
 | [Architecture](docs/07-system-architecture.md) | Intended system design and component responsibilities. |
 | [Evidence policy](docs/15-ai-safety-confidence-and-evidence-policy.md) | Confidence, uncertainty, and limits on AI inference. |
-| [Cloudflare launch guide](docs/cloudflare-waitlist-launch.md) | Workers, D1, DNS, and signup confirmations. |
+| [Brand kit](docs/brand-kit.md) | Logo, colors, banners, social and promotional assets. |
 | [Full documentation index](docs/README.md) | All 24 product and engineering documents. |
 
 ## License

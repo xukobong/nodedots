@@ -1,7 +1,7 @@
 import { PageHero, PageShell } from "@/components/page-kit";
-import { pageMetadata } from "@/lib/site-metadata";
+import { pageMetadata, socialImages } from "@/lib/site-metadata";
 
-export const metadata = pageMetadata("/resources/changelog", "NodeDots Changelog", "Release notes for the NodeDots CLI and GitHub Action.");
+export const metadata = pageMetadata("/resources/changelog", "NodeDots Changelog", "Release notes for the NodeDots CLI and GitHub Action.", socialImages.cli.url);
 
 const releases = [
   {
