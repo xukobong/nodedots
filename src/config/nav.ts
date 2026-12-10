@@ -7,18 +7,18 @@ const item = (id: string, label: string, href: string, description: string, icon
 
 export const productItems = [
   item("code", "NodeDots Code", "/#hero-title", "Impact reports on every GitHub pull request.", "code", "live", "product", undefined, true),
-  item("impact-reports", "Pull request impact reports", "/#how-it-works", "What a change touches, misses, or breaks.", "report", "live", "product", undefined, true),
-  item("ai-verification", "AI code verification", "/#preview", "Check what a coding agent forgot.", "check", "live", "product", undefined, true),
+  item("impact-reports", "Pull request impact reports", "/#roadmap", "What a change touches, misses, or breaks.", "report", "live", "product", undefined, true),
+  item("ai-verification", "AI code verification", "/#roadmap", "Check what a coding agent forgot.", "check", "live", "product", undefined, true),
   item("pre-flight-cli", "Pre-flight CLI", "/product/pre-flight-cli", "Local checks before you push. Run npx nodedots check.", "terminal", "live", "product"),
   item("software-memory", "Software memory", "/product/software-memory", "Why does this exist? What changes with it?", "memory", "planned", "product"),
 ] as const;
 export const useCaseItems = [
-  item("missed-work", "Catch what a pull request missed", "/#preview", "Review the work around a code change.", "report", "live", "use-cases", "Review and merge", true),
-  item("agent-changes", "Verify AI-generated changes", "/#problem-title", "Look for the work a coding agent left behind.", "check", "live", "use-cases", "Review and merge", true),
-  item("untested-changes", "Find untested behavior changes", "/#preview", "Review missing tests before merging.", "test", "live", "use-cases", "Review and merge", true),
-  item("auth-migration", "Switch auth providers (Firebase to Clerk)", "/#auth-example", "Follow a new identity into billing and tests.", "auth", "live", "use-cases", "Migrate safely", true),
-  item("database-migration", "Change database schemas and migrations", "/#migration-example", "Review schema assumptions and missing backfills.", "database", "live", "use-cases", "Migrate safely", true),
-  item("api-contracts", "Update API contracts without drift", "/#api-example", "Check assumptions between routes and callers.", "api", "live", "use-cases", "Migrate safely", true),
+  item("missed-work", "Catch what a pull request missed", "/#roadmap", "Review the work around a code change.", "report", "live", "use-cases", "Review and merge", true),
+  item("agent-changes", "Verify AI-generated changes", "/#roadmap", "Look for the work a coding agent left behind.", "check", "live", "use-cases", "Review and merge", true),
+  item("untested-changes", "Find untested behavior changes", "/#roadmap", "Review missing tests before merging.", "test", "live", "use-cases", "Review and merge", true),
+  item("auth-migration", "Switch auth providers (Firebase to Clerk)", "/#hero-title", "Follow a new identity into billing and tests.", "auth", "live", "use-cases", "Migrate safely", true),
+  item("database-migration", "Change database schemas and migrations", "/#roadmap", "Review schema assumptions and missing backfills.", "database", "live", "use-cases", "Migrate safely", true),
+  item("api-contracts", "Update API contracts without drift", "/#roadmap", "Check assumptions between routes and callers.", "api", "live", "use-cases", "Migrate safely", true),
   item("why-this-file", "Why does this file exist?", "/product/why-this-file", "Explore the purpose and history of a file.", "memory", "planned", "use-cases", "Understand your system"),
   item("dependencies", "See what depends on this", "/#how-it-works", "Review affected code and its evidence.", "graph", "live", "use-cases", "Understand your system", true),
   item("architecture-drift", "Spot architecture drift", "/product/architecture-drift", "Explore changes that move away from the intended architecture.", "graph", "planned", "use-cases", "Understand your system"),
@@ -47,7 +47,7 @@ export const navGroups: readonly NavGroup[] = [
 export const pricingItem = item("pricing", "Pricing", "/pricing", "Pricing to be announced. Waitlist members get first access.", "price", "tba", "resources");
 export const directItems = [resourceItems[0], pricingItem] as const;
 export const navActions = {
-  example: item("example", "See an example", "/#preview", "Explore an illustrative pull request review.", "report", "live", "product"),
+  example: item("example", "See an example", "/#available", "Explore an illustrative pull request review.", "report", "live", "product"),
   join: item("join", "Join the waitlist", "/waitlist#join", "Get notified when early access opens.", "contact", "live", "company"),
   roadmap: item("whats-next", "What's next", "/vision", "Explore future directions.", "roadmap", "live", "resources"),
   social: item("x", "Follow the story on X", "https://x.com/nodedots", "@nodedots on X (opens in a new tab)", "x", "live", "company"),

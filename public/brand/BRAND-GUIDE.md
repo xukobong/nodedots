@@ -34,7 +34,7 @@ All listed assets include editable `.svg` sources and ready-to-upload `.png` exp
 - `x-cover`: 1500 × 500, text kept clear of the lower-left profile avatar.
 - `x-pinned-post`: 1200 × 675, image for the pinned post.
 
-Root `public/favicon.svg` and `public/favicon.ico` provide browser fallbacks.
+Root `public/favicon.svg` is the mark alone in one color: ink in light browser themes, white in dark ones. `public/favicon.ico` and the `favicon-16`/`favicon-32` PNGs are the fallbacks: a white mark on an ink tile. App and home-screen icons keep the lemon mark on ink.
 The web manifest references the new matching icons. The old `public/nodedots.png`
 is preserved but is no longer the manifest icon.
 

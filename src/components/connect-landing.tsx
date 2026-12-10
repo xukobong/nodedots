@@ -1,6 +1,8 @@
-import { Header } from "../navigation/header";
-import { Footer } from "../navigation/footer";
-import { InstallCommand } from "../install-command";
+import { Header } from "./navigation/header";
+import { Footer } from "./navigation/footer";
+import { InstallCommand } from "./install-command";
+import { marketingFaq } from "@/lib/marketing-faq";
+import { clarityHeadlineLines, clarityDescription } from "@/lib/marketing-copy";
 
 /* Hero visual: a field of dots. One changed node, and the lines it traces to
    the parts of the codebase that move with it. Coordinates sit on a 40-unit grid. */
@@ -84,10 +86,10 @@ export function ConnectLanding() {
     <div className="cx-page">
       <Header />
       <main id="main">
-        <section className="cx-hero" aria-labelledby="cx-title">
+        <section className="cx-hero" aria-labelledby="hero-title">
           <div className="cx-hero-copy">
-            <h1 id="cx-title"><span className="cx-nowrap">Connect the dots</span> <span className="cx-nowrap">before you act.</span></h1>
-            <p className="cx-lead">Every change reaches further than its diff. NodeDots traces it through the code, configuration, and tests it touches, and shows you what has to move with it, with the evidence.</p>
+            <h1 id="hero-title"><span className="cx-nowrap">{clarityHeadlineLines[0]}</span> <span className="cx-nowrap">{clarityHeadlineLines[1]}</span></h1>
+            <p className="cx-lead">{clarityDescription}</p>
             <div className="cx-actions">
               <InstallCommand command="npx nodedots check" />
               <a className="cx-link" href="/doc/pre-flight-cli">Read the CLI guide</a>
@@ -97,7 +99,7 @@ export function ConnectLanding() {
           <DotField />
         </section>
 
-        <section className="cx-section" aria-labelledby="cx-now">
+        <section className="cx-section" id="available" aria-labelledby="cx-now">
           <header className="cx-section-head">
             <span className="cx-status cx-status-live">Available now</span>
             <h2 id="cx-now">Trace a change from your terminal or your CI.</h2>
@@ -134,7 +136,7 @@ export function ConnectLanding() {
           </div>
         </section>
 
-        <section className="cx-section cx-how" aria-labelledby="cx-how">
+        <section className="cx-section cx-how" id="how-it-works" aria-labelledby="cx-how">
           <header className="cx-section-head">
             <h2 id="cx-how">How NodeDots connects a change</h2>
           </header>
@@ -145,7 +147,7 @@ export function ConnectLanding() {
           </ol>
         </section>
 
-        <section className="cx-section" aria-labelledby="cx-next">
+        <section className="cx-section" id="roadmap" aria-labelledby="cx-next">
           <header className="cx-section-head">
             <h2 id="cx-next">Where NodeDots goes next</h2>
             <p>The same trace, carried into review, automation, and the long memory of a codebase.</p>
@@ -160,6 +162,15 @@ export function ConnectLanding() {
             ))}
           </ul>
           <a className="cx-button" href="/waitlist">Join early access</a>
+        </section>
+
+        <section className="cx-section" id="faq" aria-labelledby="cx-faq">
+          <header className="cx-section-head"><h2 id="cx-faq">Questions</h2></header>
+          <div className="cx-faq">
+            {marketingFaq.map(([question, answer]) => (
+              <details key={question}><summary>{question}</summary><p>{answer}</p></details>
+            ))}
+          </div>
         </section>
 
         <section className="cx-final" aria-labelledby="cx-final">

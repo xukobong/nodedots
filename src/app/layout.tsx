@@ -48,8 +48,8 @@ export const metadata: Metadata = {
     "GitHub pull requests",
   ],
   icons: {
-    icon: [{ url: "/favicon.svg?v=nodedots-20261210d", type: "image/svg+xml", sizes: "any" }, { url: "/brand/favicon-32.png?v=nodedots-20261210d", type: "image/png", sizes: "32x32" }, { url: "/brand/favicon-16.png?v=nodedots-20261210d", type: "image/png", sizes: "16x16" }],
-    shortcut: "/favicon.ico?v=nodedots-20261210d",
+    icon: [{ url: "/favicon.svg?v=nodedots-20261210e", type: "image/svg+xml", sizes: "any" }, { url: "/brand/favicon-32.png?v=nodedots-20261210e", type: "image/png", sizes: "32x32" }, { url: "/brand/favicon-16.png?v=nodedots-20261210e", type: "image/png", sizes: "16x16" }],
+    shortcut: "/favicon.ico?v=nodedots-20261210e",
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   category: "technology",
