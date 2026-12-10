@@ -51,12 +51,12 @@ const field = (t, x, y, scale, { cols = 16, rows = 11, firstCol = 0, labels = tr
     return `<g transform="translate(${p.x + 18} ${p.y - 25})"><rect width="${width}" height="50" rx="7" fill="${t.card}" stroke="${t.cardLine}"/><rect width="3" height="50" rx="1.5" fill="${t[p.state]}"/>` +
       text(14, 20, 15, t.fg, p.file, 500, '', mono) + text(14, 38, 13.5, t.muted, p.note) + '</g>';
   }).join('') : '';
-  const origin = `<circle cx="180" cy="220" r="12" fill="${t.fg}"/>` + (originLabel ? text(180, 262, 13, t.muted, 'Changed', 400, 'text-anchor="middle"') + text(180, 281, 14.5, t.fg, 'lib/auth.ts', 600, 'text-anchor="middle"', mono) : '');
+  const origin = `<circle cx="180" cy="220" r="12" fill="${t.fg}"/>` + (originLabel ? text(172, 254, 13, t.muted, 'Changed', 400, 'text-anchor="end"') + text(172, 273, 14.5, t.fg, 'lib/auth.ts', 600, 'text-anchor="end"', mono) : '');
   return `<g transform="translate(${x} ${y}) scale(${scale})"><g fill="${t.dot}">${dots}</g>${lines}${nodes}${origin}${tags}</g>`;
 };
 
 const lockup = (t, x, y, size = 30) => mark(x - size * .4, y - size * 1.4, size * 2.13, t.fg) + text(x + size * 1.72, y, size, t.fg, 'NodeDots', 600, 'letter-spacing="-.03em"');
-const headline = (t, x, y, size, lines) => lines.map((line, i) => text(x, y + i * size * 1.06, size, t.fg, line, 650, `letter-spacing="${-size * .045}"`)).join('');
+const headline = (t, x, y, size, lines) => lines.map((line, i) => text(x, y + i * size * 1.06, size, t.fg, line, 600, `letter-spacing="${-size * .045}"`)).join('');
 const prompt = (t, x, y, size, command, anchor = 'start') => `<text x="${x}" y="${y}" font-family="${mono}" font-size="${size}" text-anchor="${anchor}" fill="${t.fg}"><tspan fill="${t.muted}">$ </tspan>${esc(command)}</text>`;
 
 // A 1200 × 630-style card: lockup, headline, subline, the field, and a footer.

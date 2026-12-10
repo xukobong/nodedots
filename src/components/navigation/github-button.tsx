@@ -12,8 +12,8 @@ export function GitHubButton({ onClick }: { onClick?: () => void }) {
       .catch(() => { /* Keep the repository link usable when GitHub is unavailable. */ });
     return () => controller.abort();
   }, []);
-  return <a className="nd-github" href={githubProject.href} target="_blank" rel="noopener noreferrer" onClick={onClick} aria-label={stars === null ? githubProject.description : `${githubProject.description}, ${stars} stars`}>
+  return <a className="nd-github" href={githubProject.href} target="_blank" rel="noopener noreferrer" onClick={onClick} aria-label={!stars ? githubProject.description : `${githubProject.description}, ${stars} stars`}>
     <span className="nd-github-icon" aria-hidden="true" />
-    <span>{githubProject.label}</span><span className="nd-github-count" aria-hidden="true">{stars !== null && <>☆ {stars.toLocaleString("en-US")}</>}</span>
+    <span>{githubProject.label}</span><span className="nd-github-count" aria-hidden="true">{stars !== null && stars > 0 && <>☆ {stars.toLocaleString("en-US")}</>}</span>
   </a>;
 }

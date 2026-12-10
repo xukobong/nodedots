@@ -37,7 +37,7 @@ export default function RoadmapPage() {
           ))}
         </ul>
       </Section>
-      <CtaBand title="Start with your next change.">
+      <CtaBand title="Start with your next change">
         <InstallCommand command="npx nodedots check" />
       </CtaBand>
     </PageShell>

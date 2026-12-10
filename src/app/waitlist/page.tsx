@@ -16,7 +16,7 @@ export default function EarlyAccessPage() {
       <PageShell>
         <PageHero
           status="early"
-          title="Get pull request reports first."
+          title="Get pull request reports first"
           lead="Hosted NodeDots runs the trace on every pull request and posts what the change reaches, with the evidence. Join early access and we'll email you once, when it opens."
         >
           <div className="cx-signup wl-signup" id="join"><WaitlistForm idPrefix="early-access" /></div>

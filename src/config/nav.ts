@@ -8,7 +8,6 @@ const item = (id: string, label: string, href: string, description: string, icon
 export const productItems = [
   item("pre-flight-cli", "Pre-flight CLI", "/product/pre-flight-cli", "Local checks before you push. Run npx nodedots check.", "terminal", "live", "product"),
   item("github-action", "GitHub Action", "/doc/github-action", "The same check on every pull request.", "check", "live", "product"),
-  item("code", "NodeDots Code", "/#hero-title", "Impact reports on every GitHub pull request.", "code", "live", "product", undefined, true),
   item("impact-reports", "Pull request impact reports", "/#roadmap", "What a change touches, misses, or breaks.", "report", "live", "product", undefined, true),
   item("ai-verification", "AI code verification", "/#roadmap", "Check what a coding agent forgot.", "check", "live", "product", undefined, true),
   item("software-memory", "Software memory", "/product/software-memory", "Why does this exist? What changes with it?", "memory", "planned", "product"),

@@ -147,7 +147,7 @@ export function WaitlistForm({ idPrefix = "wl" }: { idPrefix?: string }) {
           </span><span className="signup-confirmation-node" />
         </div>
         <p className="signup-confirmation-eyebrow">NodeDots Code · Early access</p>
-        <h2 id={`${idPrefix}-confirmation-title`}>You&apos;re on the list.</h2>
+        <h2 id={`${idPrefix}-confirmation-title`}>You&apos;re on the list</h2>
         <p id={`${idPrefix}-confirmation-description`} className="signup-confirmation-description">We&apos;ll be in touch when early access opens.</p>
         <p className="signup-confirmation-email">{email.trim()}</p>
         {emailConfirmation === "sent" && <p className="signup-confirmation-note">A confirmation email is on its way. Check your inbox or spam folder.</p>}

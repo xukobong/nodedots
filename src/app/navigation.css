@@ -79,3 +79,4 @@
 @media(min-width:1024px) and (max-width:1199px) { .nd-github > span:not([class]) { display:none; } }
 @media(max-width:540px) { .nd-footer { width:calc(100% - 32px); } .nd-footer-identity > a:last-child { margin-left:0; } .nd-footer-identity p { flex-basis:100%; } .nd-footer-columns { gap:30px 18px; } .nd-footer-columns > div:nth-child(2) { grid-row:2; grid-column:1 / -1; } .nd-coming-soon { padding-block:56px; } }
 @media(prefers-reduced-motion:reduce) { .nd-panel,.nd-mobile-sheet { animation:none; } }
+.nd-github-count:empty { display:none; }

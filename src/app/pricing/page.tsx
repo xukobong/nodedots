@@ -26,7 +26,7 @@ export default function PricingPage() {
         <section className="cx-plan" aria-labelledby="plan-hosted">
           <Status kind="early" />
           <h2 id="plan-hosted">Hosted NodeDots</h2>
-          <p className="cx-plan-price">To be announced</p>
+          <p className="cx-plan-price cx-plan-tba">Price to be announced</p>
           <p>Reports on every pull request, with nothing to set up in CI.</p>
           <ul>
             <li>Pull request impact reports with a map of what the change reaches</li>
@@ -36,7 +36,7 @@ export default function PricingPage() {
           <div className="cx-plan-foot"><a className="cx-button" href="/waitlist">Join early access</a></div>
         </section>
       </div>
-      <CtaBand title="Start free, on your next change.">
+      <CtaBand title="Start free, on your next change">
         <InstallCommand command="npx nodedots check" />
       </CtaBand>
     </PageShell>

@@ -18,7 +18,7 @@ export default function AboutPage() {
         <p>Hosted reports for every GitHub pull request are in early access. Further out, the same idea applies to other decisions: contracts, applications, research. You can follow all of it on the <a href="/vision">roadmap</a>.</p>
         <p>NodeDots is open source under the Apache 2.0 license. The code is on <a href="https://github.com/xukobong/nodedots">GitHub</a>.</p>
       </div>
-      <CtaBand title="Try it on your next change.">
+      <CtaBand title="Try it on your next change">
         <InstallCommand command="npx nodedots check" />
       </CtaBand>
     </PageShell>

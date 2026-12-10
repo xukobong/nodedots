@@ -96,7 +96,7 @@ export function ConnectLanding() {
         <section className="cx-section" id="available" aria-labelledby="cx-now">
           <header className="cx-section-head">
             <span className="cx-status cx-status-live">Available now</span>
-            <h2 id="cx-now">Trace a change from your terminal or your CI.</h2>
+            <h2 id="cx-now">Trace a change from your terminal or your CI</h2>
             <p>Two ways to use NodeDots today. No account, no upload: the analysis runs where your code already is.</p>
           </header>
 
@@ -124,7 +124,7 @@ export function ConnectLanding() {
               <div className="cx-check" aria-label="Example pull request check">
                 <div className="cx-check-row cx-check-head"><span className="cx-check-icon cx-action" aria-hidden="true" />NodeDots Pre-flight<small>2 findings · full coverage</small></div>
                 <div className="cx-check-row"><span className="cx-sev cx-sev-high">High</span>Auth boundary changed<code>src/lib/auth.ts:1</code></div>
-                <div className="cx-check-row"><span className="cx-sev cx-sev-medium">Medium</span>CLERK_SECRET_KEY not in .env.example<code>src/lib/auth.ts:2</code></div>
+                <div className="cx-check-row"><span className="cx-sev cx-sev-medium">Medium</span>CLERK_SECRET_KEY undocumented<code>src/lib/auth.ts:2</code></div>
               </div>
             </div>
           </div>
@@ -160,7 +160,7 @@ export function ConnectLanding() {
         </section>
 
         <section className="cx-final" aria-labelledby="cx-final">
-          <h2 id="cx-final">See where your next change leads.</h2>
+          <h2 id="cx-final">See where your next change leads</h2>
           <InstallCommand command="npx nodedots check" />
         </section>
       </main>
