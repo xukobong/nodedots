@@ -2,8 +2,8 @@
 
 ## Identity
 
-The NodeDots symbol is an N drawn as one path between two nodes: the
-product's idea, connecting the dots, in one color. The SVG paths match the site header and
+The NodeDots symbol is a solid block with a node and its edge cut through
+to the corner: a change traced out to where it leads, in one color. The SVG paths match the site header and
 `scripts/generate-brand-assets.cjs`. The wordmark is always **NodeDots**.
 Use the dark-purple canvas and lemon accent for social presence; keep the
 website's existing light and dark themes.

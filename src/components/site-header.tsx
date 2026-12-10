@@ -1,12 +1,21 @@
 "use client";
 
+import { useId } from "react";
+
 export function Mark() {
-  // An N drawn as one path between two nodes. Matches public/brand.
+  // "Trace": a solid block with a node and its edge cut through to the
+  // corner. Matches public/brand. The mask id is unique per instance.
+  const mask = `nd-trace-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="3 3 42 42" aria-hidden="true" className="brand-mark" fill="currentColor">
-      <path d="M11 37V12L37 36V11" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="11" cy="36.5" r="7" />
-      <circle cx="37" cy="11.5" r="7" />
+    <svg viewBox="4 4 40 40" aria-hidden="true" className="brand-mark">
+      <defs>
+        <mask id={mask}>
+          <rect width="48" height="48" fill="#fff" />
+          <circle cx="20" cy="28" r="6.5" fill="#000" />
+          <path d="M20 28L44 4" stroke="#000" strokeWidth="5" />
+        </mask>
+      </defs>
+      <rect x="6" y="6" width="36" height="36" rx="9" fill="currentColor" mask={`url(#${mask})`} />
     </svg>
   );
 }
