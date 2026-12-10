@@ -245,6 +245,29 @@ describe("export kinds and hashes", () => {
     const [changed] = exportsOf("const f = () => 2;\nexport { f };\n");
     expect(changed?.hash).not.toBe(base?.hash);
   });
+
+  it("keeps whitespace inside string and template literals", () => {
+    const [base] = exportsOf('export const f = () => "x  y" + `a  ${1}  b`;\n');
+    const [string] = exportsOf('export const f = () => "x y" + `a  ${1}  b`;\n');
+    const [template] = exportsOf('export const f = () => "x  y" + `a ${1}  b`;\n');
+    const [reformatted] = exportsOf('export const f = () =>\n  "x  y" +\n  `a  ${1}  b`\n');
+    expect(string?.hash).not.toBe(base?.hash);
+    expect(template?.hash).not.toBe(base?.hash);
+    expect(reformatted?.hash).toBe(base?.hash);
+  });
+
+  it("folds local helpers into the hash of the export that uses them", () => {
+    const [base] = exportsOf("const rate = 2;\nfunction helper(a: number) { return a * rate; }\nexport function f(a: number) { return helper(a); }\n");
+    const [helper] = exportsOf("const rate = 2;\nfunction helper(a: number) { return a * rate + 1; }\nexport function f(a: number) { return helper(a); }\n");
+    const [constant] = exportsOf("const rate = 3;\nfunction helper(a: number) { return a * rate; }\nexport function f(a: number) { return helper(a); }\n");
+    const [unrelated] = exportsOf("const rate = 2;\nconst other = 9;\nfunction helper(a: number) { return a * rate; }\nexport function f(a: number) { return helper(a); }\n");
+    const [typeOnly] = exportsOf("type N = number;\nconst rate = 2;\nfunction helper(a: number) { return a * rate; }\nexport function f(a: N) { return helper(a); }\n");
+    const [typeChanged] = exportsOf("type N = number | bigint;\nconst rate = 2;\nfunction helper(a: number) { return a * rate; }\nexport function f(a: N) { return helper(a); }\n");
+    expect(helper?.hash).not.toBe(base?.hash);
+    expect(constant?.hash).not.toBe(base?.hash);
+    expect(unrelated?.hash).toBe(base?.hash);
+    expect(typeChanged?.hash).toBe(typeOnly?.hash);
+  });
 });
 
 describe("test coverage precision", () => {

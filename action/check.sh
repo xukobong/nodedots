@@ -63,13 +63,14 @@ else
 fi
 args=(check --base "$base" --head "$head" --env-example "$env_example")
 
-if [[ "$summary" == "true" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-  # Advisory render only; the policy run below decides the step result.
-  "${cli[@]}" "${args[@]}" --format markdown >> "$GITHUB_STEP_SUMMARY" || true
-fi
-
 policy=(--fail-on "$fail_on")
 [[ "$require_full" == "true" ]] && policy+=(--require-full)
+
+if [[ "$summary" == "true" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  # Same policy as the run below, so the summary reports the real outcome;
+  # that run alone decides the step result.
+  "${cli[@]}" "${args[@]}" --format markdown "${policy[@]}" >> "$GITHUB_STEP_SUMMARY" || true
+fi
 set +e
 "${cli[@]}" "${args[@]}" --format github "${policy[@]}"
 code=$?

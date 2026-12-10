@@ -206,23 +206,59 @@ function methodOf(options: ts.Expression | undefined): string | null {
   return null;
 }
 
-const printer = ts.createPrinter({ removeComments: true });
-
-/** FNV-1a over the comment-free, whitespace-normalized declaration text. */
-function declarationHash(node: ts.Node, source: ts.SourceFile): string {
-  // The printer drops comments and most formatting but keeps single-line
-  // blocks on one line, so whitespace is normalized as well: runs collapse,
-  // and spaces next to punctuation are removed.
-  const text = printer
-    .printNode(ts.EmitHint.Unspecified, node, source)
-    .replace(/\s+/g, " ")
-    .replace(/ ?([^\w$ ]) ?/g, "$1");
+/**
+ * FNV-1a over a canonical walk of the syntax tree. Comments and formatting
+ * are trivia and never reach the walk; literal and identifier text is kept
+ * exactly, so `"x  y"` and `"x y"` hash differently. Top-level local
+ * declarations the node refers to (helpers, constants) are folded in, so
+ * changing a helper changes the hash of every export that uses it.
+ */
+function declarationHash(node: ts.Node, locals: Map<string, ts.Node>): string {
   let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i += 1) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
+  const feed = (text: string) => {
+    for (let i = 0; i < text.length; i += 1) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+  };
+  const included = new Set<ts.Node>([node]);
+  const pending: ts.Node[] = [node];
+  const walk = (current: ts.Node) => {
+    feed(`(${current.kind}`);
+    const text = leafText(current);
+    if (text !== null) {
+      feed(`:${text.length}:${text}`);
+      if (ts.isIdentifier(current)) {
+        const local = locals.get(current.text);
+        if (local !== undefined && !included.has(local) && !isTypeDeclaration(local)) {
+          included.add(local);
+          pending.push(local);
+        }
+      }
+    }
+    ts.forEachChild(current, walk);
+    feed(")");
+  };
+  for (let index = 0; index < pending.length; index += 1) {
+    feed(index === 0 ? "" : "|");
+    walk(pending[index]);
   }
   return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+/** Source text that carries meaning for a leaf node, or null for structure. */
+function leafText(node: ts.Node): string | null {
+  if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) return node.text;
+  if (ts.isStringLiteral(node) || ts.isNumericLiteral(node) || ts.isBigIntLiteral(node)) return node.text;
+  if (ts.isRegularExpressionLiteral(node)) return node.text;
+  if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+    return node.rawText ?? node.text;
+  }
+  if (ts.isJsxText(node)) {
+    // JSX drops whitespace-only lines and joins the rest with one space.
+    return node.text.split(/\s*\n\s*/).filter(Boolean).join(" ");
+  }
+  return null;
 }
 
 function isTypeDeclaration(node: ts.Node): boolean {
@@ -298,7 +334,7 @@ export function extractFile(path: string, content: string): ExtractedFile {
       line: line(node),
       isDefault: options.isDefault ?? false,
       kind: options.kind ?? (isTypeDeclaration(body) ? "type" : "value"),
-      hash: declarationHash(body, source),
+      hash: declarationHash(body, locals),
     });
   };
 

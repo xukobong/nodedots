@@ -82,6 +82,8 @@ describe.runIf(runnable)("GitHub Action script", { timeout: 60000 }, () => {
     // Changes that reached the base branch separately are not the PR's.
     expect(result.stdout).not.toContain("BASE_ONLY");
     expect(result.summary).toContain("## NodeDots Pre-flight");
+    // The summary reports the policy that decided the step.
+    expect(result.summary).toContain("fail-on medium, require-full false, exit 1");
   });
 
   it("is advisory by default", () => {
