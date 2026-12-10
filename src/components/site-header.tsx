@@ -11,8 +11,8 @@ export function Mark() {
       <defs>
         <mask id={mask}>
           <rect width="48" height="48" fill="#fff" />
-          <circle cx="20" cy="28" r="6.5" fill="#000" />
-          <path d="M20 28L44 4" stroke="#000" strokeWidth="5" />
+          <circle cx="19.5" cy="28.5" r="9" fill="#000" />
+          <path d="M19.5 28.5L44 4" stroke="#000" strokeWidth="3" />
         </mask>
       </defs>
       <rect x="6" y="6" width="36" height="36" rx="9" fill="currentColor" mask={`url(#${mask})`} />

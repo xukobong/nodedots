@@ -12,7 +12,7 @@ const ink = '#1a1030', paper = '#fbfafd', lime = '#d5ef79', muted = '#b8adc9';
 let markCount = 0;
 const markShape = color => {
   const id = `trace${(markCount += 1)}`;
-  return `<defs><mask id="${id}"><rect width="48" height="48" fill="#fff"/><circle cx="20" cy="28" r="6.5" fill="#000"/><path d="M20 28L44 4" stroke="#000" stroke-width="5"/></mask></defs><rect x="6" y="6" width="36" height="36" rx="9" fill="${color}" mask="url(#${id})"/>`;
+  return `<defs><mask id="${id}"><rect width="48" height="48" fill="#fff"/><circle cx="19.5" cy="28.5" r="9" fill="#000"/><path d="M19.5 28.5L44 4" stroke="#000" stroke-width="3"/></mask></defs><rect x="6" y="6" width="36" height="36" rx="9" fill="${color}" mask="url(#${id})"/>`;
 };
 const mark = (x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 64})"><g transform="translate(12 12) scale(.8333)">${markShape(color)}</g></g>`;
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>NodeDots</title>${body}</svg>`;
