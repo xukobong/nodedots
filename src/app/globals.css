@@ -7,45 +7,29 @@
 
 :root {
   color-scheme: light;
-  /* Canvas and structure */
-  --paper: #ffffff;
+  --paper: #fbfafd;
   --surface: #ffffff;
-  --wash: #f6f5f9;
-  --map: #f3f1f8;
+  --map: #f4f2fa;
   --ink: #1a1030;
-  --ink-2: #3a3350;
-  --muted: #5c566e;
-  --line: #e6e3ee;
-  --line-strong: #d6d1e2;
-  --dim: #cbc5da;
-  /* Actions */
+  --muted: #5b5470;
+  --line: #e7e3f0;
+  --dim: #cfc9dd;
   --btn: #1a1030;
-  --btn-hover: #2c2147;
   --btnfg: #ffffff;
-  --violet: #5b3fd6;
-  --focus: #5b3fd6;
-  --lemon: #d5ef79;
-  --night: #110b1d;
-  --night-2: #1a1229;
-  --night-line: #2c2340;
-  --night-ink: #f3f0fa;
-  --night-muted: #a69dbd;
-  --glow-opacity: 0;
-  /* Finding states: color always pairs with shape and label */
+  --focus: #4a3066;
+  --glow-opacity: 0.55;
   --confirmed: #1e7a55;
-  --missing: #a86400;
+  --missing: #b86e00;
   --conflicting: #c23b2e;
   --uncertain: #6b5bd6;
   --action: #4a3066;
   --action-hover: #4a3066;
   --on-action: #ffffff;
-  --term-bg: #110b1d;
+  --term-bg: #150c24;
   --term-ink: #ede8f7;
   --term-dim: #9c90b8;
-  --term-line: #2c2340;
-  --term-accent: #d5ef79;
-  --shadow-frame: 0 1px 0 rgba(26, 16, 48, 0.04), 0 24px 48px -28px rgba(26, 16, 48, 0.28);
-  --shadow-pop: 0 12px 32px -12px rgba(26, 16, 48, 0.22);
+  --term-line: #2b2142;
+  --term-accent: #c9b2f5;
   --sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
   --text-caption: 0.875rem;
@@ -53,8 +37,8 @@
   --text-lead: 1.125rem;
   --text-brand: 1.125rem;
   --text-title: 1.375rem;
-  --text-section: clamp(2rem, 3.6vw, 2.875rem);
-  --text-hero: clamp(2.75rem, 6vw, 4.75rem);
+  --text-section: clamp(1.75rem, 4.4vw, 2.75rem);
+  --text-hero: clamp(2.75rem, 8.4vw, 5.5rem);
   --s1: 0.25rem;
   --s2: 0.5rem;
   --s3: 0.75rem;
@@ -69,41 +53,32 @@
   --s12: 6rem;
   --radius-control: 0.5rem;
   --radius-node: 0.625rem;
-  --radius-card: 0.75rem;
-  --radius-panel: 1rem;
+  --radius-panel: 1.25rem;
   --radius-pill: 999px;
-  --width-page: 75rem;
+  --width-page: 67.5rem;
   --width-hero: 54rem;
   --width-copy: 42rem;
   --width-form: 31.25rem;
   --width-dialog: 34rem;
   --gutter: 1.5rem;
-  --control-height: 2.75rem;
+  --control-height: 3rem;
   --tap-size: 2.5rem;
   --dot-size: 1.125rem;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0d0916;
-  --surface: #151022;
-  --wash: #110c1c;
-  --map: #1a1429;
-  --ink: #f3f0fa;
-  --ink-2: #d9d3e8;
-  --muted: #a69dbd;
-  --line: #262038;
-  --line-strong: #362e4d;
-  --dim: #41385a;
-  --btn: #f3f0fa;
-  --btn-hover: #ffffff;
-  --btnfg: #110b1d;
-  --violet: #b4a2ff;
-  --focus: #b4a2ff;
-  --night: #08050f;
-  --night-2: #120d1e;
-  --night-line: #262038;
-  --glow-opacity: 0;
+  --paper: #0e0818;
+  --surface: #170f26;
+  --map: #1a1229;
+  --ink: #f3effa;
+  --muted: #a79ebd;
+  --line: #2b2142;
+  --dim: #41355e;
+  --btn: #f3effa;
+  --btnfg: #0e0818;
+  --focus: #c9b2f5;
+  --glow-opacity: 0.35;
   --confirmed: #3fbf8a;
   --missing: #e6a23c;
   --conflicting: #ff8a7a;
@@ -111,8 +86,6 @@
   --action: #c9b2f5;
   --action-hover: #c9b2f5;
   --on-action: #0e0818;
-  --shadow-frame: 0 1px 0 rgba(255, 255, 255, 0.03), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
-  --shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
 }
 
 * {

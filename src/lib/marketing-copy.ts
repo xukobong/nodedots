@@ -1,7 +1,7 @@
-export const clarityHeadlineLines = ["Catch what your", "pull request missed."] as const;
+export const clarityHeadlineLines = ["Catch What Your", "Pull Request Missed."] as const;
 export const clarityHeadline = clarityHeadlineLines.join(" ");
 export const clarityDescription = "Follow your pull request into connected code, configuration, and tests. Catch missing work and conflicting assumptions before you merge.";
-export const clarityTitle = "NodeDots: Catch what your pull request missed";
+export const clarityTitle = "NodeDots: Catch What Your Pull Request Missed";
 export const clarityTrust = "Early access. One email when it opens.";
 export const scenarioCaptions: Record<string, string> = {
   auth: "In this example, a developer replaces Firebase Auth with Clerk. NodeDots finds the one place that still uses the old ID.",
