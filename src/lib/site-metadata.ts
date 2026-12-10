@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const siteUrl = "https://nodedots.com";
 export const socialProfile = "https://x.com/nodedots";
 export const defaultSocialImage = "/brand/social-card.png";
-export const socialImageAlt = "NodeDots: Catch What Your Pull Request Missed. Review GitHub changes before you merge. Early-access waitlist.";
+export const socialImageAlt = "NodeDots: Catch what your pull request missed. Review GitHub changes before you merge. Early-access waitlist.";
 
 export function pageMetadata(path: string, title: string, description: string, image = defaultSocialImage, socialTitle = title): Metadata {
   return {
