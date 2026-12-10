@@ -1,6 +1,8 @@
 import { Header } from "./navigation/header";
 import { Footer } from "./navigation/footer";
 import { InstallCommand } from "./install-command";
+import { AvailabilityList } from "./page-kit";
+import { upcoming } from "@/content/roadmap";
 import { marketingFaq } from "@/lib/marketing-faq";
 import { clarityHeadlineLines, clarityDescription } from "@/lib/marketing-copy";
 
@@ -73,14 +75,6 @@ const actionYaml = `- uses: actions/checkout@v6
   with:
     fail-on: high`;
 
-const next = [
-  { status: "Early access", name: "Pull request impact reports", text: "The same trace, posted on every pull request, with a map of what the change reaches." },
-  { status: "Early access", name: "AI change verification", text: "Check what a coding agent changed against everything that depends on it." },
-  { status: "Early access", name: "Automatic reviews", text: "A fresh report on each new commit, delivered as an advisory GitHub review." },
-  { status: "Planned", name: "Software memory", text: "Why a file exists, and what has always changed with it." },
-  { status: "Planned", name: "Architecture drift", text: "Notice when a change pulls away from the structure you intended." },
-];
-
 export function ConnectLanding() {
   return (
     <div className="cx-page">
@@ -152,16 +146,8 @@ export function ConnectLanding() {
             <h2 id="cx-next">Where NodeDots goes next</h2>
             <p>The same trace, carried into review, automation, and the long memory of a codebase.</p>
           </header>
-          <ul className="cx-roadmap">
-            {next.map(item => (
-              <li key={item.name}>
-                <span className={`cx-status ${item.status === "Planned" ? "cx-status-planned" : "cx-status-early"}`}>{item.status}</span>
-                <h3>{item.name}</h3>
-                <p>{item.text}</p>
-              </li>
-            ))}
-          </ul>
-          <a className="cx-button" href="/waitlist">Join early access</a>
+          <AvailabilityList items={upcoming} />
+          <a className="cx-button" href="/waitlist">Join early access</a> <a className="cx-link cx-after-button" href="/vision">See the roadmap</a>
         </section>
 
         <section className="cx-section" id="faq" aria-labelledby="cx-faq">

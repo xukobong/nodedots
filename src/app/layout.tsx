@@ -9,6 +9,7 @@ import "./navigation.css";
 import "./accounts.css";
 import "./doc.css";
 import "./system.css";
+import "./cx.css";
 import { clarityDescription, clarityTitle } from "@/lib/marketing-copy";
 import { pageMetadata, siteUrl } from "@/lib/site-metadata";
 

@@ -15,6 +15,6 @@ describe("navigation config", () => {
   });
   it("gives each future item its own renderable stub", () => {
     for(const item of comingSoonItems)expect(item.href).toMatch(/^\/(product|resources)\/[a-z-]+$|^\/pricing$/);
-    expect(new Set(comingSoonItems.map(item=>item.href)).size).toBeGreaterThan(5);
+    expect(new Set(comingSoonItems.map(item=>item.href)).size).toBe(comingSoonItems.length);
   });
 });

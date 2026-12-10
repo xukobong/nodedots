@@ -98,8 +98,7 @@ export function WaitlistForm({ idPrefix = "wl" }: { idPrefix?: string }) {
           />
           <button ref={signupButton} className="button" disabled={status === "saving"} type={status === "success" ? "button" : "submit"}
             onClick={status === "success" ? () => setConfirmationOpen(true) : undefined}>
-            <StateDot state="action" />
-            {status === "saving" ? "Joining…" : status === "success" ? "You're on the list" : "Join the waitlist"}
+            {status === "saving" ? "Joining…" : status === "success" ? "You're on the list" : "Join early access"}
           </button>
         </div>
         <div className="honeypot" aria-hidden="true">
@@ -115,7 +114,7 @@ export function WaitlistForm({ idPrefix = "wl" }: { idPrefix?: string }) {
           )}
         </p>
         <p id={`${idPrefix}-notice`} className="signup-notice">
-          Early-access notification. Unsubscribe anytime.
+          One email when early access opens. Unsubscribe anytime.
           {" "}
           By joining, you agree to receive this email.{" "}
           <button type="button" className="text-button" onClick={() => setPrivacy(true)}>

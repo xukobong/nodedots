@@ -1,6 +1,26 @@
-import { Header } from "@/components/navigation/header";
-import { Footer } from "@/components/navigation/footer";
-import { navActions } from "@/config/nav";
+import { PageHero, PageShell } from "@/components/page-kit";
+import { githubProject, navActions } from "@/config/nav";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("/contact", "Contact NodeDots", "Find NodeDots on X, join the conversation, and follow early-access development.");
-export default function ContactPage() { return <div className="wl-page clarity-page"><div className="wl-glow" aria-hidden="true" /><Header /><main id="main" className="clarity-section privacy-copy"><h1>Join the conversation.</h1><p>Questions, feedback, or a story about something your pull request missed? Find NodeDots on X at @nodedots.</p><a className="clarity-social-button" href={navActions.social.href} target="_blank" rel="noopener noreferrer">{navActions.social.label}</a><p>A dedicated support email and response policy are to be announced. Join the waitlist to hear when early access opens.</p><a href="/waitlist">Join the waitlist</a></main><Footer /></div>; }
+
+export const metadata = pageMetadata("/contact", "Contact NodeDots", "Report a bug, ask a question, or share what your pull request missed.");
+
+export default function ContactPage() {
+  return (
+    <PageShell>
+      <PageHero title="Contact" lead="Questions, feedback, or a story about something a change missed? Here is where to find us." />
+      <div className="cx-split cx-contact">
+        <div>
+          <h3>Bugs and feature requests</h3>
+          <p>Open an issue on GitHub. Include the command you ran and its output if you can.</p>
+          <a className="cx-button" href={`${githubProject.href}/issues`} target="_blank" rel="noopener noreferrer">Open an issue</a>
+        </div>
+        <div>
+          <h3>Everything else</h3>
+          <p>Follow and message NodeDots on X at @nodedots.</p>
+          <a className="cx-link" href={navActions.social.href} target="_blank" rel="noopener noreferrer">{navActions.social.label}</a>
+        </div>
+      </div>
+      <p className="cx-note cx-contact-note">A dedicated support email and response times are to be announced. For security issues, see <a href="/security">Security</a>.</p>
+    </PageShell>
+  );
+}

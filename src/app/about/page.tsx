@@ -1,5 +1,24 @@
-import { Header } from "@/components/navigation/header";
-import { Footer } from "@/components/navigation/footer";
+import { CtaBand, PageHero, PageShell } from "@/components/page-kit";
+import { InstallCommand } from "@/components/install-command";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("/about", "About NodeDots", "NodeDots is building clearer GitHub pull request reviews with evidence, missing work, and a checklist before merging.");
-export default function AboutPage() { return <div className="wl-page clarity-page"><div className="wl-glow" aria-hidden="true" /><Header /><main id="main" className="clarity-section privacy-copy"><h1>About NodeDots</h1><p>NodeDots is building a clearer review before you merge. Code is our first focus: checking a GitHub pull request against the rest of the codebase, with evidence and a checklist of what still needs attention.</p><p>It is for developers and small teams who move quickly, including teams working with AI coding agents. It complements tests, linters, and human review.</p><p>The product is in development. The public demos are illustrative; launch details are to be announced.</p><a href="/waitlist">Join the early-access waitlist</a></main><Footer /></div>; }
+
+export const metadata = pageMetadata("/about", "About NodeDots", "NodeDots helps you connect the dots before you act, starting with code: trace a change through everything it touches before you merge.");
+
+export default function AboutPage() {
+  return (
+    <PageShell>
+      <PageHero title="About NodeDots" lead="Most mistakes aren't in the change itself. They are in what the change forgot to reach." />
+      <div className="cx-prose">
+        <p>A pull request shows you the lines that changed. It doesn&apos;t show the billing lookup that still reads the old user ID, the environment variable nobody added to the example file, or the test that still checks the old shape. Those are the dots NodeDots connects.</p>
+        <p>We start with code. The Pre-flight CLI and the GitHub Action read a change with the TypeScript compiler, follow it through imports, configuration, and tests, and report what has to move with it. Every finding points to a line of code, and anything NodeDots can&apos;t verify is listed as unknown rather than guessed.</p>
+        <p>It is built for developers and small teams who ship quickly, including teams working with AI coding agents. It complements your tests, linters, and human review; it doesn&apos;t replace them.</p>
+        <h2>What comes next</h2>
+        <p>Hosted reports for every GitHub pull request are in early access. Further out, the same idea applies to other decisions: contracts, applications, research. You can follow all of it on the <a href="/vision">roadmap</a>.</p>
+        <p>NodeDots is open source under the Apache 2.0 license. The code is on <a href="https://github.com/xukobong/nodedots">GitHub</a>.</p>
+      </div>
+      <CtaBand title="Try it on your next change.">
+        <InstallCommand command="npx nodedots check" />
+      </CtaBand>
+    </PageShell>
+  );
+}

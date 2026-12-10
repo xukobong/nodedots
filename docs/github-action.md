@@ -5,9 +5,6 @@ repository, writes a Markdown report to the job summary, and annotates
 findings inline on the pull request. No GitHub App, token, or NodeDots
 account is needed, and source code does not leave the runner.
 
-> The action runs the `nodedots` CLI from npm. Version 0.2.0 (the first
-> with `--format markdown` and `--format github`) must be published before
-> the action can be used; see [CLI release](cli-release.md).
 
 ## Usage
 
