@@ -8,9 +8,8 @@
 /* ---------- Type ---------- */
 body { font-feature-settings:"ss01","cv11"; text-rendering:optimizeLegibility; }
 :where(h1,h2,h3) { color:var(--ink); }
-.wl-page h2,
-.clarity-page h2,
-.section-heading h2 { font-size:var(--text-section); font-weight:600; letter-spacing:-.035em; line-height:1.08; text-wrap:balance; }
+.wl-page h2 { font-weight:600; letter-spacing:-.03em; }
+.clarity-section h2,.section-heading h2,.wl-section-heading h2,.nd-coming-soon h2 { font-size:var(--text-section); font-weight:600; letter-spacing:-.035em; line-height:1.08; text-wrap:balance; }
 .clarity-section h2 + p, .clarity-section h2 + div { margin-top:16px; }
 
 /* Labels above headings: sentence case, sans, quiet. */
@@ -235,3 +234,19 @@ body { font-feature-settings:"ss01","cv11"; text-rendering:optimizeLegibility; }
   .cg-node { animation:none; opacity:1; }
   :is(.clarity-start-button,.wl-pill,.button,.clarity-docs-button):active { transform:none; }
 }
+
+/* ---------- Docs and legal ---------- */
+.doc-eyebrow { font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--violet); }
+.doc-card .doc-eyebrow { color:var(--muted); }
+.doc-layout h1,.legal-layout h1 { font-weight:600; letter-spacing:-.04em; }
+.doc-card { border-radius:var(--radius-card); padding:24px; gap:12px; }
+.doc-card:hover { border-color:var(--ink); transform:none; }
+.wl-page .doc-card h2,.doc-card h2 { font-size:19px; font-weight:600; letter-spacing:-.02em; line-height:1.3; }
+.doc-card > span:last-child { font-size:13px; font-weight:500; color:var(--violet); }
+.doc-sidebar nav small { font-size:12px; letter-spacing:0; text-transform:none; }
+.doc-sidebar a[aria-current=page],.legal-nav a[aria-current=page] { background:var(--wash); box-shadow:inset 2px 0 0 var(--ink); }
+.doc-sidebar nav a:hover,.legal-nav nav a:hover { background:var(--wash); }
+.doc-home,.doc-sidebar a.doc-home[aria-current=page] { font-size:16px; padding:0; background:none; box-shadow:none; }
+.doc-note { border-left-color:var(--violet) !important; }
+.doc-layout,.legal-layout { --ws-highlight:var(--wash); }
+.doc-article p,.doc-article li,.legal-layout > :not(nav):not(aside) p,.legal-layout li { max-width:46rem; }
