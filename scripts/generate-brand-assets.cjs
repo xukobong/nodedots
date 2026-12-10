@@ -6,13 +6,21 @@ const { chromium } = require(process.env.NODEDOTS_PLAYWRIGHT_MODULE || 'playwrig
 const out = path.join(process.cwd(), 'public', 'brand');
 fs.mkdirSync(out, { recursive: true });
 const ink = '#1a1030', paper = '#fbfafd', lime = '#d5ef79', muted = '#b8adc9';
-const mark = (x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 64})" fill="none" stroke="${color}"><g stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 44V20L24.2 24.2"/><path d="M39.8 39.8L44 44V20"/></g><circle cx="32" cy="32" r="4.5" stroke-width="3"/></g>`;
+// The mark ("trace"): a solid block with a node and its edge cut through to
+// the corner. Drawn on a 48-unit grid (6..42) and centered in the 64-unit box
+// the layouts below use. Each use gets its own mask id.
+let markCount = 0;
+const markShape = color => {
+  const id = `trace${(markCount += 1)}`;
+  return `<defs><mask id="${id}"><rect width="48" height="48" fill="#fff"/><circle cx="19.5" cy="28.5" r="9" fill="#000"/><path d="M19.5 28.5L44 4" stroke="#000" stroke-width="3"/></mask></defs><rect x="6" y="6" width="36" height="36" rx="9" fill="${color}" mask="url(#${id})"/>`;
+};
+const mark = (x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 64})"><g transform="translate(12 12) scale(.8333)">${markShape(color)}</g></g>`;
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>NodeDots</title>${body}</svg>`;
 const text = (x, y, size, color, content, weight = 400, extra = '') => `<text x="${x}" y="${y}" font-family="Arial, Helvetica, sans-serif" font-size="${size}" font-weight="${weight}" fill="${color}" ${extra}>${content}</text>`;
 const background = (w, h, dark = true) => `<rect width="${w}" height="${h}" fill="${dark ? ink : paper}"/><defs><radialGradient id="glow"><stop stop-color="${lime}" stop-opacity=".12"/><stop offset="1" stop-color="${lime}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${w * .9}" cy="${h * .15}" rx="${w * .5}" ry="${h}" fill="url(#glow)"/>`;
 const graph = (x, y, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})" fill="none"><path d="M0 100C85 100 85 0 160 0M0 100C85 100 85 200 160 200M160 0H320M160 200C240 200 240 0 320 0M160 200H320" stroke="#63566e" stroke-width="2"/><circle cx="0" cy="100" r="10" fill="${lime}"/><circle cx="160" cy="0" r="10" fill="${lime}"/><circle cx="160" cy="200" r="10" fill="${lime}"/><circle cx="320" cy="0" r="12" stroke="#ff8a7a" stroke-width="3"/><path d="m310 10 20-20" stroke="#ff8a7a" stroke-width="3"/><circle cx="320" cy="200" r="11" stroke="#e6a23c" stroke-width="3"/></g>`;
 const brand = (x, y, color = paper) => mark(x - 12, y - 42, 64, color) + text(x + 52, y + 2, 30, color, 'NodeDots', 600, 'letter-spacing="-1"');
-const covers = (w, h, vision = false) => svg(w, h, background(w, h) + brand(72, 88) + text(76, 160, 18, muted, vision ? 'CODE FIRST. MORE TO COME.' : 'FOR GITHUB PULL REQUESTS', 500, 'letter-spacing="2"') + text(72, 253, 68, paper, vision ? 'One idea.' : 'Catch What Your', 600, 'letter-spacing="-3"') + text(72, 332, 68, paper, vision ? 'More possibilities.' : 'Pull Request Missed.', 600, 'letter-spacing="-3"') + text(76, 402, 23, muted, vision ? 'Explore the future of NodeDots.' : 'See what breaks, is missing, or needs a test.') + graph(824, 208, .82) + `<path d="M72 ${h - 100}H${w - 72}" stroke="#3c2f50"/>` + text(76, h - 52, 19, lime, 'nodedots.com' + (vision ? '/vision' : '/waitlist')) + text(w - 72, h - 52, 16, muted, vision ? 'Future directions · In exploration' : 'Early access · Join the waitlist', 400, 'text-anchor="end"'));
+const covers = (w, h, vision = false) => svg(w, h, background(w, h) + brand(72, 88) + text(76, 160, 18, muted, vision ? 'CODE FIRST. MORE TO COME.' : 'FOR GITHUB PULL REQUESTS', 500, 'letter-spacing="2"') + text(72, 253, 68, paper, vision ? 'One idea.' : 'Catch what your', 600, 'letter-spacing="-3"') + text(72, 332, 68, paper, vision ? 'More possibilities.' : 'pull request missed.', 600, 'letter-spacing="-3"') + text(76, 402, 23, muted, vision ? 'Explore the future of NodeDots.' : 'See what breaks, is missing, or needs a test.') + graph(824, 208, .82) + `<path d="M72 ${h - 100}H${w - 72}" stroke="#3c2f50"/>` + text(76, h - 52, 19, lime, 'nodedots.com' + (vision ? '/vision' : '/waitlist')) + text(w - 72, h - 52, 16, muted, vision ? 'Future directions · In exploration' : 'Early access · Join the waitlist', 400, 'text-anchor="end"'));
 const files = [
   ['mark-dark', 64, 64, svg(64, 64, mark(0, 0, 64, ink))],
   ['mark-light', 64, 64, svg(64, 64, mark(0, 0, 64, paper))],
@@ -29,10 +37,11 @@ const files = [
   ['social-card', 1200, 630, covers(1200, 630)],
   ['vision-card', 1200, 630, covers(1200, 630, true)],
   ['x-pinned-post', 1200, 675, covers(1200, 675)],
-  ['x-cover', 1500, 500, svg(1500, 500, background(1500, 500) + brand(332, 116) + text(332, 212, 57, paper, 'Catch What Your', 600, 'letter-spacing="-2"') + text(332, 280, 57, paper, 'Pull Request Missed.', 600, 'letter-spacing="-2"') + text(336, 330, 23, muted, 'A clearer review before you merge.') + text(336, 380, 20, lime, 'nodedots.com/waitlist') + graph(1120, 180, .72))],
+  ['x-cover', 1500, 500, svg(1500, 500, background(1500, 500) + brand(332, 116) + text(332, 212, 57, paper, 'Catch what your', 600, 'letter-spacing="-2"') + text(332, 280, 57, paper, 'pull request missed.', 600, 'letter-spacing="-2"') + text(336, 330, 23, muted, 'A clearer review before you merge.') + text(336, 380, 20, lime, 'nodedots.com/waitlist') + graph(1120, 180, .72))],
 ];
 (async () => {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const channel = process.env.NODEDOTS_BROWSER_CHANNEL;
+  const browser = await chromium.launch(channel ? { channel, headless: true } : { headless: true });
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   for (const [name, w, h, source] of files) {
     fs.writeFileSync(path.join(out, name + '.svg'), source + '\n');
