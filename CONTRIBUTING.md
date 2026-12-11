@@ -95,8 +95,9 @@ src/app, src/components  The website (nodedots.com)
 
 ## Reporting a security issue
 
-Please don't open a public issue for a vulnerability. Follow the reporting
-guidance at [nodedots.com/security](https://nodedots.com/security).
+Please don't open a public issue for a vulnerability.
+[Report it privately](https://github.com/xukobong/nodedots/security/advisories/new)
+through GitHub instead. See [SECURITY.md](SECURITY.md) for what to include.
 
 ## License
 
