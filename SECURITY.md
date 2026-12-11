@@ -6,7 +6,11 @@ Please report vulnerabilities privately through GitHub:
 **[Report a vulnerability](https://github.com/xukobong/nodedots/security/advisories/new)**
 (the repository's Security tab → Report a vulnerability).
 
-Only the maintainers can see the report. Please include what is affected
+Only the maintainers can see the report. If that form isn't available, use
+[nodedots.com/contact](https://nodedots.com/contact) to ask for a private
+channel first, and don't send details until you have one.
+
+Please include what is affected
 (the CLI, the GitHub Action, the engine, or nodedots.com), steps to reproduce,
 and the impact you expect.
 

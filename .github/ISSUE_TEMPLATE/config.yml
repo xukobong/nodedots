@@ -2,7 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: Report a vulnerability
     url: https://github.com/xukobong/nodedots/security/advisories/new
-    about: Report security issues privately. Please don't open a public issue.
+    about: Report security issues privately. Please don't open a public issue. If the form is unavailable, see SECURITY.md.
   - name: Contributing guide
     url: https://github.com/xukobong/nodedots/blob/main/CONTRIBUTING.md
     about: How to set up, test, and open a pull request.
