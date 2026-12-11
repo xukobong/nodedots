@@ -47,7 +47,7 @@
     "jsdom": "^29.1.1",
     "miniflare": "^5.20261006.0-alpha",
     "tailwindcss": "^4",
-    "vitest": "^3",
+    "vitest": "^5",
     "wrangler": "^4.148.0"
   },
   "workspaces": [
