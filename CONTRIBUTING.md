@@ -76,8 +76,9 @@ src/app, src/components  The website (nodedots.com)
    npm run preflight -- --staged
    ```
 
-5. Open a pull request. Say what changed, why, and how you checked it. Link the
-   issue it closes.
+5. Open a pull request. CI runs the same checks plus a production build of the
+   site (the **Checks** job) and NodeDots itself (**Pre-flight**); both must pass
+   before merging.    Say what changed, why, and how you checked it, and link the issue it closes.
 
 ## What we look for in a pull request
 
