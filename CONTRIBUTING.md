@@ -76,8 +76,10 @@ src/app, src/components  The website (nodedots.com)
    npm run preflight -- --staged
    ```
 
-5. Open a pull request. Say what changed, why, and how you checked it. Link the
-   issue it closes.
+5. Open a pull request. Say what changed, why, and how you checked it, and link
+   the issue it closes. CI runs the checks above plus a production build of the
+   site (the **Checks** job) and NodeDots itself (**Pre-flight**). Both must pass
+   before merging.
 
 ## What we look for in a pull request
 
@@ -93,8 +95,11 @@ src/app, src/components  The website (nodedots.com)
 
 ## Reporting a security issue
 
-Please don't open a public issue for a vulnerability. Follow the reporting
-guidance at [nodedots.com/security](https://nodedots.com/security).
+Please don't open a public issue for a vulnerability.
+[Report it privately](https://github.com/xukobong/nodedots/security/advisories/new)
+through GitHub instead, or, if that form isn't available, ask for a private
+channel at [nodedots.com/contact](https://nodedots.com/contact). See
+[SECURITY.md](SECURITY.md) for what to include.
 
 ## License
 
