@@ -68,7 +68,7 @@ async function index(root: string) { const entries: Inventory = new Map(); for (
 } return entries; }
 function eligible(path: string, example: string) { const basename = path.split("/").pop()!; if ((basename.startsWith(".env") && !/^(\.env\.example|\.env\.sample)$/.test(basename)) || basename.startsWith(".dev.vars") || /\.(pem|key|pfx|p12)$/i.test(path))
     return "private configuration or credential file"; const check = checkEligible(path, 0); if (!check.eligible)
-    return check.reason!; return /\.(tsx?|jsx?|mjs|cjs|prisma)$/i.test(path) || path === example || /^(\.env\.example|\.env\.sample)$/.test(basename) ? null : "outside supported source scope"; }
+    return check.reason!; return /\.(tsx?|jsx?|mjs|cjs|mts|cts|prisma)$/i.test(path) || path === example || /^(\.env\.example|\.env\.sample)$/.test(basename) ? null : "outside supported source scope"; }
 async function blobs(root: string, entries: Inventory) {
     const objects = [...new Set([...entries.values()].filter(e => /^100(644|755)$/.test(e.mode)).map(e => e.oid))], result = new Map<string, Buffer>();
     if (!objects.length)
