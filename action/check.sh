@@ -12,7 +12,7 @@ fail() { echo "::error title=NodeDots::$1"; exit 2; }
 version="${NODEDOTS_VERSION:-0.2.0}"
 fail_on="${NODEDOTS_FAIL_ON:-none}"
 require_full="${NODEDOTS_REQUIRE_FULL:-false}"
-env_example="${NODEDOTS_ENV_EXAMPLE:-.env.example}"
+env_example="${NODEDOTS_ENV_EXAMPLE:-}"
 directory="${NODEDOTS_WORKING_DIRECTORY:-.}"
 summary="${NODEDOTS_SUMMARY:-true}"
 event="${NODEDOTS_EVENT:-}"
@@ -61,7 +61,8 @@ if [[ -n "${NODEDOTS_CLI_PATH:-}" ]]; then
 else
   cli=(npx --yes "nodedots@$version")
 fi
-args=(check --base "$base" --head "$head" --env-example "$env_example")
+args=(check --base "$base" --head "$head")
+[[ -n "$env_example" ]] && args+=(--env-example "$env_example")
 
 policy=(--fail-on "$fail_on")
 [[ "$require_full" == "true" ]] && policy+=(--require-full)
