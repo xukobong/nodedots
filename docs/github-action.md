@@ -52,7 +52,7 @@ is skipped.
 | `version` | `0.2.0` | Exact `nodedots` CLI version to run. |
 | `fail-on` | `none` | Fail the step when a finding reaches `high`, `medium`, or `low`. Uncertain findings never fail it. |
 | `require-full` | `false` | Fail the step (exit 3) when coverage is incomplete or findings were withheld. |
-| `env-example` | `.env.example` | Repository-relative inventory that new environment variables are checked against. |
+| `env-example` | Auto-detected | Repository-relative inventory that new environment variables are checked against. See the [CLI inventory order](../packages/cli/README.md). |
 | `working-directory` | `.` | Repository directory inside the workspace. |
 | `summary` | `true` | Write the Markdown report to the job summary. |
 
