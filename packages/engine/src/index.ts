@@ -7,6 +7,7 @@
 
 import {
   checkEligible,
+  ENV_INVENTORY_NAMES,
   isTestPath,
   MAX_CHANGED_FILES,
   MAX_TRAVERSAL_DEPTH,
@@ -72,7 +73,6 @@ export interface AnalyzeOptions {
 }
 
 export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}): Promise<ImpactReport> {
-  const examplePath = input.exampleEnvPath ?? ".env.example";
   const skippedFiles: { path: string; reason: string }[] = [
     ...(input.retrievalNotes?.skipped ?? []),
   ];
@@ -143,7 +143,10 @@ export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}
   const knownFiles = new Set(head.keys());
   const moduleConfigs = parseModuleConfigs(headContents);
   const resolver = createResolver(knownFiles, moduleConfigs);
-  const exampleContent = headContents.get(examplePath) ?? headContents.get(".env.sample");
+  const examplePath = input.exampleEnvPath !== undefined
+    ? normalizePath(input.exampleEnvPath)
+    : ENV_INVENTORY_NAMES.find((path) => headContents.has(path)) ?? ENV_INVENTORY_NAMES[0];
+  const exampleContent = headContents.get(examplePath);
   const exampleNames = exampleContent !== undefined ? parseEnvExample(exampleContent) : null;
 
   const enums = [...head.entries()]
