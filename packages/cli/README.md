@@ -55,7 +55,11 @@ Coverage requirements take precedence over severity gates. Uncertain hypotheses 
 
 ## Local scope
 
-Deterministic analysis supports selected JavaScript/TypeScript and Prisma patterns and environment inventories (`.env.example` by default, configurable with `--env-example`). No external AI calls, source uploads, fetching, fixes, or repository-code execution. Git clean filters are not applied to local files. Local checks can examine public or private repositories you can access; hosted beta access rules are separate.
+Deterministic analysis supports selected JavaScript/TypeScript and Prisma patterns and environment inventories. No external AI calls, source uploads, fetching, fixes, or repository-code execution. Git clean filters are not applied to local files. Local checks can examine public or private repositories you can access; hosted beta access rules are separate.
+
+By default, the first available repository-root inventory is used in this order:
+`.env.example`, `.env.sample`, `.env.template`, `.env.local.example`, `.env.defaults`.
+Use `--env-example PATH` to check a specific non-secret inventory instead.
 
 Private `.env` files, `.dev.vars`, credential extensions, linked paths, generated files, dependencies, binary files, and unsupported changed files are excluded with coverage notes. Do not put secrets in source or example inventories. Limits: 1 MB per file, 500 changed files, 10,000 eligible files, and 100 MB each for Git blobs and working content. Dynamic relationships, unsupported languages, graph limits, and omitted findings remain visible limitations. Source evidence may appear in reports: handle exported output accordingly.
 
