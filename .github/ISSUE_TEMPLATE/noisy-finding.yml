@@ -1,0 +1,33 @@
+name: Noisy finding
+description: A finding that was wrong or not useful
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please use synthetic or public code only; never paste private source or secrets.
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: Paste it as NodeDots printed it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: The change that caused it
+      description: The smallest diff or pair of files that reproduces it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it's wrong or unhelpful
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `npx nodedots --version`, and your Node version.

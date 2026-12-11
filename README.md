@@ -161,7 +161,7 @@ The CLI and the Action are the foundation. Hosted pull request reports are next,
 
 ## Contributing
 
-Good starting points include a reproducible missed connection, a noisy finding, a small extraction rule, an accessibility improvement, or a clearer example.
+Read the [contributing guide](CONTRIBUTING.md) for setup, where things live, and what we look for in a pull request. Good starting points include a reproducible missed connection, a noisy finding, a small extraction rule, an accessibility improvement, or a clearer example.
 
 1. [Open an issue](https://github.com/xukobong/nodedots/issues) with the problem and expected behavior. Discuss larger changes before implementing them.
 2. Work in a branch or fork. Keep changes focused and add an evaluation fixture when changing analysis behavior.

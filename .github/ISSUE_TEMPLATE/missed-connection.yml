@@ -1,0 +1,34 @@
+name: Missed connection
+description: A change that should have produced a finding, but didn't
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please use synthetic or public code only; never paste private source or secrets.
+  - type: textarea
+    id: change
+    attributes:
+      label: The change
+      description: The smallest diff or pair of files that shows it.
+      placeholder: |
+        lib/auth.ts renamed session.uid to session.userId.
+        billing/lookup.ts still reads session.uid.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What NodeDots should have reported
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What it reported
+      description: Paste the output of `npx nodedots check` (or `--format json`).
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `npx nodedots --version`, and your Node version.
