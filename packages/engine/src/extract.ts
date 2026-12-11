@@ -162,12 +162,23 @@ function moduleName(name: ts.ModuleExportName): string {
   return name.text;
 }
 
-/** `process.env` or `import.meta.env`. */
+/** `process.env`, `import.meta.env`, or `Bun.env`. */
 function isEnvObject(node: ts.Expression): boolean {
   if (!ts.isPropertyAccessExpression(node) || node.name.text !== "env") return false;
   const target = node.expression;
-  if (ts.isIdentifier(target)) return target.text === "process";
+  if (ts.isIdentifier(target)) return target.text === "process" || target.text === "Bun";
   return ts.isMetaProperty(target) && target.keywordToken === ts.SyntaxKind.ImportKeyword && target.name.text === "meta";
+}
+
+/** The literal key in a call to `Deno.env.get`. */
+function denoEnvKey(node: ts.CallExpression): string | null {
+  const callee = node.expression;
+  if (!ts.isPropertyAccessExpression(callee) || callee.name.text !== "get") return null;
+  const env = callee.expression;
+  if (!ts.isPropertyAccessExpression(env) || env.name.text !== "env") return null;
+  if (!ts.isIdentifier(env.expression) || env.expression.text !== "Deno") return null;
+  const key = node.arguments[0];
+  return node.arguments.length === 1 && key !== undefined && ts.isStringLiteral(key) ? key.text : null;
 }
 
 /** `fetch(…)`, `window.fetch(…)`, `globalThis.fetch(…)`, `self.fetch(…)`. */
@@ -479,6 +490,9 @@ export function extractFile(path: string, content: string): ExtractedFile {
       } else if (isTestCallee(callee)) {
         const name = literalText(first);
         if (name !== null) testNames.push(name);
+      } else {
+        const name = denoEnvKey(node);
+        if (name !== null && ENV_NAME.test(name)) envRefs.push({ name, line: line(node) });
       }
     } else if (ts.isPropertyAccessExpression(node)) {
       if (isEnvObject(node.expression) && ENV_NAME.test(node.name.text)) {

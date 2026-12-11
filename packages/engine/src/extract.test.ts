@@ -72,6 +72,44 @@ describe("extractFile", () => {
     ]);
   });
 
+  it("finds literal Bun and Deno environment references with source lines", () => {
+    const file = extractFile(
+      "lib/env.ts",
+      [
+        "const a = Bun.env.BUN_PORT;",
+        'const b = Bun.env["BUN_HOST"];',
+        "const { BUN_REGION: region } = Bun.env;",
+        'const c = Deno.env.get("DENO_PORT");',
+      ].join("\n"),
+    );
+    expect(file.envRefs).toEqual([
+      { name: "BUN_PORT", line: 1 },
+      { name: "BUN_HOST", line: 2 },
+      { name: "BUN_REGION", line: 3 },
+      { name: "DENO_PORT", line: 4 },
+    ]);
+  });
+
+  it("ignores dynamic keys, unsupported methods, and lookalike receivers", () => {
+    const file = extractFile(
+      "lib/env.ts",
+      [
+        "Bun.env[key];",
+        "Bun.env.lowercase;",
+        "Deno.env.get(key);",
+        "Deno.env.get();",
+        'Deno.env.get("ONE", "TWO");',
+        "Deno.env.get(`PREFIX_${key}`);",
+        'Deno.env.get("lowercase");',
+        'Deno.env.set("NOT_READ", "synthetic");',
+        'runtime.Deno.env.get("NOT_GLOBAL_DENO");',
+        'runtime.Bun.env["NOT_GLOBAL_BUN"];',
+        '// Deno.env.get("COMMENT_ONLY")',
+      ].join("\n"),
+    );
+    expect(file.envRefs).toEqual([]);
+  });
+
   it("records every export form", () => {
     const file = extractFile(
       "lib/mod.ts",
