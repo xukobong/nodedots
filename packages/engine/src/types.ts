@@ -119,7 +119,7 @@ export interface AnalysisInput {
   /** Unchanged head-snapshot files (changed files come via `changes`). */
   files: RepoFile[];
   changes: FileChange[];
-  /** Path of the checked example env inventory. Defaults to `.env.example`. */
+  /** Explicit inventory path. When omitted, discover a standard root inventory. */
   exampleEnvPath?: string;
   /**
    * Retrieval-side limits (live GitHub fetching). Merged into coverage and

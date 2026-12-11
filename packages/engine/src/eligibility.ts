@@ -48,6 +48,18 @@ const SKIP_EXTENSIONS = new Set([
   ".a",
 ]);
 
+export const ENV_INVENTORY_NAMES: readonly string[] = [
+  ".env.example",
+  ".env.sample",
+  ".env.template",
+  ".env.local.example",
+  ".env.defaults",
+];
+
+export function isEnvInventoryName(basename: string): boolean {
+  return ENV_INVENTORY_NAMES.includes(basename);
+}
+
 const TEST_FILE_SUFFIX = /\.(test|spec)\.(tsx?|jsx?|mjs|cjs|mts|cts)$/;
 
 const GENERATED_BASENAMES = new Set(["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb"]);
@@ -76,7 +88,7 @@ export function classifyPath(path: string): SupportedKind {
   const clean = normalizePath(path);
   const lower = clean.toLowerCase();
   const base = lower.split("/").pop() ?? lower;
-  if (base === ".env.example" || base === ".env.sample") return "env-example";
+  if (isEnvInventoryName(base)) return "env-example";
   if (base === "schema.prisma" || lower.endsWith(".prisma")) return "prisma-schema";
   if (/(^|\/)(app|pages)(\/|$)/.test(lower) && /\.(tsx?|jsx?)$/.test(lower)) return "route";
   if (TEST_FILE_SUFFIX.test(lower)) return "test";

@@ -91,6 +91,37 @@ describe("environment variable (docs/08 worked report)", () => {
     expect(report.checklist.some((step) => step.includes("PAYMENT_WEBHOOK_SECRET"))).toBe(true);
   });
 
+  it.each([".env.sample", ".env.template", ".env.local.example", ".env.defaults"])(
+    "reports a missing key with evidence from %s",
+    async (path) => {
+      const input = envVarWithoutExample();
+      const report = await analyze({ ...input, files: [...input.files, { path, content: "UNRELATED=\n" }] });
+      const finding = report.missing.find((item) => item.ruleId === "ENV_EXAMPLE_001");
+      expect(finding?.evidence.some((item) => item.path === path)).toBe(true);
+      expect(finding?.nextStep).toContain(path);
+    },
+  );
+
+  it("uses the first available inventory, even if empty, unless explicitly overridden", async () => {
+    const input = envVarWithoutExample();
+    const files = [
+      ...input.files,
+      { path: ".env.defaults", content: "PAYMENT_WEBHOOK_SECRET=\n" },
+      { path: ".env.local.example", content: "PAYMENT_WEBHOOK_SECRET=\n" },
+      { path: ".env.template", content: "PAYMENT_WEBHOOK_SECRET=\n" },
+      { path: ".env.sample", content: "" },
+      { path: ".env.example", content: "PAYMENT_WEBHOOK_SECRET=\n" },
+    ];
+    expect((await analyze({ ...input, files })).missing).toHaveLength(0);
+    const fallbackFiles = files.filter((file) => file.path !== ".env.example");
+    const fallback = await analyze({ ...input, files: fallbackFiles });
+    expect(fallback.missing.find((item) => item.ruleId === "ENV_EXAMPLE_001")?.nextStep).toContain(".env.sample");
+    const explicit = await analyze({ ...input, files: fallbackFiles, exampleEnvPath: ".env.template" });
+    expect(explicit.missing.some((item) => item.ruleId === "ENV_EXAMPLE_001")).toBe(false);
+    const missing = await analyze({ ...input, files: fallbackFiles, exampleEnvPath: "missing.inventory" });
+    expect(missing.unknown.some((item) => item.detail.includes("missing.inventory is missing or unreadable"))).toBe(true);
+  });
+
   it("records webhook behavior as Unknown, never asserted", async () => {
     const report = await analyze(envVar());
     const webhook = report.unknown.find((item) => item.detail.includes("PAYMENT_WEBHOOK_SECRET"));

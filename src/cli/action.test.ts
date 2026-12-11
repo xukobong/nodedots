@@ -53,7 +53,7 @@ describe.runIf(runnable)("GitHub Action script", { timeout: 60000 }, () => {
     git(origin, "config", "user.email", "fixture@example.invalid");
     git(origin, "config", "user.name", "Fixture");
     writeFileSync(join(origin, "lib.ts"), "export const a = 1;\n");
-    writeFileSync(join(origin, ".env.example"), "");
+    writeFileSync(join(origin, ".env.template"), "");
     git(origin, "add", ".");
     git(origin, "commit", "-qm", "base");
     git(origin, "checkout", "-qb", "feature");
@@ -82,6 +82,7 @@ describe.runIf(runnable)("GitHub Action script", { timeout: 60000 }, () => {
     // Changes that reached the base branch separately are not the PR's.
     expect(result.stdout).not.toContain("BASE_ONLY");
     expect(result.summary).toContain("## NodeDots Pre-flight");
+    expect(result.summary).toContain(".env.template");
     // The summary reports the policy that decided the step.
     expect(result.summary).toContain("fail-on medium, require-full false, exit 1");
   });
