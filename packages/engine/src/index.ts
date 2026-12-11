@@ -45,7 +45,7 @@ import {
 
 function stemOf(path: string): string {
   const base = normalizePath(path).split("/").pop() ?? path;
-  return base.replace(/\.(test|spec)\.(tsx?|jsx?|mjs|cjs)$/, "").replace(/\.(tsx?|jsx?|mjs|cjs)$/, "");
+  return base.replace(/\.(test|spec)\.(tsx?|jsx?|mjs|cjs|mts|cts)$/, "").replace(/\.(tsx?|jsx?|mjs|cjs|mts|cts)$/, "");
 }
 
 /** Naming proximity is weaker evidence (docs/09): shared stem, same dir bonus. */

@@ -22,6 +22,22 @@ describe("local Pre-flight snapshots", { timeout: 30000 }, () => {
     it("reads committed snapshots despite dirty local files", async () => { const root = repo(); put(root, "src/app.ts", "export const version = 2;\n"); git(root, "add", "."); git(root, "commit", "-m", "head"); put(root, "src/app.ts", "export const version = 9;\n"); const result = await snapshot(options(root, "--base", "HEAD~1", "--head", "HEAD")); expect(result.input.changes[0].base).toContain("= 1"); expect(result.input.changes[0].head).toContain("= 2"); expect(result.metadata.mode).toBe("commits"); });
     it("includes untracked files only when requested and ignores ignored files", async () => { const root = repo(); put(root, "new file.ts", "export const extra = 1;\n"); put(root, ".gitignore", "ignored.ts\n"); put(root, "ignored.ts", "export const hidden = 1;\n"); expect((await snapshot(options(root))).metadata.selectedChanges).toBe(0); const result = await snapshot(options(root, "--include-untracked")); expect(result.input.changes.map(c => c.path)).toContain("new file.ts"); expect(result.input.changes.map(c => c.path)).not.toContain("ignored.ts"); });
     it("preserves deletions and staged additions", async () => { const root = repo(); rmSync(join(root, "src/app.ts")); put(root, "src/added.ts", "export const added = true;\n"); git(root, "add", "."); const changes = (await snapshot(options(root, "--staged"))).input.changes; expect(changes.find(c => c.path === "src/app.ts")?.head).toBeNull(); expect(changes.find(c => c.path === "src/added.ts")?.base).toBeNull(); });
+    it.each(["mts", "cts"])("includes .%s sources and tests in a staged check", async (ext) => {
+        const root = repo();
+        const path = `src/target.${ext}`;
+        put(root, path, "export const value = 2;\n");
+        git(root, "add", path);
+        const withoutTest = await command(root, "--staged", "--format", "json");
+        expect(withoutTest.code).toBe(0);
+        expect(JSON.parse(withoutTest.out).report.untested.map((f: { evidence: { path: string }[] }) => f.evidence[0]?.path)).toContain(path);
+
+        const testPath = `src/regression.test.${ext}`;
+        put(root, testPath, 'import { value } from "./target";\n');
+        git(root, "add", testPath);
+        const withTest = await command(root, "--staged", "--format", "json");
+        expect(withTest.code).toBe(0);
+        expect(JSON.parse(withTest.out).report.untested).toHaveLength(0);
+    });
     it("does not count identical files with refreshed timestamps as changes", async () => { const root = repo(); put(root, "src/app.ts", "export const version = 1;\n"); expect((await snapshot(options(root))).metadata.selectedChanges).toBe(0); });
     it("does not read private configuration even when selected as env inventory", async () => { const root = repo(); put(root, ".env.local", "SECRET=never-output-this\n"); put(root, "secret.pem", "never-output-this"); const result = await snapshot(options(root, "--include-untracked", "--env-example", ".env.local")); expect(result.input.changes).toHaveLength(0); expect(result.input.retrievalNotes?.skipped).toHaveLength(2); expect(JSON.stringify(result)).not.toContain("never-output-this"); });
     it("reports unsupported changed files as incomplete", async () => { const root = repo(); put(root, "service.py", "print('hello')\n"); const result = await command(root, "--include-untracked", "--require-full", "--format", "json"); expect(result.code).toBe(3); expect(JSON.parse(result.out).report.coverage.completeness).toBe("unsupported"); });

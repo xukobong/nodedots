@@ -48,6 +48,8 @@ const SKIP_EXTENSIONS = new Set([
   ".a",
 ]);
 
+const TEST_FILE_SUFFIX = /\.(test|spec)\.(tsx?|jsx?|mjs|cjs|mts|cts)$/;
+
 const GENERATED_BASENAMES = new Set(["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb"]);
 
 export type SupportedKind = "source" | "test" | "env-example" | "prisma-schema" | "route" | "config" | "other";
@@ -77,8 +79,8 @@ export function classifyPath(path: string): SupportedKind {
   if (base === ".env.example" || base === ".env.sample") return "env-example";
   if (base === "schema.prisma" || lower.endsWith(".prisma")) return "prisma-schema";
   if (/(^|\/)(app|pages)(\/|$)/.test(lower) && /\.(tsx?|jsx?)$/.test(lower)) return "route";
-  if (/\.(test|spec)\.(tsx?|jsx?|mjs|cjs)$/.test(lower)) return "test";
-  if (/\.(tsx?|jsx?|mjs|cjs|json|md|txt|yml|yaml|toml)$/.test(lower)) return "source";
+  if (TEST_FILE_SUFFIX.test(lower)) return "test";
+  if (/\.(tsx?|jsx?|mjs|cjs|mts|cts|json|md|txt|yml|yaml|toml)$/.test(lower)) return "source";
   if (base.startsWith(".env.")) return "config";
   return "other";
 }
@@ -86,7 +88,7 @@ export function classifyPath(path: string): SupportedKind {
 export function isTestPath(path: string): boolean {
   const lower = normalizePath(path).toLowerCase();
   return (
-    /\.(test|spec)\.(tsx?|jsx?|mjs|cjs)$/.test(lower) ||
+    TEST_FILE_SUFFIX.test(lower) ||
     /(^|\/)__tests__\//.test(lower) ||
     /(^|\/)tests?\//.test(lower)
   );
