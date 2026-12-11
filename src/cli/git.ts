@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve, relative, isAbsolute, dirname } from "node:path";
-import { checkEligible, MAX_FILE_BYTES, MAX_CHANGED_FILES } from "@nodedots/engine/eligibility";
+import { checkEligible, isEnvInventoryName, MAX_FILE_BYTES, MAX_CHANGED_FILES } from "@nodedots/engine/eligibility";
 import type { AnalysisInput } from "@nodedots/engine/types";
 import { CliError, type Options } from "./options";
 const MAX_FILES = 10000, MAX_BYTES = 100000000, MAX_GIT_OUTPUT = 104000000;
@@ -66,9 +66,16 @@ async function index(root: string) { const entries: Inventory = new Map(); for (
         throw new CliError("Invalid Git index inventory.");
     entries.set(safePath(row.slice(split + 1)), { mode, oid });
 } return entries; }
-function eligible(path: string, example: string) { const basename = path.split("/").pop()!; if ((basename.startsWith(".env") && !/^(\.env\.example|\.env\.sample)$/.test(basename)) || basename.startsWith(".dev.vars") || /\.(pem|key|pfx|p12)$/i.test(path))
-    return "private configuration or credential file"; const check = checkEligible(path, 0); if (!check.eligible)
-    return check.reason!; return /\.(tsx?|jsx?|mjs|cjs|mts|cts|prisma)$/i.test(path) || path === example || /^(\.env\.example|\.env\.sample)$/.test(basename) ? null : "outside supported source scope"; }
+function eligible(path: string, example?: string) {
+    const basename = path.split("/").pop()!;
+    const inventory = isEnvInventoryName(basename);
+    if ((basename.startsWith(".env") && !inventory) || basename.startsWith(".dev.vars") || /\.(pem|key|pfx|p12)$/i.test(path))
+        return "private configuration or credential file";
+    const check = checkEligible(path, 0);
+    if (!check.eligible)
+        return check.reason!;
+    return /\.(tsx?|jsx?|mjs|cjs|mts|cts|prisma)$/i.test(path) || path === example || inventory ? null : "outside supported source scope";
+}
 async function blobs(root: string, entries: Inventory) {
     const objects = [...new Set([...entries.values()].filter(e => /^100(644|755)$/.test(e.mode)).map(e => e.oid))], result = new Map<string, Buffer>();
     if (!objects.length)

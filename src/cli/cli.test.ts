@@ -50,6 +50,22 @@ describe("local Pre-flight snapshots", { timeout: 30000 }, () => {
     }
     catch { } const result = await command(root, "--staged"); expect(result.code).toBe(2); expect(result.err).toContain("Resolve merge conflicts"); });
     it("creates engine findings and optional finding gates", async () => { const root = repo(); put(root, "src/app.ts", "export const token = process.env.NEW_TOKEN;\n"); const result = await command(root, "--format", "json", "--fail-on", "low"); const json = JSON.parse(result.out); expect(json.report.missing.length).toBeGreaterThan(0); expect(result.code).toBe(1); expect(json.advisory).toBe(true); expect((await command(root)).code).toBe(0); });
+    it.each([".env.template", ".env.local.example", ".env.defaults"])(
+        "checks a staged environment reference against %s without an explicit flag",
+        async (inventory) => {
+            const root = repo();
+            git(root, "mv", ".env.example", inventory);
+            put(root, "src/app.ts", "export const value = process.env.FIXTURE_NEW_KEY;\n");
+            git(root, "add", "src/app.ts");
+            const { code, out } = await command(root, "--staged", "--format", "json");
+            const report = JSON.parse(out).report;
+            expect(code).toBe(0);
+            expect(report.missing).toContainEqual(expect.objectContaining({
+                ruleId: "ENV_EXAMPLE_001",
+                evidence: expect.arrayContaining([expect.objectContaining({ path: inventory })]),
+            }));
+        },
+    );
     it("returns a safe runtime error for missing refs", async () => { const root = repo(); const result = await command(root, "--base", "missing-reference"); expect(result.code).toBe(2); expect(result.out).toBe(""); expect(result.err).toContain("local object availability"); });
     it("rejects incompatible modes and external inventory paths", () => { expect(() => options(".", "--head", "HEAD", "--staged")).toThrow(); expect(() => options(".", "--staged", "--include-untracked")).toThrow(); expect(() => options(".", "--env-example", "../secret")).toThrow(); expect(() => options(".", "--format", "xml")).toThrow(); });
 });

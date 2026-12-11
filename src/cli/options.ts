@@ -9,7 +9,7 @@ export type Options = {
     format: "text" | "json" | "markdown" | "github";
     failOn: "none" | "high" | "medium" | "low";
     requireFull: boolean;
-    envExample: string;
+    envExample?: string;
 };
 export const help = `NodeDots Pre-flight CLI · source preview
 
@@ -23,7 +23,7 @@ Usage: nodedots check [options]
   --format FORMAT       text, json, markdown, or github annotations (default: text)
   --fail-on LEVEL       none, high, medium, low (default: none / advisory)
   --require-full        Exit 3 for incomplete scope or withheld findings
-  --env-example PATH    Repository-relative inventory (default: .env.example)
+  --env-example PATH    Repository-relative inventory (default: discover a standard root inventory)
   --help                Show usage
   --version             Show CLI version
 
@@ -34,7 +34,7 @@ Reads Git/source locally. No upload, code execution, fixes, or automatic hooks.
 export function parseOptions(args: string[], cwd: string): Options {
     if (args[0] !== "check")
         throw new CliError("Use ‘nodedots check’. Run with --help for options.");
-    const options: Options = { cwd, base: "HEAD", staged: false, includeUntracked: false, format: "text", failOn: "none", requireFull: false, envExample: ".env.example" };
+    const options: Options = { cwd, base: "HEAD", staged: false, includeUntracked: false, format: "text", failOn: "none", requireFull: false };
     const flags = new Set<string>();
     for (let i = 1; i < args.length; i++) {
         const flag = args[i];
@@ -78,7 +78,7 @@ export function parseOptions(args: string[], cwd: string): Options {
         throw new CliError("--head and --staged select different snapshots; choose one.");
     if (options.includeUntracked && (options.staged || options.head))
         throw new CliError("--include-untracked is only available for working-tree checks.");
-    if (options.envExample.startsWith("/") || options.envExample.includes("\\") || options.envExample.split("/").some(p => p === "..") || /^[a-z]:/i.test(options.envExample))
+    if (options.envExample !== undefined && (options.envExample.startsWith("/") || options.envExample.includes("\\") || options.envExample.split("/").some(p => p === "..") || /^[a-z]:/i.test(options.envExample)))
         throw new CliError("Environment inventory must be a repository-relative path.");
     return options;
 }
