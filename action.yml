@@ -16,7 +16,6 @@ inputs:
     default: "false"
   env-example:
     description: Repository-relative environment inventory to check new variables against.
-    default: .env.example
   working-directory:
     description: Repository directory, relative to the workspace.
     default: .
