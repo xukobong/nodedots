@@ -45,10 +45,10 @@
     "eslint": "^9",
     "eslint-config-next": "^16.3.8",
     "jsdom": "^29.1.1",
-    "miniflare": "^5.20261006.0-alpha",
+    "miniflare": "^5.20261208.1",
     "tailwindcss": "^4",
     "vitest": "^3",
-    "wrangler": "^4.148.0"
+    "wrangler": "^4.173.1"
   },
   "workspaces": [
     "packages/engine"
