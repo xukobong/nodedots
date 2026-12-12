@@ -163,11 +163,21 @@ function moduleName(name: ts.ModuleExportName): string {
 }
 
 /** `process.env` or `import.meta.env`. */
+const ENV_OBJECT_OWNERS = new Set(["process", "Bun", "Deno"]);
+
 function isEnvObject(node: ts.Expression): boolean {
   if (!ts.isPropertyAccessExpression(node) || node.name.text !== "env") return false;
   const target = node.expression;
-  if (ts.isIdentifier(target)) return target.text === "process";
+  if (ts.isIdentifier(target)) return ENV_OBJECT_OWNERS.has(target.text);
   return ts.isMetaProperty(target) && target.keywordToken === ts.SyntaxKind.ImportKeyword && target.name.text === "meta";
+}
+
+/** `Deno.env.get("KEY")`, at most one literal argument. */
+function denoEnvGetName(node: ts.CallExpression): string | null {
+  const callee = node.expression;
+  if (!ts.isPropertyAccessExpression(callee) || callee.name.text !== "get") return null;
+  if (!isEnvObject(callee.expression)) return null;
+  return node.arguments.length === 1 ? literalText(node.arguments[0]) : null;
 }
 
 /** `fetch(…)`, `window.fetch(…)`, `globalThis.fetch(…)`, `self.fetch(…)`. */
@@ -479,6 +489,10 @@ export function extractFile(path: string, content: string): ExtractedFile {
       } else if (isTestCallee(callee)) {
         const name = literalText(first);
         if (name !== null) testNames.push(name);
+      } else {
+        // Deno reads the environment through a call: Deno.env.get("KEY").
+        const name = denoEnvGetName(node);
+        if (name !== null && ENV_NAME.test(name)) envRefs.push({ name, line: line(node) });
       }
     } else if (ts.isPropertyAccessExpression(node)) {
       if (isEnvObject(node.expression) && ENV_NAME.test(node.name.text)) {

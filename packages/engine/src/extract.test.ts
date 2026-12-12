@@ -72,6 +72,25 @@ describe("extractFile", () => {
     ]);
   });
 
+  it("finds environment references through Bun.env and Deno.env.get", () => {
+    const file = extractFile(
+      "lib/runtime-env.ts",
+      [
+        "const a = Bun.env.BUN_KEY;",
+        "const b = Bun.env['BUN_BRACKET'];",
+        "const c = Deno.env.get('DENO_KEY');",
+        "const d = Deno.env.get(name);",
+        "const e = process.env.PROCESS_KEY;",
+      ].join("\n"),
+    );
+    expect(file.envRefs.map((ref) => [ref.name, ref.line])).toEqual([
+      ["BUN_KEY", 1],
+      ["BUN_BRACKET", 2],
+      ["DENO_KEY", 3],
+      ["PROCESS_KEY", 5],
+    ]);
+  });
+
   it("records every export form", () => {
     const file = extractFile(
       "lib/mod.ts",
