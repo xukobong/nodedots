@@ -2,12 +2,12 @@
 
 ## 0.3.1 (2026-12-14)
 
-Fewer false findings and one breakage that used to go unseen. Thank you, @monchorox, @Furox-Art, and @flaviomartil.
+Fewer false findings and one breakage that used to go unseen. Thank you, @monchorox, @Furox-Art, @flaviomartil, and @Aaryanvyas.
 
 - `API_METHOD_001` no longer reports `HEAD` requests to routes that export `GET`, or `OPTIONS` requests to any route. Next.js answers both on its own. A `HEAD` request to a route that exports neither `GET` nor `HEAD` is still reported (#36).
 - Catch-all (`[...slug]`) and optional catch-all (`[[...slug]]`) route segments now match the URLs they serve, so fetches to them no longer trigger `API_ROUTE_001` (#37).
 - Recognizes Pages Router API routes in `pages/api/` and `src/pages/api/`, so fetches to them no longer trigger `API_ROUTE_001`. `index` files map to their folder, dynamic and catch-all segments match as they do for App Router routes, and a handler with no method exports accepts any method (#35).
-- `EXPORT_BREAKAGE_001` follows removed exports through `export * from` barrel files, including chains of barrels, to the files that import them by name. A name that the barrel still exports some other way is not reported. A barrel whose local re-export can't be resolved puts the import under Unknown instead of passing silently (#32).
+- `EXPORT_BREAKAGE_001` follows removed exports through `export * from` barrel files, including chains of barrels, to the files that import them by name. A name that the barrel still exports some other way is not reported. A barrel whose local re-export can't be resolved puts the import under Unknown instead of passing silently (#32). A removed `default` export is not reported through `export *`, which never forwards `default` (#46).
 
 ## 0.3.0 (2026-12-12)
 
