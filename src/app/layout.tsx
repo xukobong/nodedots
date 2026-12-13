@@ -54,6 +54,7 @@ export const metadata: Metadata = {
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   category: "technology",
+  verification: { google: "dAYGq7u3HwF-fMOpri27qIaPYyQGpVPfZQW2Eh1yEKs" },
 };
 
 export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0d0916" }] };

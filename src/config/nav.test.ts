@@ -8,7 +8,7 @@ describe("navigation config", () => {
     }
   });
   it("uses only real scoped destinations, not auth or future verticals", () => {
-    for(const item of allNavItems) expect(item.href).toMatch(/^(\/|https:\/\/x\.com\/nodedots$)/);
+    for(const item of allNavItems) expect(item.href).toMatch(/^(\/|https:\/\/x\.com\/nodedots$|https:\/\/www\.linkedin\.com\/company\/nodedots\/$)/);
     expect(navGroups.slice(0,3).map(group=>group.label)).toEqual(["Product","Use cases","Resources"]);
     expect(directItems.map(item=>item.label)).toEqual(["Docs","Pricing"]);
     expect(allNavItems.map(item=>item.label).join(" ")).not.toMatch(/NodeDots (Apply|Contracts|Research|Business|Verify|Decisions)|Log in|Sign up/);

@@ -27,3 +27,4 @@ NodeDots reads both versions of each changed file with the TypeScript compiler, 
 - [Legal and trust](https://nodedots.com/legal)
 - [About](https://nodedots.com/about)
 - [X: @nodedots](https://x.com/nodedots)
+- [LinkedIn: NodeDots](https://www.linkedin.com/company/nodedots/)

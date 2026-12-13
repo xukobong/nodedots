@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { Icon } from "./icons";
 
 export function Mark() {
   // "Trace": a solid block with a node and its edge cut through to the
@@ -40,19 +41,8 @@ export function ThemeToggle() {
       title="Switch between light and dark theme"
       type="button"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <g className="theme-sun" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2V5M12 19V22M2 12H5M19 12H22M5 5L7 7M17 17L19 19M5 19L7 17M17 7L19 5" />
-        </g>
-        <path
-          className="theme-moon"
-          d="M20 15A8 8 0 0 1 9 4A8 8 0 1 0 20 15Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
-      </svg>
+      <Icon name="sun" className="theme-sun" />
+      <Icon name="moon" className="theme-moon" />
     </button>
   );
 }

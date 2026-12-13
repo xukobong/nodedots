@@ -194,6 +194,7 @@
 .cx-directions small { color:var(--muted); font-size:.8125rem; }
 @media (max-width:960px) { .cx-directions { grid-template-columns:1fr; } .cx-directions li, .cx-directions li:not(:nth-child(3n+1)) { padding:24px 0; border-left:0; } }
 .cx-contact { padding:8px 0 24px; border-top:1px solid var(--line); padding-top:48px; }
+.cx-contact-links { display:flex; flex-wrap:wrap; gap:12px 28px; }
 .cx-contact-note { padding-bottom:96px; }
 .cx-contact-note a { color:var(--ink); }
 

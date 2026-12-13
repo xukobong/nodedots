@@ -50,4 +50,4 @@ Software memory (why a file exists and what changes with it) and architecture-dr
 
 ## Contact
 
-Issues: https://github.com/xukobong/nodedots/issues · X: https://x.com/nodedots
+Issues: https://github.com/xukobong/nodedots/issues · X: https://x.com/nodedots · LinkedIn: https://www.linkedin.com/company/nodedots/

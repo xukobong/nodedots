@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 export const siteUrl = "https://nodedots.com";
 export const socialProfile = "https://x.com/nodedots";
+export const linkedinProfile = "https://www.linkedin.com/company/nodedots/";
 export const repositoryUrl = "https://github.com/xukobong/nodedots";
 export const npmUrl = "https://www.npmjs.com/package/nodedots";
 export const defaultSocialImage = "/brand/social-card.png";

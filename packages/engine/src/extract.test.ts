@@ -219,6 +219,20 @@ describe("extractRoute", () => {
     expect(route?.methodLines).toEqual({ GET: 2, POST: 3, PUT: 4 });
   });
 
+  it("reads App Router route files and Pages Router files with extended extensions", () => {
+    const appRoute = extractRoute("app/api/users/route.mts", "export async function GET() {}\n");
+    expect(appRoute?.route).toBe("/api/users");
+    expect(appRoute?.methods).toEqual(["GET"]);
+
+    const pagesRoute = extractRoute(
+      "pages/api/users/index.cjs",
+      "module.exports = function handler() {};\n",
+    );
+    expect(pagesRoute?.route).toBe("/api/users");
+    // No method exports: apiMethodRule treats methods.length === 0 as handles everything.
+    expect(pagesRoute?.methods).toEqual([]);
+  });
+
   it("matches single dynamic, catch-all, and optional catch-all route segments", async () => {
     const single = toRoutePattern("app/api/items/[id]/route.ts");
     const catchAll = toRoutePattern("app/api/files/[...path]/route.ts");

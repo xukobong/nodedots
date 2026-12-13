@@ -7,6 +7,7 @@ import { DropdownPanel } from "./dropdown-panel";
 import { MobileMenu } from "./mobile-menu";
 import { SkipLink } from "./skip-link";
 import { GitHubButton } from "./github-button";
+import { Icon } from "../icons";
 
 const snapshot = () => `${location.hash}|${Number(scrollY > 8)}|${innerWidth}`;
 const serverSnapshot = () => "|0|1280";
@@ -77,7 +78,7 @@ function HeaderNavigation({ pathname, reduced }: { pathname: string; reduced: bo
     <nav className="nd-desktop-nav" aria-label={navText.navigation}>{groups.map(group => <div className="nd-dropdown" key={group.id} onMouseEnter={() => { if (!mobile) { cancel(); timer.current = setTimeout(() => show(group.id), 120); } }} onMouseLeave={() => { if (!mobile) { cancel(); timer.current = setTimeout(() => setOpen(null), 200); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) close(); }}>
       <button type="button" id={`nd-${group.id}-trigger`} className="nd-nav-trigger" aria-expanded={open === group.id && !sheet} aria-controls={`nd-${group.id}-panel`} onClick={() => open === group.id ? close() : show(group.id)} onKeyDown={event => {
         if (["Enter", " ", "ArrowDown"].includes(event.key)) { event.preventDefault(); if (open === group.id && event.key !== "ArrowDown") close(true); else show(group.id, true); }
-      }}>{group.label}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 4 3 3 3-3" /></svg></button>
+      }}>{group.label}<Icon name="chevron-down" size={14} /></button>
       {open === group.id && !sheet && <div id={`nd-${group.id}-panel`} className="nd-panel" style={{ left: offset, width: `min(${widthFor(group.id)}px, calc(100vw - 32px))` }} role="region" aria-labelledby={`nd-${group.id}-trigger`}><div className="nd-panel-surface"><DropdownPanel group={group} current={current} onSelect={() => close()} onItemKeyDown={event => {
         if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
         const links = [...event.currentTarget.closest(".nd-panel")!.querySelectorAll<HTMLAnchorElement>("a")]; const index = links.indexOf(document.activeElement as HTMLAnchorElement);
@@ -85,7 +86,7 @@ function HeaderNavigation({ pathname, reduced }: { pathname: string; reduced: bo
         event.preventDefault(); links[next]?.focus();
       }} /></div></div>}
     </div>)}{(reduced ? [navActions.roadmap] : directItems).map(item => <a className="nd-direct-link" key={item.id} href={item.href} aria-current={current(item.href) ? "page" : undefined}>{item.label}{getNavBadge(item) && <small className="nd-nav-badge">{getNavBadge(item)}</small>}</a>)}</nav>
-    <div className="nd-header-actions"><div className="nd-desktop-actions"><GitHubButton /><ThemeToggle /></div>{!reduced && <a className="wl-pill nd-join" href={navActions.join.href}>{navActions.join.label}</a>}<button className="nd-menu-button" ref={menuButton} type="button" aria-label={sheet ? navText.closeMenu : navText.openMenu} aria-expanded={sheet} aria-controls="nd-mobile-navigation" onClick={() => { cancel(); setOpen(null); setSheet(!sheet); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">{sheet ? <path d="m5 5 14 14M19 5 5 19" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg></button></div>
+    <div className="nd-header-actions"><div className="nd-desktop-actions"><GitHubButton /><ThemeToggle /></div>{!reduced && <a className="wl-pill nd-join" href={navActions.join.href}>{navActions.join.label}</a>}<button className="nd-menu-button" ref={menuButton} type="button" aria-label={sheet ? navText.closeMenu : navText.openMenu} aria-expanded={sheet} aria-controls="nd-mobile-navigation" onClick={() => { cancel(); setOpen(null); setSheet(!sheet); }}><Icon name={sheet ? "close" : "menu"} /></button></div>
     {sheet && <MobileMenu groups={groups} openGroup={open} toggle={id => setOpen(open === id ? null : id)} current={current} close={closeSheet} reduced={reduced} />}
   </div></header></>;
 }

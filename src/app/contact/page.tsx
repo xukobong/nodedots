@@ -16,8 +16,11 @@ export default function ContactPage() {
         </div>
         <div>
           <h3>Everything else</h3>
-          <p>Follow and message NodeDots on X at @nodedots.</p>
-          <a className="cx-link" href={navActions.social.href} target="_blank" rel="noopener noreferrer">{navActions.social.label}</a>
+          <p>Follow and message NodeDots on X at @nodedots, or follow the company page on LinkedIn.</p>
+          <div className="cx-contact-links">
+            <a className="cx-link" href={navActions.social.href} target="_blank" rel="noopener noreferrer">{navActions.social.label}</a>
+            <a className="cx-link" href={navActions.linkedin.href} target="_blank" rel="noopener noreferrer">{navActions.linkedin.label}</a>
+          </div>
         </div>
       </div>
       <p className="cx-note cx-contact-note">A dedicated support email and response times are to be announced. For security issues, see <a href="/security">Security</a>.</p>

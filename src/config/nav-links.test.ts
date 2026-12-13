@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { allNavItems } from "./nav";
+import { allNavItems, footerColumns } from "./nav";
 const origin = process.env.NODEDOTS_NAV_TEST_ORIGIN;
-const links = [...new Set(allNavItems.map(item => item.href).filter(href => href.startsWith("/")))];
+const links = [...new Set([...allNavItems.map(item => item.href), ...footerColumns.flatMap(column => column.links.map(link => link.href))].filter(href => href.startsWith("/")))];
 // Run against a dev/preview server to test real routes and anchors, not a copy
 // of routing logic. The regular offline unit suite does not require a server.
 describe.skipIf(!origin)("navigation HTTP link resolution", () => {

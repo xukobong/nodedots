@@ -591,26 +591,40 @@ export function parsePrisma(path: string, content: string): { models: PrismaMode
   return { models, enums };
 }
 
-const APP_ROUTE_FILE = /(^|\/)app\/(?:(.+?)\/)?(page|route|layout|loading|error)\.(tsx?|jsx?|mdx?)$/;
+const APP_ROUTE_FILE = /(^|\/)app\/(?:(.+?)\/)?(page|route|layout|loading|error)\.(tsx?|jsx?|mts|cts|mjs|cjs|mdx?)$/;
+const PAGES_API_FILE = /(^|\/)pages\/api\/(.+)\.(?:tsx?|jsx?|mts|cts|mjs|cjs)$/;
 
-/** Map Next.js App Router files to route patterns (`[id]` → `:id`, `[...s]` → `:s+`, `[[...s]]` → `:s*`). */
+function mapRouteSegment(segment: string): string {
+  const optionalCatchAll = /^\[\[\.\.\.([^\]]+)\]\]$/.exec(segment);
+  if (optionalCatchAll?.[1]) return `:${optionalCatchAll[1]}*`;
+  const catchAll = /^\[\.\.\.([^\]]+)\]$/.exec(segment);
+  if (catchAll?.[1]) return `:${catchAll[1]}+`;
+  const dynamic = /^\[([^\]]+)\]$/.exec(segment);
+  return dynamic?.[1] ? `:${dynamic[1]}` : segment;
+}
+
+/** Map Next.js App Router and Pages Router API files to route patterns (`[id]` -> `:id`, `[...s]` -> `:s+`, `[[...s]]` -> `:s*`). */
 export function toRoutePattern(path: string): string | null {
-  const match = APP_ROUTE_FILE.exec(path.replace(/\\/g, "/"));
-  if (!match) return null;
-  const middle = match[2] ?? "";
-  const segments = middle
-    .split("/")
-    .filter(Boolean)
-    .filter((segment) => !(segment.startsWith("(") && segment.endsWith(")")))
-    .map((segment) => {
-      const optionalCatchAll = /^\[\[\.\.\.([^\]]+)\]\]$/.exec(segment);
-      if (optionalCatchAll?.[1]) return `:${optionalCatchAll[1]}*`;
-      const catchAll = /^\[\.\.\.([^\]]+)\]$/.exec(segment);
-      if (catchAll?.[1]) return `:${catchAll[1]}+`;
-      const dynamic = /^\[([^\]]+)\]$/.exec(segment);
-      return dynamic?.[1] ? `:${dynamic[1]}` : segment;
-    });
-  return `/${segments.join("/")}`;
+  const normalized = path.replace(/\\/g, "/");
+  const match = APP_ROUTE_FILE.exec(normalized);
+  if (match) {
+    const middle = match[2] ?? "";
+    const segments = middle
+      .split("/")
+      .filter(Boolean)
+      .filter((segment) => !(segment.startsWith("(") && segment.endsWith(")")))
+      .map(mapRouteSegment);
+    return `/${segments.join("/")}`;
+  }
+  const pagesMatch = PAGES_API_FILE.exec(normalized);
+  if (pagesMatch) {
+    const segments = (pagesMatch[2] ?? "").split("/").filter(Boolean).map(mapRouteSegment);
+    if (segments[segments.length - 1] === "index") {
+      segments.pop();
+    }
+    return segments.length === 0 ? "/api" : `/api/${segments.join("/")}`;
+  }
+  return null;
 }
 
 function handlerName(statement: ts.Statement): { name: string; node: ts.Node }[] {
@@ -630,7 +644,11 @@ function handlerName(statement: ts.Statement): { name: string; node: ts.Node }[]
 /** Extract route definitions (pattern + exported HTTP methods) from route files. */
 export function extractRoute(path: string, content: string): RouteDef | null {
   const pattern = toRoutePattern(path);
-  if (pattern === null || !/(^|\/)route\.(tsx?|jsx?)$/.test(path.replace(/\\/g, "/"))) return null;
+  if (pattern === null) return null;
+  const normalized = path.replace(/\\/g, "/");
+  const isPagesApi = PAGES_API_FILE.test(normalized);
+  const isRouteFile = /(^|\/)route\.(tsx?|jsx?|mts|cts|mjs|cjs)$/.test(normalized);
+  if (!isRouteFile && !isPagesApi) return null;
   const kind = scriptKindOf(path);
   const methods: string[] = [];
   const methodLines: Record<string, number> = {};

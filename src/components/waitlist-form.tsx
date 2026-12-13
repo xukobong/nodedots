@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { StateDot } from "./state-dot";
+import { Icon } from "./icons";
 
 /**
  * Shared early-access signup form. Used by the marketing hero and the
@@ -139,11 +140,11 @@ export function WaitlistForm({ idPrefix = "wl" }: { idPrefix?: string }) {
           signupButton.current?.focus({ preventScroll: true });
         }}>
         <button className="signup-confirmation-close" type="button" aria-label="Close confirmation" onClick={() => setConfirmationOpen(false)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          <Icon name="close" size={18} />
         </button>
         <div className="signup-confirmation-art" aria-hidden="true">
           <span className="signup-confirmation-node" /><span className="signup-confirmation-check">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
+            <Icon name="check" size={28} />
           </span><span className="signup-confirmation-node" />
         </div>
         <p className="signup-confirmation-eyebrow">NodeDots Code · Early access</p>

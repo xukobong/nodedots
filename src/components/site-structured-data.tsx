@@ -1,7 +1,7 @@
 import cliPackage from "../../packages/cli/package.json";
 import { clarityDescription, clarityTitle } from "@/lib/marketing-copy";
 import { marketingFaq } from "@/lib/marketing-faq";
-import { defaultSocialImage, npmUrl, repositoryUrl, siteUrl, socialProfile } from "@/lib/site-metadata";
+import { defaultSocialImage, linkedinProfile, npmUrl, repositoryUrl, siteUrl, socialProfile } from "@/lib/site-metadata";
 
 type Crumb = { name: string; path: string };
 type Props = {
@@ -30,7 +30,7 @@ export function SiteStructuredData({ path = "/", title = clarityTitle, descripti
   const url = new URL(path, siteUrl).href;
   const free = { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" };
   const graph = [
-    { "@type": "Organization", "@id": organizationId, name: "NodeDots", url: siteUrl, logo: { "@type": "ImageObject", url: `${siteUrl}/brand/icon-512.png`, width: 512, height: 512 }, sameAs: [socialProfile, repositoryUrl, npmUrl], slogan: "Connect the dots before you act." },
+    { "@type": "Organization", "@id": organizationId, name: "NodeDots", url: siteUrl, logo: { "@type": "ImageObject", url: `${siteUrl}/brand/icon-512.png`, width: 512, height: 512 }, sameAs: [socialProfile, linkedinProfile, repositoryUrl, npmUrl], slogan: "Connect the dots before you act." },
     { "@type": "WebSite", "@id": websiteId, name: "NodeDots", url: siteUrl, inLanguage: "en", publisher: { "@id": organizationId } },
     {
       "@type": "SoftwareApplication", "@id": cliId, name: "NodeDots Pre-flight CLI", alternateName: "nodedots",

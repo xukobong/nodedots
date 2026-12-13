@@ -1,5 +1,5 @@
 export type NavStatus = "live" | "planned" | "tba";
-export type NavIcon = "code" | "report" | "check" | "terminal" | "memory" | "test" | "auth" | "database" | "api" | "graph" | "book" | "roadmap" | "history" | "article" | "question" | "shield" | "contact" | "info" | "price" | "x";
+export type NavIcon = "code" | "report" | "check" | "terminal" | "memory" | "test" | "auth" | "database" | "api" | "graph" | "book" | "roadmap" | "history" | "article" | "question" | "shield" | "contact" | "info" | "price" | "x" | "linkedin" | "github";
 export type NavGroupId = "product" | "use-cases" | "resources" | "company";
 export type NavItem = { id: string; label: string; href: string; description: string; icon: NavIcon; status: NavStatus; group: NavGroupId; category?: string; liveSoon?: boolean };
 export type NavGroup = { id: NavGroupId; label: string; items: readonly NavItem[] };
@@ -51,14 +51,28 @@ export const navActions = {
   join: item("join", "Get started", "/doc/pre-flight-cli", "Run your first check with the free CLI.", "terminal", "live", "company"),
   roadmap: item("whats-next", "Roadmap", "/vision", "What is available, in early access, and planned.", "roadmap", "live", "resources"),
   social: item("x", "Follow the story on X", "https://x.com/nodedots", "@nodedots on X (opens in a new tab)", "x", "live", "company"),
+  linkedin: item("linkedin", "Follow on LinkedIn", "https://www.linkedin.com/company/nodedots/", "NodeDots on LinkedIn (opens in a new tab)", "linkedin", "live", "company"),
 };
 export const navText = {
   brand: "NodeDots", home: "NodeDots home", navigation: "Main navigation", footer: "Footer navigation",
   openMenu: "Open navigation", closeMenu: "Close navigation", skip: "Skip to main content",
   planned: "Planned", tba: "TBA", liveSoon: "Early access", copyright: "NodeDots",
   tagline: "Connect the dots before you act.",
+  footerSummary: "Free, open-source pre-flight checks that trace a TypeScript or Next.js change before you merge it.",
+  license: "Apache 2.0 licensed.",
 };
 export const githubProject = { label: "GitHub", repo: "xukobong/nodedots", href: "https://github.com/xukobong/nodedots", description: "NodeDots on GitHub (opens in a new tab)" } as const;
+export type FooterLink = { label: string; href: string; external?: boolean };
+export type FooterColumn = { id: string; label: string; links: readonly FooterLink[] };
+const footerLink = (label: string, href: string, external = false): FooterLink => ({ label, href, external });
+/* Footer columns: every link appears once and opens something usable today.
+   Cookies and the AI disclosure are reached through Legal & trust. */
+export const footerColumns: readonly FooterColumn[] = [
+  { id: "product", label: "Product", links: [footerLink("Pre-flight CLI", "/product/pre-flight-cli"), footerLink("GitHub Action", "/doc/github-action"), footerLink("Pricing", "/pricing"), footerLink("Changelog", "/resources/changelog"), footerLink("Roadmap", "/vision")] },
+  { id: "open-source", label: "Open source", links: [footerLink("Source code", githubProject.href, true), footerLink("Contributing", `${githubProject.href}/blob/main/CONTRIBUTING.md`, true), footerLink("Report an issue", `${githubProject.href}/issues`, true), footerLink("npm package", "https://www.npmjs.com/package/nodedots", true), footerLink("Apache 2.0 license", "/license")] },
+  { id: "resources", label: "Resources", links: [footerLink("Docs", "/doc"), footerLink("FAQ", "/#faq"), footerLink("Security", "/security"), footerLink("llms.txt", "/llms.txt")] },
+  { id: "company", label: "Company", links: [footerLink("About", "/about"), footerLink("Contact", "/contact"), footerLink("Privacy", "/privacy"), footerLink("Terms", "/terms"), footerLink("Legal & trust", "/legal")] },
+];
 export const allNavItems: readonly NavItem[] = [...navGroups.flatMap(group => group.items), ...directItems, ...Object.values(navActions)];
 export const comingSoonItems = allNavItems.filter(entry => entry.status !== "live");
 export const getNavBadge = (entry: NavItem) => entry.status === "planned" ? navText.planned : entry.status === "tba" ? navText.tba : entry.liveSoon ? navText.liveSoon : null;
