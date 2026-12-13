@@ -295,6 +295,34 @@ export default function Page() {
   );
 }
 
+export function exportBarrelDefault(): AnalysisInput {
+  return toInput(
+    [
+      {
+        path: "lib/a.ts",
+        base: 'export default function greet() {\n  return "hi";\n}\nexport const one = 1;\n',
+        head: "export const one = 1;\n",
+      },
+      {
+        path: "lib/index.ts",
+        base: 'export * from "./a";\n',
+        head: 'export * from "./a";\n',
+      },
+    ],
+    [
+      {
+        path: "app/page.tsx",
+        content: `import greet from "../lib";
+
+export default function Page() {
+  return greet();
+}
+`,
+      },
+    ],
+  );
+}
+
 export function apiContracts(): AnalysisInput {
   return toInput(
     [

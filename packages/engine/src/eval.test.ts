@@ -11,6 +11,7 @@ import {
   authMigration,
   envVar,
   exportBarrel,
+  exportBarrelDefault,
   exportBarrelStillProvided,
   exportBarrelUnresolved,
   exportRename,
@@ -73,6 +74,12 @@ const CASES: EvalCase[] = [
     allowedHigh: [],
   },
   {
+    name: "export-barrel-default",
+    input: exportBarrelDefault,
+    expected: [],
+    allowedHigh: [],
+  },
+  {
     name: "api-contracts",
     input: apiContracts,
     expected: ["API_METHOD_001", "API_ROUTE_001"],
@@ -115,6 +122,27 @@ describe("fixture eval", () => {
   it("export-barrel-unresolved: an unresolvable barrel is unknown, not silent", async () => {
     const report = await analyze(exportBarrelUnresolved());
     expect(report.unknown.length).toBeGreaterThan(0);
+  });
+
+  it("export-barrel-default: star barrel ignores default while direct default import still fails", async () => {
+    const barrelOnly = await analyze(exportBarrelDefault());
+    expect(barrelOnly.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001")).toEqual([]);
+    expect(barrelOnly.unknown).toEqual([]);
+
+    const base = exportBarrelDefault();
+    const withDirect = await analyze({
+      ...base,
+      files: [
+        ...base.files,
+        {
+          path: "app/direct.tsx",
+          content: 'import greet from "../lib/a";\n\nexport default function Direct() {\n  return greet();\n}\n',
+        },
+      ],
+    });
+    const breakages = withDirect.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001");
+    expect(breakages).toHaveLength(1);
+    expect(breakages[0].evidence[0].path).toBe("app/direct.tsx");
   });
 
   it("caps published output on the noisy fixture", async () => {

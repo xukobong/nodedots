@@ -382,9 +382,13 @@ export function exportBreakageRule(
           if (closure.modules.has(change.path)) viaBarrel = closure.modules;
           else if (closure.unresolved) barrelUnresolved = true;
         }
+        // `export *` never forwards `default`, so paths through a star barrel cannot break on `default`.
+        const effectiveRemoved =
+          viaBarrel || barrelUnresolved ? removed.filter((name) => name !== "default") : removed;
+        if (effectiveRemoved.length === 0) continue;
         if (resolved !== change.path && !viaBarrel) {
           const importsRemoved =
-            named.names.includes("*") || named.names.some((name) => removed.includes(name));
+            named.names.includes("*") || named.names.some((name) => effectiveRemoved.includes(name));
           if (barrelUnresolved && importsRemoved) inconclusive.push({ path: importerPath, line: named.line });
           continue;
         }
@@ -393,7 +397,7 @@ export function exportBreakageRule(
         } else {
           const hit = named.names.filter(
             (name) =>
-              removed.includes(name) &&
+              effectiveRemoved.includes(name) &&
               !(viaBarrel &&
                 // The barrel's own exports (explicit re-exports, own declarations) and
                 // every other module behind it still provide the name.
