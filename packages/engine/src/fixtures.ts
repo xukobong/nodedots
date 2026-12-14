@@ -323,6 +323,34 @@ export default function Page() {
   );
 }
 
+export function exportBarrelPartlyResolved(): AnalysisInput {
+  return toInput(
+    [
+      {
+        path: "lib/a.ts",
+        base: "export const one = 1;\nexport const two = 2;\n",
+        head: "export const one = 1;\n",
+      },
+      {
+        path: "lib/index.ts",
+        base: 'export * from "./a";\nexport * from "./generated";\n',
+        head: 'export * from "./a";\nexport * from "./generated";\n',
+      },
+    ],
+    [
+      {
+        path: "app/page.tsx",
+        content: `import { two } from "../lib";
+
+export default function Page() {
+  return two;
+}
+`,
+      },
+    ],
+  );
+}
+
 export function apiContracts(): AnalysisInput {
   return toInput(
     [

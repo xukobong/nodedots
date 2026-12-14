@@ -379,8 +379,8 @@ export function exportBreakageRule(
         let barrelUnresolved = false;
         if (resolved !== change.path && resolved) {
           const closure = closureOf(resolved);
+          barrelUnresolved = closure.unresolved;
           if (closure.modules.has(change.path)) viaBarrel = closure.modules;
-          else if (closure.unresolved) barrelUnresolved = true;
         }
         // `export *` never forwards `default`, so paths through a star barrel cannot break on `default`.
         const effectiveRemoved =
@@ -407,7 +407,14 @@ export function exportBreakageRule(
                     (ctx.head.get(other)?.exports ?? []).some((exp) => importName(exp) === name),
                 )),
           );
-          if (hit.length > 0) conclusive.push({ path: importerPath, line: named.line, names: hit });
+          if (hit.length > 0) {
+            // A barrel with an unresolved local edge may still get the removed name from that file.
+            if (viaBarrel && barrelUnresolved) {
+              inconclusive.push({ path: importerPath, line: named.line });
+            } else {
+              conclusive.push({ path: importerPath, line: named.line, names: hit });
+            }
+          }
         }
       }
     }

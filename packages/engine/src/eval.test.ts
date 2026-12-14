@@ -12,6 +12,7 @@ import {
   envVar,
   exportBarrel,
   exportBarrelDefault,
+  exportBarrelPartlyResolved,
   exportBarrelStillProvided,
   exportBarrelUnresolved,
   exportRename,
@@ -80,6 +81,12 @@ const CASES: EvalCase[] = [
     allowedHigh: [],
   },
   {
+    name: "export-barrel-partly-resolved",
+    input: exportBarrelPartlyResolved,
+    expected: [],
+    allowedHigh: [],
+  },
+  {
     name: "api-contracts",
     input: apiContracts,
     expected: ["API_METHOD_001", "API_ROUTE_001"],
@@ -121,6 +128,12 @@ describe("fixture eval", () => {
 
   it("export-barrel-unresolved: an unresolvable barrel is unknown, not silent", async () => {
     const report = await analyze(exportBarrelUnresolved());
+    expect(report.unknown.length).toBeGreaterThan(0);
+  });
+
+  it("export-barrel-partly-resolved: barrel with changed file and unresolved local edge stays unknown", async () => {
+    const report = await analyze(exportBarrelPartlyResolved());
+    expect(report.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001")).toEqual([]);
     expect(report.unknown.length).toBeGreaterThan(0);
   });
 
