@@ -25,7 +25,7 @@ const star = (x, y, r, color) => {
   return `<polygon points="${pts.join(' ')}" fill="${color}"/>`;
 };
 
-// Two contributions, traced: each contributor at an origin, lines to what
+// Six contributions, traced: each contributor at an origin, lines to what
 // their merged PRs changed, and one open node for whoever comes next.
 // Local coordinates on a 40-unit grid.
 const people = [
@@ -39,8 +39,8 @@ const people = [
   { x: 60, y: 260, name: '@flaviomartil', label: 'Merged #35', files: [
     { x: 300, y: 260, file: 'pages/api routes', note: 'Pages Router recognized' },
   ] },
-  { x: 60, y: 340, name: '@Aaryanvyas', label: 'Merged #46', files: [
-    { x: 260, y: 340, file: 'default exports', note: 'No false alarm via barrels' },
+  { x: 60, y: 340, name: '@Aaryanvyas', label: 'Merged #46 and #47', files: [
+    { x: 260, y: 340, file: 'barrel edge cases', note: 'Fewer false alarms' },
   ] },
 ];
 const next = { x: 220, y: 420, file: 'Your change', note: 'Issues #45 and #7 are open' };
