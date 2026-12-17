@@ -20,6 +20,7 @@ import {
   importChain,
   manyUntested,
   roleEnum,
+  subpathImportBreakage,
 } from "./fixtures";
 import type { AnalysisInput } from "./types";
 
@@ -54,6 +55,12 @@ const CASES: EvalCase[] = [
   {
     name: "export-rename",
     input: exportRename,
+    expected: ["EXPORT_BREAKAGE_001"],
+    allowedHigh: [],
+  },
+  {
+    name: "subpath-import-breakage",
+    input: subpathImportBreakage,
     expected: ["EXPORT_BREAKAGE_001"],
     allowedHigh: [],
   },
@@ -170,6 +177,14 @@ describe("fixture eval", () => {
     const breakages = withDirect.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001");
     expect(breakages).toHaveLength(1);
     expect(breakages[0].evidence[0].path).toBe("app/direct.tsx");
+  });
+
+  it("subpath-import-breakage: reports EXPORT_BREAKAGE_001 for a #lib/a importer", async () => {
+    const report = await analyze(subpathImportBreakage());
+    const breakages = report.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001");
+    expect(breakages).toHaveLength(1);
+    expect(breakages[0]?.evidence[0]?.path).toBe("src/app/page.tsx");
+    expect(report.unknown.filter((u) => u.category === "unresolved")).toEqual([]);
   });
 
   it("caps published output on the noisy fixture", async () => {

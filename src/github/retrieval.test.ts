@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { createAppJwt, mintInstallationToken } from "./app-auth";
 import {
   GitHubApiError,
+  MAX_MODULE_CONFIG_FILES,
   RateLimitedError,
   getPullRequestFiles,
   retrieveSnapshot,
+  selectModuleConfigPaths,
   snapshotProviderFromEnv,
   toAnalysisInput,
 } from "./retrieval";
@@ -184,5 +186,27 @@ describe("retrieval", () => {
     const fallback = snapshotProviderFromEnv({} as NodeJS.ProcessEnv);
     const fixture = await fallback(COORDS);
     expect(fixture.changes.length).toBeGreaterThan(0);
+  });
+
+  it("prioritizes tsconfig/jsconfig files ahead of package.json under the module config cap", () => {
+    const monorepoPaths = [
+      ...Array.from({ length: 12 }, (_, i) => `apps/app-${String(i).padStart(2, "0")}/package.json`),
+      ...Array.from({ length: 12 }, (_, i) => `packages/pkg-${String(i).padStart(2, "0")}/package.json`),
+      "packages/pkg-00/tsconfig.json",
+      "package.json",
+      "tsconfig.base.json",
+      "tsconfig.json",
+      "README.md",
+    ];
+    const { selected, truncated } = selectModuleConfigPaths(monorepoPaths);
+    expect(truncated).toBe(true);
+    expect(selected).toHaveLength(MAX_MODULE_CONFIG_FILES);
+    expect(selected.slice(0, 3)).toEqual([
+      "packages/pkg-00/tsconfig.json",
+      "tsconfig.base.json",
+      "tsconfig.json",
+    ]);
+    expect(selected.slice(3)).toHaveLength(MAX_MODULE_CONFIG_FILES - 3);
+    expect(selected.slice(3).every((p) => p.endsWith("package.json"))).toBe(true);
   });
 });
