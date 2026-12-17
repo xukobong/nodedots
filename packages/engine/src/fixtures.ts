@@ -394,6 +394,30 @@ export default function Page() {
   );
 }
 
+export function exportBarrelReexportOrigin(
+  forward = 'export { foo } from "./b";\n',
+  source = "export const foo = 10;\n",
+): AnalysisInput {
+  return toInput(
+    [
+      {
+        path: "lib/a.ts",
+        base: "export const one = 1;\nexport const foo = 2;\n",
+        head: "export const one = 1;\n",
+      },
+    ],
+    [
+      { path: "lib/b.ts", content: source },
+      { path: "lib/fwd.ts", content: forward },
+      {
+        path: "lib/outer/index.ts",
+        content: 'export * from "../a";\nexport * from "../fwd";\nexport * from "../b";\n',
+      },
+      { path: "app/page.tsx", content: 'import { foo } from "../lib/outer";\nexport default foo;\n' },
+    ],
+  );
+}
+
 export function apiContracts(): AnalysisInput {
   return toInput(
     [

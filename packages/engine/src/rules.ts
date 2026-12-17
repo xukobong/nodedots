@@ -7,7 +7,7 @@
  */
 
 import { type Evidence, type Finding, type RuleOutcome, type UnknownItem } from "./types";
-import { type ExtractedFile, type PrismaEnum, type RouteDef, matchRoute } from "./extract";
+import { type ExportDef, type ExtractedFile, type PrismaEnum, type RouteDef, matchRoute } from "./extract";
 
 export const RULE_VERSION = "1";
 
@@ -360,54 +360,63 @@ export function exportBreakageRule(
     closures.set(start, closure);
     return closure;
   };
-  // ES module effective exports on `head`: explicit exports win, and names
-  // provided by two different leaf modules via `export *` are ambiguous so
-  // they are not exported through that barrel.
+  // Each declaration in `head` has a stable ExportDef. Carry that same
+  // object through aliases so even two bindings in one file stay distinct.
+  // A null origin can't establish that two star paths supply the same binding.
+  type Origin = ExportDef | null;
   const AMBIGUOUS = Symbol("ambiguous");
-  const effectiveCache = new Map<string, Map<string, string>>();
+  const effectiveCache = new Map<string, Map<string, Origin>>();
   const computeEffectiveExports = (
     modPath: string,
     visiting: Set<string>,
-  ): { map: Map<string, string>; hitCycle: boolean } => {
+  ): { map: Map<string, Origin>; hitCycle: boolean } => {
     const cached = effectiveCache.get(modPath);
     if (cached) return { map: cached, hitCycle: false };
 
-    const own = new Map<string, string>();
-    for (const exp of ctx.head.get(modPath)?.exports ?? []) {
-      own.set(importName(exp), modPath);
-    }
-
-    const viaStar = new Map<string, string | typeof AMBIGUOUS>();
     let hitCycle = false;
     visiting.add(modPath);
-    for (const { resolved: target } of starTargets.get(modPath) ?? []) {
-      if (!target) continue;
+    const exportsFrom = (target: string | null) => {
+      if (!target) return;
       if (visiting.has(target)) {
         hitCycle = true;
-        continue;
+        return;
       }
       const child = computeEffectiveExports(target, visiting);
       if (child.hitCycle) hitCycle = true;
-      for (const [name, origin] of child.map) {
-        if (name === "default" || own.has(name)) continue;
+      return child.map;
+    };
+
+    // Explicit exports win over star exports, even if their origin is unknown.
+    const effective = new Map<string, Origin>();
+    for (const exp of ctx.head.get(modPath)?.exports ?? []) {
+      const source = exp.reexport;
+      const origin = source ? exportsFrom(resolve(modPath, source.specifier))?.get(source.name) ?? null : exp;
+      effective.set(importName(exp), origin);
+    }
+
+    const viaStar = new Map<string, Origin | typeof AMBIGUOUS>();
+    for (const { resolved: target } of starTargets.get(modPath) ?? []) {
+      const child = exportsFrom(target);
+      if (!child) continue;
+      for (const [name, origin] of child) {
+        if (name === "default" || effective.has(name)) continue;
         const prev = viaStar.get(name);
         if (prev === undefined) {
           viaStar.set(name, origin);
-        } else if (prev !== origin) {
+        } else if (origin === null || prev !== origin) {
           viaStar.set(name, AMBIGUOUS);
         }
       }
     }
     visiting.delete(modPath);
 
-    const effective = new Map<string, string>(own);
     for (const [name, origin] of viaStar) {
       if (origin !== AMBIGUOUS) effective.set(name, origin);
     }
     if (!hitCycle) effectiveCache.set(modPath, effective);
     return { map: effective, hitCycle };
   };
-  const effectiveExportsOf = (modPath: string): Map<string, string> =>
+  const effectiveExportsOf = (modPath: string): Map<string, Origin> =>
     computeEffectiveExports(modPath, new Set()).map;
 
   for (const change of ctx.changes) {

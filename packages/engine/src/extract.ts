@@ -35,6 +35,8 @@ export interface ExportDef {
    * forwards a binding whose body lives in another module.
    */
   kind: ExportKind;
+  /** Source module and original name for `export { name as alias } from "..."`. */
+  reexport?: { specifier: string; name: string };
   /**
    * Hash of the declaration printed without comments or original
    * formatting. Equal hashes on base and head mean the export did not
@@ -345,7 +347,7 @@ export function extractFile(path: string, content: string): ExtractedFile {
   const addExport = (
     name: string,
     node: ts.Node,
-    options: { isDefault?: boolean; kind?: ExportKind; body?: ts.Node } = {},
+    options: { isDefault?: boolean; kind?: ExportKind; body?: ts.Node; reexport?: ExportDef["reexport"] } = {},
   ) => {
     const body = options.body ?? node;
     exports.push({
@@ -353,6 +355,7 @@ export function extractFile(path: string, content: string): ExtractedFile {
       line: line(node),
       isDefault: options.isDefault ?? false,
       kind: options.kind ?? (isTypeDeclaration(body) ? "type" : "value"),
+      reexport: options.reexport,
       hash: declarationHash(body, locals),
     });
   };
@@ -414,6 +417,7 @@ export function extractFile(path: string, content: string): ExtractedFile {
           isDefault: exported === "default",
           kind,
           body: declaration ?? element,
+          reexport: specifier === null ? undefined : { specifier, name: local },
         });
         reExported.push(local);
       }

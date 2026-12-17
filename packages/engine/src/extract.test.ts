@@ -477,6 +477,15 @@ describe("export kinds and hashes", () => {
     ]);
   });
 
+  it("records the source name before a named re-export is renamed", () => {
+    const exports = exportsOf('export { foo as bar, baz } from "./b";\nexport { local as alias };');
+    expect(exports.map((exp) => [exp.name, exp.reexport])).toEqual([
+      ["bar", { specifier: "./b", name: "foo" }],
+      ["baz", { specifier: "./b", name: "baz" }],
+      ["alias", undefined],
+    ]);
+  });
+
   it("ignores comment and formatting edits but not behavior edits", () => {
     const [base] = exportsOf("export function f(a: number) {\n  return a + 1;\n}\n");
     const [reformatted] = exportsOf("// note\nexport function f( a:number ){ /* why */ return a+1 }\n");
