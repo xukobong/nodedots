@@ -477,6 +477,38 @@ describe("export kinds and hashes", () => {
     ]);
   });
 
+  it("records the source name before a named re-export is renamed", () => {
+    const exports = exportsOf('export { foo as bar, baz } from "./b";\nexport { local as alias };');
+    expect(exports.map((exp) => [exp.name, exp.reexport])).toEqual([
+      ["bar", { specifier: "./b", name: "foo" }],
+      ["baz", { specifier: "./b", name: "baz" }],
+      ["alias", undefined],
+    ]);
+  });
+
+  it("matches local exports to imported bindings even when the imports come later", () => {
+    const file = extractFile(
+      "lib/mod.ts",
+      [
+        "export { bar as foo, extra, make as create, local as own, type Item };",
+        'import make, { foo as bar, extra } from "./b";',
+        'import type { Item } from "./types";',
+        "const local = 1;",
+      ].join("\n"),
+    );
+    expect(file.exports.map((exp) => [exp.name, exp.kind, exp.reexport])).toEqual([
+      ["foo", "reexport", { specifier: "./b", name: "foo" }],
+      ["extra", "reexport", { specifier: "./b", name: "extra" }],
+      ["create", "reexport", { specifier: "./b", name: "default" }],
+      ["own", "value", undefined],
+      ["Item", "type", { specifier: "./types", name: "Item" }],
+    ]);
+    expect(file.namedImports).toEqual([
+      { specifier: "./b", names: ["default", "foo", "extra"], line: 2 },
+      { specifier: "./types", names: ["Item"], line: 3 },
+    ]);
+  });
+
   it("ignores comment and formatting edits but not behavior edits", () => {
     const [base] = exportsOf("export function f(a: number) {\n  return a + 1;\n}\n");
     const [reformatted] = exportsOf("// note\nexport function f( a:number ){ /* why */ return a+1 }\n");

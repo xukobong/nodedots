@@ -35,6 +35,8 @@ export interface ExportDef {
    * forwards a binding whose body lives in another module.
    */
   kind: ExportKind;
+  /** Source module and original name of a binding forwarded directly or via an import. */
+  reexport?: { specifier: string; name: string };
   /**
    * Hash of the declaration printed without comments or original
    * formatting. Equal hashes on base and head mean the export did not
@@ -313,6 +315,26 @@ function localDeclarations(source: ts.SourceFile): Map<string, ts.Node> {
   return locals;
 }
 
+type ImportedBindings = Map<string, NonNullable<ExportDef["reexport"]>>;
+
+/** Imports can appear after the local export list that forwards them. */
+function importedBindings(source: ts.SourceFile): ImportedBindings {
+  const bindings: ImportedBindings = new Map();
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !statement.importClause) continue;
+    const specifier = literalText(statement.moduleSpecifier);
+    if (specifier === null) continue;
+    const { name, namedBindings } = statement.importClause;
+    if (name) bindings.set(name.text, { specifier, name: "default" });
+    if (namedBindings && ts.isNamedImports(namedBindings)) {
+      for (const element of namedBindings.elements) {
+        bindings.set(element.name.text, { specifier, name: moduleName(element.propertyName ?? element.name) });
+      }
+    }
+  }
+  return bindings;
+}
+
 function emptyExtraction(path: string): ExtractedFile {
   return {
     path,
@@ -342,10 +364,11 @@ export function extractFile(path: string, content: string): ExtractedFile {
   const { imports, namedImports, starReexports, exports, envRefs, fetches, optionLists, dynamicLines, testNames } = result;
 
   const locals = localDeclarations(source);
+  let imported: ImportedBindings | undefined;
   const addExport = (
     name: string,
     node: ts.Node,
-    options: { isDefault?: boolean; kind?: ExportKind; body?: ts.Node } = {},
+    options: { isDefault?: boolean; kind?: ExportKind; body?: ts.Node; reexport?: ExportDef["reexport"] } = {},
   ) => {
     const body = options.body ?? node;
     exports.push({
@@ -353,6 +376,7 @@ export function extractFile(path: string, content: string): ExtractedFile {
       line: line(node),
       isDefault: options.isDefault ?? false,
       kind: options.kind ?? (isTypeDeclaration(body) ? "type" : "value"),
+      reexport: options.reexport,
       hash: declarationHash(body, locals),
     });
   };
@@ -402,18 +426,18 @@ export function extractFile(path: string, content: string): ExtractedFile {
         const exported = moduleName(element.name);
         const local = moduleName(element.propertyName ?? element.name);
         const declaration = specifier === null ? locals.get(local) : undefined;
-        const kind: ExportKind =
-          statement.isTypeOnly || element.isTypeOnly
-            ? "type"
-            : specifier !== null
-              ? "reexport"
-              : declaration !== undefined && isTypeDeclaration(declaration)
-                ? "type"
-                : "value";
+        let reexport: ExportDef["reexport"];
+        if (specifier !== null) {
+          reexport = { specifier, name: local };
+        } else if (declaration === undefined && statement.moduleSpecifier === undefined) {
+          imported ??= importedBindings(source);
+          reexport = imported.get(local);
+        }
         addExport(exported === "default" ? local : exported, element, {
           isDefault: exported === "default",
-          kind,
+          kind: statement.isTypeOnly || element.isTypeOnly ? "type" : reexport ? "reexport" : undefined,
           body: declaration ?? element,
+          reexport,
         });
         reExported.push(local);
       }
