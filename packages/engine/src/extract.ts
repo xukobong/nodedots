@@ -646,7 +646,7 @@ function routeFileMatchers(pageExtensions?: readonly string[]): {
   return {
     appFile: new RegExp(`(^|/)app/(?:(.+?)/)?(page|route|layout|loading|error)\\.(?:${extGroup})$`),
     appRouteFile: new RegExp(`(^|/)route\\.(?:${extGroup})$`),
-    pagesApiFile: new RegExp(`(^|/)pages/api/(.+)\\.(?:${extGroup})$`),
+    pagesApiFile: new RegExp(`(^|/)pages/api/(.+?)\\.(?:${extGroup})$`),
   };
 }
 
@@ -809,6 +809,10 @@ export function extractNextPageExtensions(path: string, content: string): NextPa
   const kind = scriptKindOf(path) ?? ts.ScriptKind.TS;
   const sourceFile = parseSource(path, content, kind);
 
+  // A config that never names `pageExtensions` uses the Next.js defaults,
+  // however it is exported or wrapped (withSentryConfig, a phase function...).
+  if (!mentionsPageExtensions(sourceFile)) return { status: "default" };
+
   const reassigned = new Set<string>();
   const collectReassignments = (node: ts.Node) => {
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(node.left)) {
@@ -856,16 +860,37 @@ export function extractNextPageExtensions(path: string, content: string): NextPa
     };
   }
 
-  const target = resolveIdentifierExpr(exportExprs[0]!, bindings, new Set());
-  if (!target || !ts.isObjectLiteralExpression(target)) {
-    return {
-      status: "unreadable",
-      path,
-      reason: `Next config at ${path} uses a dynamic helper or non-object export; pageExtensions cannot be read statically.`,
-    };
+  // Plugin wrappers such as `withMDX(nextConfig)` take the config as their
+  // first argument; read through them to the object literal.
+  let target = resolveIdentifierExpr(exportExprs[0]!, bindings, new Set());
+  for (let depth = 0; target && ts.isCallExpression(target) && target.arguments.length > 0 && depth < 8; depth++) {
+    target = resolveIdentifierExpr(target.arguments[0]!, bindings, new Set());
   }
+  const unreadable: NextPageExtensionsResult = {
+    status: "unreadable",
+    path,
+    reason: `Next config at ${path} sets pageExtensions in a way that cannot be read statically.`,
+  };
+  if (!target || !ts.isObjectLiteralExpression(target)) return unreadable;
 
-  return extractPageExtensionsFromObject(target, bindings, path, new Set());
+  const result = extractPageExtensionsFromObject(target, bindings, path, new Set());
+  // The file names pageExtensions, but not in the config object: it is set
+  // somewhere we can't follow (a wrapper's options, a later mutation).
+  return result.status === "default" ? unreadable : result;
+}
+
+function mentionsPageExtensions(sourceFile: ts.SourceFile): boolean {
+  let found = false;
+  const visit = (node: ts.Node) => {
+    if (found) return;
+    if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && node.text === "pageExtensions") {
+      found = true;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return found;
 }
 
 export interface NextConfigMap {
