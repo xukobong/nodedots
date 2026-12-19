@@ -809,9 +809,10 @@ export function extractNextPageExtensions(path: string, content: string): NextPa
   const kind = scriptKindOf(path) ?? ts.ScriptKind.TS;
   const sourceFile = parseSource(path, content, kind);
 
-  // A config that never names `pageExtensions` uses the Next.js defaults,
+  // A config that can't name `pageExtensions` uses the Next.js defaults,
   // however it is exported or wrapped (withSentryConfig, a phase function...).
-  if (!mentionsPageExtensions(sourceFile)) return { status: "default" };
+  const mention = pageExtensionsMention(sourceFile);
+  if (mention === "none") return { status: "default" };
 
   const reassigned = new Set<string>();
   const collectReassignments = (node: ts.Node) => {
@@ -876,21 +877,35 @@ export function extractNextPageExtensions(path: string, content: string): NextPa
   const result = extractPageExtensionsFromObject(target, bindings, path, new Set());
   // The file names pageExtensions, but not in the config object: it is set
   // somewhere we can't follow (a wrapper's options, a later mutation).
-  return result.status === "default" ? unreadable : result;
+  return result.status === "default" && mention === "named" ? unreadable : result;
 }
 
-function mentionsPageExtensions(sourceFile: ts.SourceFile): boolean {
-  let found = false;
+/**
+ * `named`: the file spells `pageExtensions` (identifier or string).
+ * `maybe`: it could set it without spelling it (a computed key, a spread,
+ * a `config[key]` access), so the config must be read to rule it out.
+ * `none`: it cannot set it, so the Next.js defaults apply.
+ */
+function pageExtensionsMention(sourceFile: ts.SourceFile): "named" | "maybe" | "none" {
+  let mention: "named" | "maybe" | "none" = "none";
+  const isLiteralKey = (expr: ts.Expression) => ts.isStringLiteralLike(expr) || ts.isNumericLiteral(expr);
   const visit = (node: ts.Node) => {
-    if (found) return;
+    if (mention === "named") return;
     if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && node.text === "pageExtensions") {
-      found = true;
+      mention = "named";
       return;
+    }
+    if (
+      ts.isSpreadAssignment(node) ||
+      (ts.isComputedPropertyName(node) && !isLiteralKey(node.expression)) ||
+      (ts.isElementAccessExpression(node) && !isLiteralKey(node.argumentExpression))
+    ) {
+      mention = "maybe";
     }
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
-  return found;
+  return mention;
 }
 
 export interface NextConfigMap {

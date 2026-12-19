@@ -363,7 +363,7 @@ describe("extractRoute", () => {
         { path: "next.config.mjs", content: 'import { withSentryConfig } from "@sentry/nextjs";\nconst nextConfig = { reactStrictMode: true };\nexport default withSentryConfig(nextConfig, { silent: true });\n' },
         { path: "next.config.ts", content: 'import createNextIntlPlugin from "next-intl/plugin";\nconst withNextIntl = createNextIntlPlugin();\nexport default withNextIntl({});\n' },
         { path: "next.config.js", content: "module.exports = (phase) => ({ reactStrictMode: phase !== 'x' });\n" },
-        { path: "next.config.ts", content: 'import { baseConfig } from "./base";\nexport default { ...baseConfig };\n' },
+        { path: "next.config.ts", content: 'const shared = { reactStrictMode: true };\nexport default withX({ ...shared, poweredByHeader: false });\n' },
       ];
       for (const cfg of wrapped) {
         expect(extractNextPageExtensions(cfg.path, cfg.content)).toEqual({ status: "default" });
@@ -403,6 +403,8 @@ describe("extractRoute", () => {
         { path: "next.config.js", content: "module.exports = { pageExtensions: getExtensions() };\n" },
         { path: "next.config.mjs", content: 'export default withX({ reactStrictMode: true }, { pageExtensions: ["ts"] });\n' },
         { path: "next.config.js", content: "module.exports = (phase) => ({ pageExtensions: ['ts'] });\n" },
+        { path: "next.config.ts", content: 'import { baseConfig } from "./base";\nexport default { ...baseConfig };\n' },
+        { path: "next.config.js", content: 'module.exports = { ["page" + "Extensions"]: ["mjs"] };\n' },
       ];
       for (const cfg of unreadableConfigs) {
         const res = extractNextPageExtensions(cfg.path, cfg.content);
