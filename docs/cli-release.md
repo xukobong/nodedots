@@ -2,6 +2,14 @@
 
 The package is `nodedots`, the executable is `nodedots`, and the public first-use command is `npx nodedots check`. It runs local deterministic analysis. Node.js 22+ and Git are required; npm downloads the CLI on first use. The release remains advisory and does not promise complete coverage.
 
+## Schedule
+
+Releases go out monthly, on the first Monday, with a patch version bump unless
+the changes call for more. Each release ships everything merged into `main`
+before that day and credits each contributor in
+[`packages/cli/CHANGELOG.md`](../packages/cli/CHANGELOG.md). A fix for a
+security issue or a broken release can ship between scheduled releases.
+
 ## Validate a candidate
 
 1. Change the version in `packages/cli/package.json` and `src/cli/run.ts` together.
@@ -38,6 +46,11 @@ The **Publish CLI** workflow is manual. It requires main, exact version agreemen
 Reference: [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) and [npm provenance](https://docs.npmjs.com/generating-provenance-statements/).
 
 ## After release
+
+1. Confirm `npm view nodedots dist-tags` shows the new version as `latest`, with a provenance attestation.
+2. Open a pull request that sets the Action's default `version` (`action.yml`, `action/check.sh`, `docs/github-action.md`) and updates the site changelog page, `public/llms.txt`, `public/llms-full.txt`, `public/product-facts.md`, and both promo kits.
+3. Create the GitHub release `vX.Y.Z` on `main` with **Publish this Action to the GitHub Marketplace** ticked.
+4. Move the major tag to the same commit: `git tag -f v0 vX.Y.Z`, then `git push -f origin v0`. Moving this tag is the only routine force-push.
 
 Update the in-app CLI guide, public product facts, and README with the registry installation command. Preserve source-build instructions for contributors. Keep the CLI out of the hero unless the product design explicitly changes. Do not call the package released until the registry installation has been verified.
 
