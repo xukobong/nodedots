@@ -107,6 +107,15 @@ src/app, src/components  The website (nodedots.com)
 - Tests pass on Node 22. CI also runs them on 24 and 26, and on macOS and
   Windows.
 
+## When your change ships
+
+The CLI and the GitHub Action are released once a month, on the first Monday.
+Each release includes everything merged into `main` before that day, so a fix
+merged in the last week of a month still makes that month's release. Your
+pull request is credited in the changelog entry for the release it ships in.
+
+A fix for a security issue or a broken release may ship sooner.
+
 ## Get credited
 
 Every merged pull request is credited by name in the

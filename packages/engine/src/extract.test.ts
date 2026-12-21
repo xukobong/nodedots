@@ -351,12 +351,60 @@ describe("extractRoute", () => {
       expect(report.unknown).toHaveLength(0);
     });
 
+    it("strips the custom suffix when a plain suffix is also listed, as Next.js does", () => {
+      const mixed = ["api.ts", "ts"];
+      expect(toRoutePattern("pages/api/users.api.ts", mixed)).toBe("/api/users");
+      expect(toRoutePattern("pages/api/users.ts", mixed)).toBe("/api/users");
+      expect(toRoutePattern("pages/api/v1.2/items.api.ts", mixed)).toBe("/api/v1.2/items");
+    });
+
+    it("uses the defaults with no Unknown when a wrapped or function config never names pageExtensions", async () => {
+      const wrapped = [
+        { path: "next.config.mjs", content: 'import { withSentryConfig } from "@sentry/nextjs";\nconst nextConfig = { reactStrictMode: true };\nexport default withSentryConfig(nextConfig, { silent: true });\n' },
+        { path: "next.config.ts", content: 'import createNextIntlPlugin from "next-intl/plugin";\nconst withNextIntl = createNextIntlPlugin();\nexport default withNextIntl({});\n' },
+        { path: "next.config.js", content: "module.exports = (phase) => ({ reactStrictMode: phase !== 'x' });\n" },
+        { path: "next.config.ts", content: 'const shared = { reactStrictMode: true };\nexport default withX({ ...shared, poweredByHeader: false });\n' },
+      ];
+      for (const cfg of wrapped) {
+        expect(extractNextPageExtensions(cfg.path, cfg.content)).toEqual({ status: "default" });
+      }
+
+      const client = 'fetch("/api/users");\n';
+      const report = await analyze(
+        {
+          files: [
+            wrapped[0]!,
+            { path: "app/api/users/route.ts", content: "export async function GET() {}\n" },
+            { path: "src/client.ts", content: client },
+          ],
+          changes: [{ path: "src/client.ts", base: null, head: client }],
+        },
+        { enrichment: false },
+      );
+      expect(report.missing.filter((f) => f.ruleId === "API_ROUTE_001")).toHaveLength(0);
+      expect(report.unknown).toHaveLength(0);
+    });
+
+    it("reads pageExtensions through plugin wrappers that take the config first", () => {
+      expect(
+        extractNextPageExtensions("next.config.mjs", 'import withMDX from "@next/mdx";\nexport default withMDX({ pageExtensions: ["ts", "mdx"] });\n'),
+      ).toEqual({ status: "configured", extensions: ["mdx", "ts"], path: "next.config.mjs" });
+      expect(
+        extractNextPageExtensions(
+          "next.config.mjs",
+          'const nextConfig = { pageExtensions: ["page.tsx", "tsx"] };\nexport default withA(withB(nextConfig));\n',
+        ),
+      ).toEqual({ status: "configured", extensions: ["page.tsx", "tsx"], path: "next.config.mjs" });
+    });
+
     it("keeps legacy route behavior and emits an Unknown when pageExtensions cannot be read statically", async () => {
       const unreadableConfigs = [
-        { path: "next.config.mjs", content: 'import withMDX from "@next/mdx";\nexport default withMDX({ pageExtensions: ["ts", "mdx"] });\n' },
-        { path: "next.config.ts", content: 'import { baseConfig } from "./base";\nexport default { ...baseConfig };\n' },
         { path: "next.config.ts", content: 'const ext = ["ts"];\nexport default { pageExtensions: [...ext, "mdx"] };\n' },
         { path: "next.config.js", content: "module.exports = { pageExtensions: getExtensions() };\n" },
+        { path: "next.config.mjs", content: 'export default withX({ reactStrictMode: true }, { pageExtensions: ["ts"] });\n' },
+        { path: "next.config.js", content: "module.exports = (phase) => ({ pageExtensions: ['ts'] });\n" },
+        { path: "next.config.ts", content: 'import { baseConfig } from "./base";\nexport default { ...baseConfig };\n' },
+        { path: "next.config.js", content: 'module.exports = { ["page" + "Extensions"]: ["mjs"] };\n' },
       ];
       for (const cfg of unreadableConfigs) {
         const res = extractNextPageExtensions(cfg.path, cfg.content);
@@ -367,7 +415,7 @@ describe("extractRoute", () => {
       const report = await analyze(
         {
           files: [
-            { path: "next.config.mjs", content: 'import withMDX from "@next/mdx";\nexport default withMDX({ pageExtensions: ["ts", "mdx"] });\n' },
+            { path: "next.config.mjs", content: "export default { pageExtensions: getExtensions() };\n" },
             { path: "app/api/legacy-mjs/route.mjs", content: "export async function GET() {}\n" },
             { path: "src/client.ts", content: client },
           ],
