@@ -34,7 +34,7 @@ export default function EarlyAccessPage() {
             <div>
               <h3>GitHub Action</h3>
               <p>Run the same check on every pull request, with annotations on the changed lines.</p>
-              <a className="cx-link" href="https://github.com/xukobong/nodedots/blob/main/docs/github-action.md">Set up the Action</a>
+              <a className="cx-link" href="/doc/github-action">Set up the Action</a>
             </div>
           </div>
         </Section>

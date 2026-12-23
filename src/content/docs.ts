@@ -1,22 +1,94 @@
-export type Guide={slug:string;title:string;description:string;category:string;status:"live"|"early";sections:{id:string;title:string;paragraphs:string[];steps?:string[];commands?:string[]}[]};
-export const guides:Guide[]=[
- {slug:"pre-flight-cli",title:"Check before you push",description:"Run NodeDots locally on working changes, staged files, or two commits. Local advisory analysis for Node.js 22+.",category:"Pre-flight CLI",status:"live",sections:[
-  {id:"quickstart",title:"Run Pre-flight",paragraphs:["You need Node.js 22 or newer, Git, and a repository with an existing commit. Run the command inside your repository. npm downloads the CLI on first use; analysis runs locally. No GitHub sign-in, App installation, or running web server is required. This first release is advisory."],commands:["npx nodedots check --staged\nnpx nodedots check --format json"]},
-  {id:"repository",title:"Check your repository",paragraphs:["Use --cwd to check another local repository. The default compares tracked working-tree contents with HEAD. Untracked files are excluded unless explicitly requested; ignored files remain excluded."],commands:["npx nodedots check --cwd /path/to/repository\nnpx nodedots check --cwd /path/to/repository --include-untracked"]},
-  {id:"snapshots",title:"Choose the right snapshot",paragraphs:["--staged reads Git index contents and ignores unstaged edits. --base and --head compare committed snapshots and ignore local file contents. The comparison is direct: choose a merge-base yourself if your workflow needs one. Required commits must already exist locally. Resolve index conflicts and create a first commit before checking."],commands:["npx nodedots check --staged\nnpx nodedots check --base HEAD~1 --head HEAD --format json"]},
-  {id:"install",title:"Install the standalone command",paragraphs:["Install the command globally if you prefer a persistent executable. The bundle needs Node and Git and has no runtime npm dependencies or install hooks. Release checks passed on Linux, Windows, and macOS with Node 22, 24, and 26."],commands:["npm install --global nodedots\nnodedots check --staged\nnodedots check --help"]},
-  {id:"policy",title:"Use optional failure policies",paragraphs:["Reports are advisory by default. --fail-on high, medium, or low returns exit 1 when a non-uncertain observation meets that threshold. --require-full returns exit 3 for incomplete coverage or withheld findings and takes precedence over finding gates. Exit 2 means input or runtime failure. Exit 0 only means the selected policy passed; it does not establish safety.","JSON output on stdout includes schemaVersion, cliVersion, the selected snapshot, exitCode, and the engine report. Errors go to stderr. In CI, make both commit objects available and install a pinned CLI version. No hooks or branch protection are configured automatically."],commands:["nodedots check --staged --fail-on high --require-full\nnodedots check --base HEAD~1 --head HEAD --format json > preflight.json"]},
-  {id:"source",title:"Build and validate from source",paragraphs:["Contributors can build the standalone package from the NodeDots repository. The release check runs engine tests and installs the archive against TypeScript, React, and Prisma repository fixtures."],commands:["git clone https://github.com/xukobong/nodedots.git\ncd nodedots\nnpm ci\nnpm run cli:release-check"]},
-  {id:"scope",title:"Read the limits with the findings",paragraphs:["Pre-flight uses deterministic analysis for supported JavaScript, TypeScript, Prisma, test-import, and environment-reference patterns. It performs no external AI calls, source uploads, fetching, fixes, or repository-code execution. Git clean filters and filesystem-monitor helpers are disabled for reads. Local checks can examine public or private repositories you can access; hosted beta repository restrictions are separate.","Private .env files, .dev.vars, credential extensions, linked paths, generated files, dependencies, binary content, and unsupported changes are excluded with coverage notes. Use .env.example or --env-example for a non-secret inventory. Source evidence may appear in reports; handle exported output accordingly.","Limits are 1 MB per file, 500 changed files, 10,000 eligible files, and 100 MB each for Git blobs and working content. Dynamic relationships, graph limits, omitted findings, and unsupported patterns remain limitations. Keep tests and human review in your shipping workflow."]}
- ]},
- {slug:"github-action",title:"Check every pull request",description:"Run the same check in GitHub Actions, with annotations on changed lines and a report in the job summary.",category:"GitHub Action",status:"live",sections:[
-  {id:"setup",title:"Add the Action",paragraphs:["Add a step to a workflow that runs on pull requests. The Action runs the nodedots CLI from npm on the runner. It needs no GitHub App, token, or NodeDots account, and source code does not leave the runner."],commands:["on:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  preflight:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - uses: actions/setup-node@v6\n        with:\n          node-version: 22\n      - uses: xukobong/nodedots@v0\n        with:\n          fail-on: none"]},
-  {id:"compared",title:"What is compared",paragraphs:["On pull_request, the Action compares the merge commit with its first parent, the tip of the base branch: exactly what merging would change. On push, it compares the pushed commit with github.event.before. A push that creates a branch has no previous commit and is skipped. The default actions/checkout settings work; the Action fetches the one extra commit it needs."]},
-  {id:"inputs",title:"Choose a policy",paragraphs:["The step is advisory by default. Set fail-on to high, medium, or low to fail it when a finding reaches that severity; uncertain findings never fail it. Set require-full to true to fail when coverage is incomplete or findings were withheld. Use env-example to point at your environment inventory, working-directory for a repository in a subfolder, and version to pin the CLI version. The exit-code output carries the CLI exit code."]},
-  {id:"output",title:"Read the results",paragraphs:["High findings become error annotations, medium become warnings, and low and uncertain findings become notices, each on the first changed line it rests on. They appear on the pull request's Files changed tab. The job summary holds a table of findings with details, next steps, and the scope and limits of the check. Report text from your repository is escaped, so file contents can't add workflow commands or Markdown."]},
- ]},
- {slug:"getting-started",title:"Your first pull request review",description:"Connect GitHub, choose a public repository, and follow the impact of a change.",category:"Start here",status:"early",sections:[
-  {id:"connect",title:"Connect your repository",paragraphs:["NodeDots Code reviews supported static relationships in JavaScript and TypeScript repositories. The current beta supports public repositories. You need a GitHub account and access to a repository connected to the NodeDots Code GitHub App."],steps:["Choose Get started and sign in with GitHub.","Install NodeDots Code on your account or organization. Select the repositories you want to connect; an organization may require an administrator’s approval.","Return to onboarding and open the workspace. Choose your GitHub account and repository."]},
+import { rules } from "./rules";
+
+/** Text in backticks renders as inline code. */
+export type GuideSection = {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  steps?: string[];
+  /** One command per entry: each gets its own copy button. */
+  commands?: string[];
+  code?: { label: string; code: string };
+  table?: { columns: string[]; rows: string[][] };
+};
+export type Guide = { slug: string; title: string; description: string; category: string; status: "live" | "early"; sections: GuideSection[] };
+
+export const guides: Guide[] = [
+  {
+    slug: "pre-flight-cli", title: "Check before you push", category: "Pre-flight CLI", status: "live",
+    description: "Run one command to see what your change affects before you push it.",
+    sections: [
+      { id: "quickstart", title: "Run your first check", paragraphs: ["You need Node.js 22 or newer, Git, and a repository with at least one commit. Run this inside the repository. There is no account to create, and your code stays on your machine."], commands: ["npx nodedots check"] },
+      {
+        id: "read-output", title: "Read the result",
+        paragraphs: ["This is what you see after reading a new environment variable without adding it to `.env.example`:"],
+        code: { label: "Output", code: "MEDIUM · MISSING · CLERK_SECRET_KEY is referenced but not documented\nThis change references CLERK_SECRET_KEY (lib/clerk.ts), but the checked example configuration contains no such name. Deployments using the example as a template will miss it.\n  lib/clerk.ts:1 · Literal environment reference introduced by this change.\n  .env.example:1 · Checked the full .env.example inventory; no match for CLERK_SECRET_KEY.\nNext: Add CLERK_SECRET_KEY to .env.example (or record an explicit external-secret exception) before merging." },
+        steps: ["The first line gives the severity, the state, and what was found. An explanation follows.", "The indented lines are the evidence: the file and line behind the finding.", "`Next` says how to resolve it. The [rule reference](/doc/rules) explains every finding in more depth.", "Lines starting with `Unknown` list what NodeDots could not check. Look at those yourself."],
+      },
+      {
+        id: "snapshots", title: "Choose what to check", paragraphs: ["By default, NodeDots compares the tracked files in your working tree with your last commit."],
+        table: { columns: ["To check", "Run"], rows: [["Everything you have changed", "`npx nodedots check`"], ["Only what you have staged", "`npx nodedots check --staged`"], ["New files Git doesn't track yet, too", "`npx nodedots check --include-untracked`"], ["Your last commit", "`npx nodedots check --base HEAD~1 --head HEAD`"], ["A repository in another folder", "`npx nodedots check --cwd ../other-repo`"]] },
+      },
+      { id: "policy", title: "Make it fail when it matters", paragraphs: ["The check is advisory: it reports findings and still succeeds. Add `--fail-on` to make it exit with an error, for example in a script or a Git hook you set up yourself."], commands: ["npx nodedots check --staged --fail-on high"] },
+      { id: "install", title: "Install it", paragraphs: ["`npx` is enough for most people. Install the command if you run it often. It has no runtime dependencies and no install scripts, and each release is tested on Linux, macOS, and Windows."], commands: ["npm install --global nodedots"] },
+      { id: "scope", title: "Know the limits", paragraphs: ["NodeDots reads code; it doesn't run it. It can miss behavior that only shows at runtime, and a clean result doesn't prove a change is safe. Keep your tests and code review.", "The [CLI reference](/doc/cli-reference#limits) lists what is skipped and the size limits."] },
+    ],
+  },
+  {
+    slug: "cli-reference", title: "CLI reference", category: "Pre-flight CLI", status: "live",
+    description: "Every option, exit code, output format, and limit of nodedots check.",
+    sections: [
+      {
+        id: "options", title: "Options", paragraphs: [],
+        table: { columns: ["Option", "What it does", "Default"], rows: [
+          ["`--staged`", "Check staged content and ignore unstaged edits.", "Off"],
+          ["`--include-untracked`", "Include new files Git doesn't track. Ignored files stay out. Only for working-tree checks.", "Off"],
+          ["`--base REF`", "The commit to compare against. The comparison is direct; NodeDots doesn't look for a merge base.", "`HEAD`"],
+          ["`--head REF`", "Compare two commits and ignore local files. Can't be combined with `--staged`.", "Local files"],
+          ["`--cwd PATH`", "The repository to check.", "Current folder"],
+          ["`--format FORMAT`", "`text`, `json`, `markdown`, or `github`.", "`text`"],
+          ["`--fail-on LEVEL`", "Exit 1 when a finding is at this severity or above: `high`, `medium`, or `low`.", "`none`"],
+          ["`--require-full`", "Exit 3 when part of the change couldn't be checked, or findings were left out.", "Off"],
+          ["`--env-example PATH`", "The example file that new environment variables are checked against, relative to the repository root.", "Found automatically"],
+          ["`--help`", "Show usage.", ""],
+          ["`--version`", "Show the installed version.", ""],
+        ] },
+      },
+      {
+        id: "exit-codes", title: "Exit codes", paragraphs: [],
+        table: { columns: ["Exit code", "Meaning"], rows: [["`0`", "The check passed the policy you set. With no policy, it always passes, even with findings."], ["`1`", "A finding reached the `--fail-on` level."], ["`2`", "The check couldn't run: a wrong option, missing Git history, or an unexpected error."], ["`3`", "`--require-full` was set and coverage was incomplete, or findings were left out. This takes priority over exit code 1."]] },
+      },
+      {
+        id: "formats", title: "Output formats", paragraphs: ["The report goes to standard output and errors go to standard error, so you can save a report to a file."],
+        table: { columns: ["Format", "Use it for"], rows: [["`text`", "Reading in a terminal."], ["`json`", "Scripts. Includes `schemaVersion`, `cliVersion`, `exitCode`, the snapshot, and the full `report`. This is the only format that includes rule IDs."], ["`markdown`", "Job summaries and pull request comments."], ["`github`", "Annotations in GitHub Actions. The [GitHub Action](/doc/github-action) sets this up for you."]] },
+        commands: ["npx nodedots check --format json > preflight.json"],
+      },
+      {
+        id: "limits", title: "Limits", paragraphs: ["Anything skipped is listed in the report. Private `.env` files, `.dev.vars`, credential files, symlinks, generated files, dependencies, and binary files are never read."],
+        table: { columns: ["What", "Limit"], rows: [["Size of one file", "1 MB"], ["Changed files", "500"], ["Files read in total", "10,000"], ["Content read from Git, and from local files", "100 MB each"], ["Languages", "JavaScript, TypeScript, and Prisma schemas"]] },
+      },
+      { id: "source", title: "Build from source", paragraphs: ["The release check runs the tests, then installs the built package in sample repositories."], code: { label: "Terminal", code: "git clone https://github.com/xukobong/nodedots.git\ncd nodedots\nnpm ci\nnpm run cli:release-check" } },
+    ],
+  },
+  {
+    slug: "github-action", title: "Check every pull request", category: "GitHub Action", status: "live",
+    description: "Run the same check in GitHub Actions, with notes on the changed lines and a report in the job summary.",
+    sections: [
+      { id: "setup", title: "Add the Action", paragraphs: ["Save this as `.github/workflows/nodedots.yml`. It needs no token or NodeDots account, and your code stays on the runner."], code: { label: ".github/workflows/nodedots.yml", code: "name: NodeDots\non:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  preflight:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - uses: actions/setup-node@v6\n        with:\n          node-version: 22\n      - uses: xukobong/nodedots@v0\n        with:\n          fail-on: none" } },
+      { id: "output", title: "Read the results", paragraphs: ["Findings appear as notes on the pull request's Files changed tab: errors for high, warnings for medium, and notices for low. The job summary has the full report, with next steps and anything that couldn't be checked.", "The [rule reference](/doc/rules) explains each finding."] },
+      {
+        id: "inputs", title: "Inputs", paragraphs: ["The step is advisory until you set `fail-on` or `require-full`."],
+        table: { columns: ["Input", "What it does", "Default"], rows: [["`fail-on`", "Fail the step when a finding is at this severity or above: `high`, `medium`, or `low`.", "`none`"], ["`require-full`", "Fail the step when part of the change couldn't be checked, or findings were left out.", "`false`"], ["`env-example`", "The example file that new environment variables are checked against.", "Found automatically"], ["`working-directory`", "The repository folder inside the workspace.", "`.`"], ["`summary`", "Write the report to the job summary.", "`true`"], ["`version`", "The exact CLI version to run.", "Set by each Action release"]] },
+      },
+      {
+        id: "versions", title: "Choose a version", paragraphs: ["Avoid `@main`, which runs changes before they are released. The `exit-code` output has the [CLI exit code](/doc/cli-reference#exit-codes) if a later step needs it."],
+        table: { columns: ["Reference", "What you get"], rows: [["`xukobong/nodedots@v0`", "The latest 0.x release, updated for you."], ["`xukobong/nodedots@v0.3.1`", "Exactly that release."], ["A full commit SHA", "Exactly that commit."]] },
+      },
+      { id: "compared", title: "What is compared", paragraphs: ["On a pull request, the Action checks exactly what merging would change. On a push, it compares the pushed commit with the one before it. A push that creates a branch has nothing to compare with, so it is skipped.", "The default `actions/checkout` settings work."] },
+    ],
+  },
+ {slug:"getting-started",title:"Your first pull request review",description:"Connect GitHub, choose a public repository, and follow the impact of a change.",category:"First review",status:"early",sections:[
+  {id:"connect",title:"Connect your repository",paragraphs:["Hosted NodeDots reviews supported static relationships in JavaScript and TypeScript repositories. The current beta supports public repositories. You need a GitHub account and access to a repository connected to the Hosted NodeDots GitHub App."],steps:["Choose Get started and sign in with GitHub.","Install Hosted NodeDots on your account or organization. Select the repositories you want to connect; an organization may require an administrator’s approval.","Return to onboarding and open the workspace. Choose your GitHub account and repository."]},
   {id:"review",title:"Run the first review",paragraphs:["Use an existing open pull request. NodeDots reads source at the captured base and head commits; it does not run your repository code."],steps:["Find a PR in Review inbox or paste its GitHub pull request URL.","Choose Review. The progress page shows retrieval, mapping, checking, and report preparation.","Open the completed report. Inspect source evidence, affected files, scope, and unknowns."]},
   {id:"next",title:"Before you merge",paragraphs:["Keep your tests and human review. A report with no observations only describes the examined scope. Configure Shipping setup, record your assessments, and recheck whenever the PR head or base changes."]}
  ]},
@@ -55,3 +127,32 @@ export const guides:Guide[]=[
   {id:"sharing",title:"A teammate cannot open the report",paragraphs:["Confirm the owner granted the correct username, the teammate is signed in, and the repository is available through that teammate’s NodeDots installation access. Check whether the report has expired or the grant was revoked."]}
  ]}
 ];
+
+export const liveGuides = guides.filter(guide => guide.status === "live");
+export const hostedGuides = guides.filter(guide => guide.status === "early");
+export const rulesPage = { href: "/doc/rules", title: "Rule reference", category: "Findings", description: "What each finding means, how to fix it, and when it can be wrong." };
+
+export type DocResult = { href: string; title: string; context: string };
+
+const plain = (text: string) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/`/g, "").toLowerCase();
+
+const searchIndex = [
+  ...rules.map(rule => ({ href: `${rulesPage.href}#${rule.id}`, title: rule.name, context: rule.id, heading: plain(`${rule.name} ${rule.id} ${rule.example.finding.title}`), body: plain([rule.summary, ...rule.trigger, ...rule.fix, ...rule.limits].join(" ")) })),
+  ...guides.flatMap(guide => guide.sections.map(section => ({
+    href: `/doc/${guide.slug}#${section.id}`, title: section.title, context: guide.status === "early" ? `${guide.title} (early access)` : guide.title,
+    heading: plain(`${section.title} ${guide.title} ${guide.category}`),
+    body: plain([...section.paragraphs, ...(section.steps ?? []), ...(section.commands ?? []), section.code?.code ?? "", ...(section.table?.rows.flat() ?? [])].join(" ")),
+  }))),
+];
+
+/** Entries containing every word, heading matches first, live guides before hosted ones. */
+export function searchDocs(query: string): DocResult[] {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return searchIndex
+    .filter(entry => words.every(word => `${entry.heading} ${entry.body}`.includes(word)))
+    .map(entry => ({ entry, score: words.filter(word => entry.heading.includes(word)).length }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12)
+    .map(({ entry: { href, title, context } }) => ({ href, title, context }));
+}

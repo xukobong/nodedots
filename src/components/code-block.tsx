@@ -19,7 +19,9 @@ export function CodeBlock({code,className="",label="Code"}:{code:string;classNam
  }
  return <div className="nd-code-block">
   <div className="nd-code-toolbar"><span>{label}</span><button type="button" onClick={copy} aria-label="Copy code"><Icon name={status==="copied"?"done":"copy"} size={14} />{status==="copied"?"Copied":"Copy"}</button></div>
-  <pre className={className}><code ref={content}>{code}</code></pre>
+  {/* Focusable so keyboard users can scroll long lines. */}
+  {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+  <pre className={className} tabIndex={0}><code ref={content}>{code}</code></pre>
   <span className={status==="error"?"nd-code-error":"nd-code-status"} role="status">{status==="copied"?"Code copied to clipboard.":status==="error"?"Clipboard unavailable. Select the code and use your browser’s copy shortcut.":""}</span>
  </div>;
 }

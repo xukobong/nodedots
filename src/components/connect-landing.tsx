@@ -117,7 +117,7 @@ export function ConnectLanding() {
             <div className="cx-feature-copy">
               <h3>GitHub Action</h3>
               <p>Run the same check on every pull request. Findings appear as annotations on the changed lines and as a summary on the run. Keep it advisory, or fail the check at the severity you choose.</p>
-              <a className="cx-link" href="https://github.com/xukobong/nodedots/blob/main/docs/github-action.md">Set up the Action</a>
+              <a className="cx-link" href="/doc/github-action">Set up the Action</a>
             </div>
             <div className="cx-ci">
               <pre className="cx-yaml" aria-label="Workflow step"><code>{actionYaml}</code></pre>

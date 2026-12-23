@@ -10,6 +10,7 @@
 .nd-code-toolbar button:hover{background:color-mix(in srgb,currentColor 6%,transparent);border-color:var(--nd-code-border,var(--line))}.nd-code-toolbar button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .nd-code-block pre{max-width:100%;margin:0;padding:18px;border:0;border-radius:0;background:transparent;overflow:auto;white-space:pre;font:13px/1.8 var(--mono,ui-monospace,monospace);tab-size:2}
 .clarity-page .nd-code-block pre code{color:inherit;font:inherit;border:0;padding:0;background:none}
+.nd-code-block pre:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .nd-code-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .nd-code-error{display:block;padding:0 18px 14px;font-size:12px;line-height:1.6}
 .analysis-compact .nd-code-block{--nd-code-border:var(--term-line);--nd-code-bg:transparent;--nd-code-ink:var(--term-ink)}
