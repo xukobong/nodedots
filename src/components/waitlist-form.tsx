@@ -147,14 +147,14 @@ export function WaitlistForm({ idPrefix = "wl" }: { idPrefix?: string }) {
             <Icon name="check" size={28} />
           </span><span className="signup-confirmation-node" />
         </div>
-        <p className="signup-confirmation-eyebrow">NodeDots Code · Early access</p>
+        <p className="signup-confirmation-eyebrow">Hosted NodeDots, early access</p>
         <h2 id={`${idPrefix}-confirmation-title`}>You&apos;re on the list</h2>
         <p id={`${idPrefix}-confirmation-description`} className="signup-confirmation-description">We&apos;ll be in touch when early access opens.</p>
         <p className="signup-confirmation-email">{email.trim()}</p>
         {emailConfirmation === "sent" && <p className="signup-confirmation-note">A confirmation email is on its way. Check your inbox or spam folder.</p>}
         {emailConfirmation === "pending" && <p className="signup-confirmation-note">Your signup is saved. We couldn&apos;t send a confirmation email yet.</p>}
         <button ref={confirmationButton} className="signup-confirmation-done" type="button" onClick={() => setConfirmationOpen(false)}>Got it</button>
-        <p className="signup-confirmation-footer">More clarity. Fewer loose ends.</p>
+        <p className="signup-confirmation-footer">Connect the dots before you act.</p>
       </dialog>
 
           <dialog ref={privacyDialog} className="privacy-dialog" aria-labelledby={`${idPrefix}-privacy-title`} onClose={() => setPrivacy(false)}>

@@ -4,7 +4,7 @@ import { DEMO_SCENARIOS, getDemoReport } from "@/reports/demo";
 
 export const metadata: Metadata = {
   title: "Example impact reports",
-  description: "Deterministic NodeDots Code impact reports over illustrative repositories.",
+  description: "Deterministic NodeDots impact reports over illustrative repositories.",
   alternates: { canonical: "/reports" },
   robots: { index: false, follow: false },
 };
@@ -17,7 +17,7 @@ export default async function ReportsIndex() {
       </a>
       <SiteHeader links={[{ href: "/", label: "Waitlist" }]} />
       <main id="main" className="reports-index">
-        <p className="concept-label">NodeDots Code · Deterministic engine output</p>
+        <p className="concept-label">NodeDots · Deterministic engine output</p>
         <h1>Example impact reports</h1>
         <p className="reports-lead">
           Each report is produced by the deterministic analysis engine over an illustrative repository —

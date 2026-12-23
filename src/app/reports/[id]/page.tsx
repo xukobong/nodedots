@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (stored) {
     return {
       title: `PR #${stored.number} — impact report`,
-      description: `NodeDots Code impact report for ${stored.owner}/${stored.repo} PR #${stored.number}.`,
+      description: `NodeDots impact report for ${stored.owner}/${stored.repo} PR #${stored.number}.`,
       alternates: { canonical: `/reports/${stored.id}` },
       robots: { index: false, follow: false },
     };
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!scenario) return {};
   return {
     title: `${scenario.title} — impact report`,
-    description: `NodeDots Code impact report for: ${scenario.change}.`,
+    description: `NodeDots impact report for: ${scenario.change}.`,
     alternates: { canonical: `/reports/${scenario.id}` },
     robots: { index: false, follow: false },
   };

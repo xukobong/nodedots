@@ -341,3 +341,11 @@
   .doc-table td { margin-top:4px; }
   .doc-table td[data-label="Default"]:not(:empty)::before { content:"Default: "; color:var(--muted); }
 }
+
+/* Ways onward from the 404 and error pages */
+.cx-next-steps { list-style:none; margin:0 0 120px; padding:0; border-top:1px solid var(--line-strong); }
+.cx-next-steps a { display:grid; grid-template-columns:minmax(0,14rem) 1fr; gap:4px 24px; padding:20px 0; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.cx-next-steps strong { font-weight:600; }
+.cx-next-steps span { color:var(--ink-2); }
+.cx-next-steps a:hover strong { text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:560px) { .cx-next-steps a { grid-template-columns:1fr; } }

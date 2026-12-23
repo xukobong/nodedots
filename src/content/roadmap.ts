@@ -1,6 +1,7 @@
-import type { Availability } from "@/components/page-kit";
+import type { Availability } from "@/config/availability";
 
 export type RoadmapItem = { status: Availability; name: string; text: string; href?: string };
+export type PlannedPage = { id: string; name: string; text: string; href: string };
 
 /** What NodeDots offers, by availability. One source for the home page, roadmap and early access. */
 export const roadmap: readonly RoadmapItem[] = [
@@ -12,6 +13,9 @@ export const roadmap: readonly RoadmapItem[] = [
   { status: "planned", name: "Software memory", text: "Why a file exists, and what has always changed with it.", href: "/product/software-memory" },
   { status: "planned", name: "Architecture drift", text: "Notice when a change pulls away from the structure you intended.", href: "/product/architecture-drift" },
 ];
+
+/** Planned items with a page of their own, served by /product/[slug]. */
+export const plannedPages: readonly PlannedPage[] = roadmap.flatMap(item => item.status === "planned" && item.href ? [{ id: item.href.split("/").pop()!, name: item.name, text: item.text, href: item.href }] : []);
 
 export const upcoming = roadmap.filter(item => item.status !== "live");
 export const earlyAccess = roadmap.filter(item => item.status === "early");

@@ -1,3 +1,3 @@
-import {redirect} from "next/navigation";
+import {permanentRedirect} from "next/navigation";
 
-export default function PreFlightPage(){redirect("/doc/pre-flight-cli");}
+export default function PreFlightPage(){permanentRedirect("/doc/pre-flight-cli");}

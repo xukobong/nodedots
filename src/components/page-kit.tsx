@@ -1,17 +1,9 @@
 import type { ReactNode } from "react";
+import { availabilityLabel, type Availability } from "@/config/availability";
 import { Header } from "./navigation/header";
 import { Footer } from "./navigation/footer";
 
 /* Building blocks shared by every page in the "Connect the dots" design. */
-
-export type Availability = "live" | "early" | "planned" | "exploring" | "tba";
-const availabilityLabel: Record<Availability, string> = {
-  live: "Available now",
-  early: "Early access",
-  planned: "Planned",
-  exploring: "Exploring",
-  tba: "To be announced",
-};
 
 export function Status({ kind, children }: { kind: Availability; children?: ReactNode }) {
   const tone = kind === "live" ? "live" : kind === "early" ? "early" : "planned";

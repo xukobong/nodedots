@@ -209,7 +209,7 @@ export function ReportViewer({
             {workspace ? "← Back to workspace" : "← All example reports"}
           </a>
           <p className="product-label">
-            <StateDot state="action" /> NodeDots Code <span aria-hidden="true">/</span> Impact report
+            <StateDot state="action" /> NodeDots <span aria-hidden="true">/</span> Impact report
           </p>
           <h1 id="report-title">{title}</h1>
           <p className="report-change">{change}</p>

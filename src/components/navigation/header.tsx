@@ -15,7 +15,7 @@ function subscribe(listener: () => void) {
   for (const event of ["hashchange", "scroll", "resize"]) window.addEventListener(event, listener, { passive: true });
   return () => { for (const event of ["hashchange", "scroll", "resize"]) window.removeEventListener(event, listener); };
 }
-const widthFor = (id: string) => id === "use-cases" ? 820 : 460;
+const widthFor = (id: string) => id === "use-cases" ? 640 : 400;
 export function Header({ reduced = false }: { reduced?: boolean }) {
   const pathname = usePathname();
   return <HeaderNavigation key={pathname} pathname={pathname} reduced={reduced} />;

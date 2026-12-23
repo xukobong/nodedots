@@ -10,7 +10,7 @@ export function NavItemLink({ item, current, onClick, onKeyDown }: { item: NavIt
 }
 export function DropdownPanel({ group, current, onSelect, onItemKeyDown }: { group: NavGroup; current: (href: string) => boolean; onSelect: () => void; onItemKeyDown?: KeyboardEventHandler<HTMLAnchorElement> }) {
   const categories = [...new Set(group.items.map(item => item.category || ""))];
-  return <div className={`nd-nav-columns ${group.id === "use-cases" ? "nd-nav-three" : ""}`}>
+  return <div className={`nd-nav-columns ${group.id === "use-cases" ? "nd-nav-two" : ""}`}>
     {categories.map(category => <div key={category}>{category && <h3>{category}</h3>}<ul>{group.items.filter(item => (item.category || "") === category).map(item => <li key={item.id}><NavItemLink item={item} current={current(item.href)} onClick={onSelect} onKeyDown={onItemKeyDown} /></li>)}</ul></div>)}
   </div>;
 }

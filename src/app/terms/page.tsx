@@ -1,7 +1,7 @@
 import {LegalPage} from "@/components/legal-page";
 import {pageMetadata} from "@/lib/site-metadata";
 export const metadata=pageMetadata("/terms","NodeDots Beta Terms","Usage responsibilities, repository authorization, advisory reports, and current beta limits.");
-export default function Terms(){return <LegalPage path="/terms" title="Beta usage terms" intro="The responsibilities and limits that apply to the current NodeDots Code experience.">
+export default function Terms(){return <LegalPage path="/terms" title="Beta usage terms" intro="The responsibilities and limits that apply to the hosted NodeDots beta.">
  <h2>Use the service with authority</h2><p>Only connect repositories and organizations you are authorized to access and submit for analysis. Keep your GitHub account secure, select appropriate installation access, and follow your organization’s review and data-sharing rules. The hosted beta accepts public repositories.</p>
  <h2>What the service does</h2><p>NodeDots reads supported source relationships and pull request metadata to produce advisory impact reports. It may disclose partial, unsupported, or unknown scope. The service does not execute repository code, autonomously apply fixes, or merge changes. Automatic reviews require an explicit maintainer setting.</p>
  <h2>Your content and permissions</h2><p>Connecting a repository does not transfer ownership of your source to NodeDots. The service processes the source and metadata needed for the requested analysis and stores reports and workflow records as described in <a href="/privacy">Privacy</a>. Do not put credentials, secrets, or unrelated personal information in briefs, decision reasons, assessment notes, or exported handoffs.</p>
