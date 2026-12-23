@@ -25,6 +25,7 @@ const docsItem = item("docs", "Docs", "/doc", "Guides for the CLI and the GitHub
 const contactItem = item("contact", "Contact", "/contact", "Get help or report a problem.", "contact", "live", "resources");
 export const resourceItems = [
   item("rules", "Rule reference", "/doc/rules", "What each finding means and how to fix it.", "book", "live", "resources"),
+  item("example", "Example report", "/example", "What the CLI finds in a real change.", "report", "live", "resources"),
   item("changelog", "Changelog", "/resources/changelog", "What changed in each release.", "history", "live", "resources"),
   item("roadmap", "Roadmap", "/vision", "What is available and what comes next.", "roadmap", "live", "resources"),
   item("faq", "FAQ", "/#faq", "Short answers to common questions.", "question", "live", "resources"),
@@ -68,7 +69,7 @@ const footerLink = (label: string, href: string, external = false): FooterLink =
 export const footerColumns: readonly FooterColumn[] = [
   { id: "product", label: "Product", links: [footerLink("Pre-flight CLI", "/doc/pre-flight-cli"), footerLink("GitHub Action", "/doc/github-action"), footerLink("Pricing", "/pricing"), footerLink("Changelog", "/resources/changelog"), footerLink("Roadmap", "/vision")] },
   { id: "open-source", label: "Open source", links: [footerLink("Source code", githubProject.href, true), footerLink("Contributing", `${githubProject.href}/blob/main/CONTRIBUTING.md`, true), footerLink("Report an issue", `${githubProject.href}/issues`, true), footerLink("npm package", "https://www.npmjs.com/package/nodedots", true), footerLink("Apache 2.0 license", "/license")] },
-  { id: "resources", label: "Resources", links: [footerLink("Docs", "/doc"), footerLink("FAQ", "/#faq"), footerLink("Security", "/security"), footerLink("llms.txt", "/llms.txt")] },
+  { id: "resources", label: "Resources", links: [footerLink("Docs", "/doc"), footerLink("Rule reference", "/doc/rules"), footerLink("Example report", "/example"), footerLink("FAQ", "/#faq"), footerLink("Security", "/security"), footerLink("llms.txt", "/llms.txt")] },
   { id: "company", label: "Company", links: [footerLink("About", "/about"), footerLink("Contact", "/contact"), footerLink("Privacy", "/privacy"), footerLink("Terms", "/terms"), footerLink("Legal & trust", "/legal")] },
 ];
 export const allNavItems: readonly NavItem[] = [...navGroups.flatMap(group => group.items), ...directItems, ...Object.values(navActions)];

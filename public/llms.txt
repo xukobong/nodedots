@@ -9,6 +9,7 @@ NodeDots reads both versions of each changed file with the TypeScript compiler, 
 - [Pre-flight CLI guide](https://nodedots.com/doc/pre-flight-cli): Check staged files, the working tree, or two commits, and read the result.
 - [CLI reference](https://nodedots.com/doc/cli-reference): Options, exit codes, output formats, and limits.
 - [Rule reference](https://nodedots.com/doc/rules): What each finding means, how to fix it, and when it can be wrong.
+- [Example report](https://nodedots.com/example): A two-file change that breaks a page outside the diff, with the full CLI output.
 - [GitHub Action guide](https://nodedots.com/doc/github-action): Run the check on every pull request, with annotations on changed lines and a job summary.
 - [npm package](https://www.npmjs.com/package/nodedots): `nodedots`, current version 0.3.1.
 - [Source code](https://github.com/xukobong/nodedots): Apache 2.0.

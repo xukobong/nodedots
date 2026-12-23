@@ -98,7 +98,7 @@ body { font-feature-settings:"ss01","cv11"; text-rendering:optimizeLegibility; }
 .install-command { display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:4px 4px 4px 14px; border:1px solid var(--line); border-radius:8px; background:var(--wash); font:13px/1.4 var(--mono); color:var(--ink); }
 .clarity-page .install-command code,.install-command code { overflow:auto; white-space:nowrap; font:inherit; color:inherit; background:none; border:0; padding:0; }
 .install-prompt { color:var(--muted); user-select:none; }
-.install-command button { flex:none; min-height:32px; padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--muted); font:500 12px var(--sans); }
+.install-command button { flex:none; min-height:32px; padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--muted); font:500 13px var(--sans); }
 .install-command button:hover { background:var(--surface); border-color:var(--line); color:var(--ink); }
 
 /* ---------- Change graph (hero visual) ---------- */

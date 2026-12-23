@@ -1,0 +1,226 @@
+{
+  "output": [
+    "NodeDots Pre-flight · staged",
+    "2 selected changes · 5 files examined · full coverage",
+    "",
+    "HIGH · MISSING · getUser was removed but is still imported",
+    "src/lib/auth.ts no longer exports getUser, but src/billing/lookup.ts still imports it from this path. The import is broken.",
+    "  src/billing/lookup.ts:1 · Head importer references getUser.",
+    "  src/lib/auth.ts:3 (base) · Base export that no longer exists in head.",
+    "Next: Restore the export, update src/billing/lookup.ts, or confirm the removal is intentional before merging.",
+    "",
+    "HIGH · ACTION_REQUIRED · Auth boundary changed: src/lib/auth.ts",
+    "This change touches an authentication or authorization boundary. Policy requires a human to review the auth consequences before merging.",
+    "  src/lib/auth.ts:1 · File-level change in a modified auth-boundary file.",
+    "Next: Manually review session handling, access checks, and provider behavior for src/lib/auth.ts.",
+    "",
+    "MEDIUM · MISSING · CLERK_SECRET_KEY is referenced but not documented",
+    "This change references CLERK_SECRET_KEY (src/lib/auth.ts), but the checked example configuration contains no such name. Deployments using the example as a template will miss it.",
+    "  src/lib/auth.ts:5 · Literal environment reference introduced by this change.",
+    "  .env.example:1 · Checked the full .env.example inventory; no match for CLERK_SECRET_KEY.",
+    "Next: Add CLERK_SECRET_KEY to .env.example (or record an explicit external-secret exception) before merging.",
+    "",
+    "MEDIUM · MISSING · Changed behavior without a related test",
+    "src/lib/auth.ts changes getSession. No importing test and no naming-proximate test file were detected.",
+    "  src/lib/auth.ts:3 · Changed export getSession in modified file.",
+    "Next: Add a test covering the changed behavior in src/lib/auth.ts before merging.",
+    "",
+    "Unknown: New secret CLERK_SECRET_KEY has no verifiable handler in scope; webhook and rotation behavior cannot be established.",
+    "",
+    "Policy: fail-on none; require-full false; exit 0",
+    "Advisory static analysis. Keep tests and human review. Source stays local."
+  ],
+  "report": {
+    "changed": [
+      {
+        "path": "src/app/login/page.tsx",
+        "change": "modified",
+        "symbols": [
+          "LoginPage"
+        ]
+      },
+      {
+        "path": "src/lib/auth.ts",
+        "change": "modified",
+        "symbols": [
+          "getSession"
+        ]
+      }
+    ],
+    "affected": [
+      {
+        "path": "src/billing/lookup.ts",
+        "symbols": [
+          "findCustomer"
+        ],
+        "via": [
+          "src/lib/auth.ts",
+          "src/billing/lookup.ts"
+        ],
+        "depth": 1
+      },
+      {
+        "path": "src/app/checkout/page.tsx",
+        "symbols": [
+          "CheckoutPage"
+        ],
+        "via": [
+          "src/lib/auth.ts",
+          "src/billing/lookup.ts",
+          "src/app/checkout/page.tsx"
+        ],
+        "depth": 2
+      }
+    ],
+    "missing": [
+      {
+        "fingerprint": "EXPORT_BREAKAGE_001:src/lib/auth.ts:getUser",
+        "ruleId": "EXPORT_BREAKAGE_001",
+        "ruleVersion": "1",
+        "state": "MISSING",
+        "facet": "MISSING",
+        "severity": "high",
+        "confidence": {
+          "band": "high",
+          "explanation": "Conclusive static resolution: the importer names the removed export and the file still imports this path."
+        },
+        "origin": "rule",
+        "title": "getUser was removed but is still imported",
+        "explanation": "src/lib/auth.ts no longer exports getUser, but src/billing/lookup.ts still imports it from this path. The import is broken.",
+        "evidence": [
+          {
+            "path": "src/billing/lookup.ts",
+            "startLine": 1,
+            "endLine": 1,
+            "origin": "rule",
+            "note": "Head importer references getUser."
+          },
+          {
+            "path": "src/lib/auth.ts",
+            "startLine": 3,
+            "endLine": 3,
+            "origin": "rule",
+            "baseSide": true,
+            "note": "Base export that no longer exists in head."
+          }
+        ],
+        "nextStep": "Restore the export, update src/billing/lookup.ts, or confirm the removal is intentional before merging."
+      },
+      {
+        "fingerprint": "ENV_EXAMPLE_001:CLERK_SECRET_KEY",
+        "ruleId": "ENV_EXAMPLE_001",
+        "ruleVersion": "1",
+        "state": "MISSING",
+        "facet": "MISSING",
+        "severity": "medium",
+        "confidence": {
+          "band": "high",
+          "explanation": "Literal reference with a fully parsed .env.example inventory (2 names) and no match."
+        },
+        "origin": "rule",
+        "title": "CLERK_SECRET_KEY is referenced but not documented",
+        "explanation": "This change references CLERK_SECRET_KEY (src/lib/auth.ts), but the checked example configuration contains no such name. Deployments using the example as a template will miss it.",
+        "evidence": [
+          {
+            "path": "src/lib/auth.ts",
+            "startLine": 5,
+            "endLine": 5,
+            "origin": "rule",
+            "note": "Literal environment reference introduced by this change."
+          },
+          {
+            "path": ".env.example",
+            "startLine": 1,
+            "endLine": 1,
+            "origin": "rule",
+            "note": "Checked the full .env.example inventory; no match for CLERK_SECRET_KEY."
+          }
+        ],
+        "nextStep": "Add CLERK_SECRET_KEY to .env.example (or record an explicit external-secret exception) before merging."
+      }
+    ],
+    "conflicting": [],
+    "uncertain": [],
+    "untested": [
+      {
+        "fingerprint": "TEST_COVERAGE_001:src/lib/auth.ts",
+        "ruleId": "TEST_COVERAGE_001",
+        "ruleVersion": "1",
+        "state": "MISSING",
+        "facet": "UNTESTED",
+        "severity": "medium",
+        "confidence": {
+          "band": "high",
+          "explanation": "Supported extraction with a complete test inventory and no importing or proximate test."
+        },
+        "origin": "rule",
+        "title": "Changed behavior without a related test",
+        "explanation": "src/lib/auth.ts changes getSession. No importing test and no naming-proximate test file were detected.",
+        "evidence": [
+          {
+            "path": "src/lib/auth.ts",
+            "startLine": 3,
+            "endLine": 3,
+            "origin": "rule",
+            "note": "Changed export getSession in modified file."
+          }
+        ],
+        "nextStep": "Add a test covering the changed behavior in src/lib/auth.ts before merging."
+      }
+    ],
+    "unknown": [
+      {
+        "category": "unresolved",
+        "detail": "New secret CLERK_SECRET_KEY has no verifiable handler in scope; webhook and rotation behavior cannot be established.",
+        "paths": [
+          "src/lib/auth.ts"
+        ]
+      }
+    ],
+    "actionRequired": [
+      {
+        "fingerprint": "AUTH_BOUNDARY_001:src/lib/auth.ts",
+        "ruleId": "AUTH_BOUNDARY_001",
+        "ruleVersion": "1",
+        "state": "ACTION_REQUIRED",
+        "facet": "AFFECTED",
+        "severity": "high",
+        "confidence": {
+          "band": "medium",
+          "explanation": "Policy trigger is a parsed path match; runtime auth behavior is outside supported extraction."
+        },
+        "origin": "rule",
+        "title": "Auth boundary changed: src/lib/auth.ts",
+        "explanation": "This change touches an authentication or authorization boundary. Policy requires a human to review the auth consequences before merging.",
+        "evidence": [
+          {
+            "path": "src/lib/auth.ts",
+            "startLine": 1,
+            "endLine": 1,
+            "origin": "rule",
+            "note": "File-level change in a modified auth-boundary file."
+          }
+        ],
+        "nextStep": "Manually review session handling, access checks, and provider behavior for src/lib/auth.ts."
+      }
+    ],
+    "checklist": [
+      "Restore the export, update src/billing/lookup.ts, or confirm the removal is intentional before merging.",
+      "Manually review session handling, access checks, and provider behavior for src/lib/auth.ts.",
+      "Add CLERK_SECRET_KEY to .env.example (or record an explicit external-secret exception) before merging.",
+      "Add a test covering the changed behavior in src/lib/auth.ts before merging.",
+      "Verify 1 uncertain area the analysis could not resolve (see Unknown)."
+    ],
+    "coverage": {
+      "completeness": "full",
+      "analyzedFiles": 5,
+      "skippedFiles": [],
+      "changedFilesAnalyzed": 2,
+      "changedFilesIgnored": 0,
+      "traversalTruncated": false,
+      "publishedFindings": 4,
+      "totalCandidates": 4,
+      "notes": []
+    }
+  }
+}

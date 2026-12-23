@@ -2,21 +2,24 @@ import { Header } from "./navigation/header";
 import { Footer } from "./navigation/footer";
 import { InstallCommand } from "./install-command";
 import { AvailabilityList } from "./page-kit";
+import { CliOutput } from "./cli-output";
+import { exampleFindings, exampleOutput } from "@/content/example";
 import { upcoming } from "@/content/roadmap";
 import { marketingFaq } from "@/lib/marketing-faq";
 import { clarityHeadlineLines, clarityDescription } from "@/lib/marketing-copy";
 
 /* Hero visual: a field of dots. One changed node, and the lines it traces to
-   the parts of the codebase that move with it. Coordinates sit on a 40-unit grid. */
+   the parts of the codebase that move with it. It shows the change on /example.
+   Coordinates sit on a 40-unit grid. */
 const cols = 16;
 const rows = 11;
-const origin = { x: 180, y: 220 };
+const origin = { x: 100, y: 220 };
 type Trace = { x: number; y: number; label: string; note: string; state: "conflicting" | "missing" | "confirmed" | "action"; d: string };
 const traces: Trace[] = [
-  { x: 460, y: 60, label: "billing/lookup.ts", note: "Still reads session.uid", state: "conflicting", d: "M180 220 C 300 220, 330 60, 460 60" },
-  { x: 500, y: 180, label: "login/page.ts", note: "Uses the new session", state: "confirmed", d: "M180 220 C 320 220, 360 180, 500 180" },
-  { x: 460, y: 300, label: ".env.example", note: "CLERK_SECRET_KEY not listed", state: "missing", d: "M180 220 C 300 220, 340 300, 460 300" },
-  { x: 380, y: 380, label: "auth.test.ts", note: "Tests the old session shape", state: "action", d: "M180 220 C 260 220, 280 380, 380 380" },
+  { x: 340, y: 60, label: "billing/lookup.ts", note: "Still imports getUser", state: "conflicting", d: "M100 220 C 220 220, 220 60, 340 60" },
+  { x: 380, y: 180, label: "login/page.tsx", note: "Uses getSession", state: "confirmed", d: "M100 220 C 240 220, 260 180, 380 180" },
+  { x: 380, y: 300, label: ".env.example", note: "Missing the new key", state: "missing", d: "M100 220 C 220 220, 260 300, 380 300" },
+  { x: 300, y: 420, label: "auth.ts tests", note: "None found", state: "action", d: "M100 220 C 180 220, 200 420, 300 420" },
 ];
 const traced = new Set(traces.map(t => `${t.x},${t.y}`).concat(`${origin.x},${origin.y}`));
 
@@ -27,7 +30,7 @@ function DotField() {
     if (!traced.has(`${x},${y}`)) dots.push(<circle key={`${x}-${y}`} cx={x} cy={y} r="2.25" className="cx-dot" />);
   }
   return (
-    <figure className="cx-field" aria-label="Illustration: a change to lib/auth.ts traced to four connected files">
+    <figure className="cx-field" aria-label="Illustration: a change to lib/auth.ts traced to a billing file, the login page, the example environment file, and its tests">
       <svg viewBox="0 0 640 440" role="img" aria-hidden="true">
         <g>{dots}</g>
         {traces.map((t, i) => <path key={t.label} d={t.d} pathLength={1} className={`cx-line cx-${t.state}`} style={{ animationDelay: `${0.35 + i * 0.18}s` }} />)}
@@ -50,24 +53,8 @@ function DotField() {
   );
 }
 
-const cliOutput = `$ npx nodedots check --staged
-
-NodeDots Pre-flight · staged
-1 selected change · 5 files examined · full coverage
-
-HIGH · ACTION_REQUIRED · Auth boundary changed: src/lib/auth.ts
-  src/lib/auth.ts:1 · File-level change in a modified auth-boundary file.
-  Next: Review session handling, access checks, and provider behavior.
-
-MEDIUM · MISSING · CLERK_SECRET_KEY is referenced but not documented
-  src/lib/auth.ts:2 · Environment reference introduced by this change.
-  .env.example:1 · Checked the full inventory; no match.
-  Next: Add CLERK_SECRET_KEY to .env.example before merging.
-
-Unknown: CLERK_SECRET_KEY has no verifiable handler in scope.
-
-Policy: fail-on none · exit 0
-Advisory static analysis. Source stays local.`;
+// The summary and the first finding; the full output is on /example.
+const outputExcerpt = ["$ npx nodedots check --staged", "", ...exampleOutput.slice(0, exampleOutput.indexOf("", exampleOutput.indexOf("") + 1))];
 
 const actionYaml = `- uses: actions/checkout@v6
   with: { fetch-depth: 0 }
@@ -86,9 +73,9 @@ export function ConnectLanding() {
             <p className="cx-lead">{clarityDescription}</p>
             <div className="cx-actions">
               <InstallCommand command="npx nodedots check" />
-              <a className="cx-link" href="/doc/pre-flight-cli">Read the CLI guide</a>
+              <a className="cx-link" href="/example">See an example report</a>
             </div>
-            <p className="cx-fine">Free and open source. Runs on your machine. Node.js 22+, TypeScript and JavaScript.</p>
+            <p className="cx-fine">Free and open source. Runs on your machine, and your code stays there. Needs Node.js 22 or later.</p>
           </div>
           <DotField />
         </section>
@@ -109,8 +96,12 @@ export function ConnectLanding() {
                 <li>What it can&apos;t verify, it lists as unknown.</li>
                 <li>Text, JSON, Markdown, or GitHub annotations.</li>
               </ul>
+              <a className="cx-link" href="/doc/pre-flight-cli">Read the CLI guide</a>
             </div>
-            <pre className="cx-terminal" aria-label="Example output of npx nodedots check"><code>{cliOutput}</code></pre>
+            <div className="cx-output">
+              <CliOutput label="Start of the output of npx nodedots check --staged" lines={outputExcerpt} />
+              <p>The first of {exampleFindings.length} findings. <a className="cx-link" href="/example">Read the full example</a></p>
+            </div>
           </div>
 
           <div className="cx-feature cx-feature-flip">
@@ -120,11 +111,14 @@ export function ConnectLanding() {
               <a className="cx-link" href="/doc/github-action">Set up the Action</a>
             </div>
             <div className="cx-ci">
-              <pre className="cx-yaml" aria-label="Workflow step"><code>{actionYaml}</code></pre>
-              <div className="cx-check" aria-label="Example pull request check">
-                <div className="cx-check-row cx-check-head"><span className="cx-check-icon cx-action" aria-hidden="true" />NodeDots Pre-flight<small>2 findings · full coverage</small></div>
-                <div className="cx-check-row"><span className="cx-sev cx-sev-high">High</span>Auth boundary changed<code>src/lib/auth.ts:1</code></div>
-                <div className="cx-check-row"><span className="cx-sev cx-sev-medium">Medium</span>CLERK_SECRET_KEY undocumented<code>src/lib/auth.ts:2</code></div>
+              {/* Focusable so keyboard users can scroll long lines. */}
+              {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+              <pre className="cx-yaml" tabIndex={0} role="group" aria-label="Workflow step"><code>{actionYaml}</code></pre>
+              <div className="cx-check" role="group" aria-label="Example pull request check">
+                <div className="cx-check-row cx-check-head"><span className="cx-check-icon cx-action" aria-hidden="true" />NodeDots Pre-flight<small>{exampleFindings.length} findings</small></div>
+                {exampleFindings.map(finding => (
+                  <div className="cx-check-row" key={finding.fingerprint}><span className={`cx-sev cx-sev-${finding.severity}`}>{finding.severity}</span><span>{finding.title}<code>{finding.evidence[0].path}:{finding.evidence[0].startLine}</code></span></div>
+                ))}
               </div>
             </div>
           </div>
@@ -147,7 +141,7 @@ export function ConnectLanding() {
             <p>The same trace, carried into review, automation, and the long memory of a codebase.</p>
           </header>
           <AvailabilityList items={upcoming} />
-          <a className="cx-button" href="/waitlist">Join early access</a> <a className="cx-link cx-after-button" href="/vision">See the roadmap</a>
+          <p className="cx-more"><a className="cx-link" href="/vision">See the roadmap</a><a className="cx-link" href="/waitlist">Join early access</a></p>
         </section>
 
         <section className="cx-section" id="faq" aria-labelledby="cx-faq">
