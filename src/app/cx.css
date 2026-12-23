@@ -255,7 +255,7 @@
 .cx-doc-page .doc-help { font-size:.8125rem; }
 
 /* Docs article: reading column, with the page contents alongside when there is room */
-.doc-article { display:grid; grid-template-columns:minmax(0,46rem); }
+.doc-article:not(.legal-article) { display:grid; grid-template-columns:minmax(0,46rem); }
 .cx-doc-page .doc-meta { margin:0 0 16px; }
 .doc-toc { margin:32px 0 0; padding:20px 0; border-block:1px solid var(--line); font-size:.875rem; }
 .doc-toc span { color:var(--muted); }
@@ -264,7 +264,7 @@
 .doc-toc a { display:inline-block; padding:5px 0; color:var(--ink-2); text-decoration:none; }
 .doc-toc a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
 @media (min-width:1180px) {
-  .doc-article { grid-template-columns:minmax(0,1fr) 184px; column-gap:48px; }
+  .doc-article:not(.legal-article) { grid-template-columns:minmax(0,1fr) 184px; column-gap:48px; }
   .doc-article-head, .doc-article-body { grid-column:1; }
   .doc-toc { grid-column:2; grid-row:1 / span 2; align-self:start; position:sticky; top:108px; margin:0; padding:0; border:0; max-height:calc(100vh - 132px); overflow-y:auto; }
   .doc-toc ul { display:grid; gap:2px; }
@@ -401,3 +401,4 @@
   .ex-reach li::before { top:2px; left:-9px; }
   .ex-findings > li { grid-template-columns:minmax(0,1fr); }
 }
+.cx-doc-page .doc-article.legal-article h2 { margin-top:48px; }
