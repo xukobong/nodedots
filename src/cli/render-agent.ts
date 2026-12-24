@@ -36,7 +36,7 @@ function instruction(finding: Finding): string {
   if (finding.ruleId === "ENV_EXAMPLE_001") {
     const name = finding.fingerprint.slice(finding.ruleId.length + 1);
     const inventory = finding.evidence.at(-1)?.path;
-    if (name && inventory) return `add ${name}= to ${inventory}, without a real value`;
+    if (name && inventory) return `add ${name}= to ${inventory}, without a real value; if a secret manager supplies it, leave it and say so`;
   }
   if (finding.ruleId === "EXPORT_BREAKAGE_001" && at[0]) return `restore the export, or update the import at ${at[0]}`;
   const step = finding.nextStep.replace(/ before merging\.$/, "").replace(/\.$/, "");
