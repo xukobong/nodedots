@@ -52,5 +52,8 @@
   },
   "workspaces": [
     "packages/engine"
-  ]
+  ],
+  "overrides": {
+    "terser": "^5.51.3"
+  }
 }
