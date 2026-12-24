@@ -57,7 +57,7 @@ STATUS 1 to fix, 0 to review; full coverage. Run again after editing.
 - `FIX`: the evidence is conclusive and an edit resolves it.
 - `REVIEW`: needs judgment, such as a change to an auth file. It can stay after the work is done, so report it to a person instead of looping on it. A `REVIEW` still counts toward `--fail-on`.
 - `UNKNOWN` and `SKIPPED`: what the check could not establish. They carry no instruction, and an agent should not act on them.
-- `STATUS`: always the last line. `clean` means no findings in the checked scope, not that the change is safe.
+- `STATUS`: always the last line. `clean` means no findings, full coverage, and nothing unknown. It does not mean the change is safe.
 
 Before an edit, `nodedots context` shows what a file connects to:
 

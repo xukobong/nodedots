@@ -90,6 +90,8 @@ describe("agent renderer", () => {
     expect(renderAgent(clean, { ...metadata, selectedChanges: 0 }, policy)).toMatch(/^STATUS nothing checked: no changes/);
     const unsupported = { ...clean, coverage: { ...clean.coverage, completeness: "unsupported" as const } };
     expect(renderAgent(unsupported, metadata, policy)).toMatch(/^STATUS nothing checked; none of the changed files/);
+    expect(renderAgent({ ...clean, unknown: [{ category: "unresolved", detail: "?", paths: [] }] }, metadata, policy)).toContain("STATUS nothing to fix; full coverage, 1 unknown.");
+    expect(renderAgent({ ...clean, coverage: { ...clean.coverage, completeness: "partial" } }, metadata, policy)).toContain("STATUS nothing to fix; partial coverage.");
     const withheld = { ...clean, coverage: { ...clean.coverage, totalCandidates: 3 } };
     expect(renderAgent(withheld, metadata, policy)).toContain("STATUS incomplete; full coverage, 3 more findings not shown.");
   });

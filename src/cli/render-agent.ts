@@ -101,7 +101,10 @@ export function renderAgent(report: ImpactReport, metadata: RenderMetadata & { i
       ? "nothing checked"
       : fix.length + review.length > 0
         ? `${fix.length} to fix, ${review.length} to review`
-        : withheld > 0 ? "incomplete" : "clean";
+        : withheld > 0
+          ? "incomplete"
+          // "Clean" would hide what could not be checked.
+          : unknown.length > 0 || coverage.completeness !== "full" ? "nothing to fix" : "clean";
   const next = fix.length > 0 || withheld > 0 ? " Run again after editing." : " Advisory: still run the tests.";
   lines.push(`STATUS ${state}; ${scope}.${next}${untracked}${exit}`);
   return `${lines.join("\n")}\n`;
