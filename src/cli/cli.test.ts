@@ -38,6 +38,30 @@ describe("local Pre-flight snapshots", { timeout: 30000 }, () => {
         expect(withTest.code).toBe(0);
         expect(JSON.parse(withTest.out).report.untested).toHaveLength(0);
     });
+    it.each([["working tree", []], ["index", ["--staged"]]])("follows import aliases from tsconfig and package.json in the %s", async (_name, flags) => {
+        const root = repo();
+        put(root, "tsconfig.json", '{"compilerOptions":{"paths":{"~/*":["./lib/*"]}}}');
+        put(root, "package.json", '{"name":"fixture","imports":{"#lib/*":"./lib/*"}}');
+        put(root, "lib/pay.ts", "export const pay = 1;\nexport const refund = 2;\n");
+        put(root, "src/a.ts", 'import { pay } from "~/pay";\nexport const a = pay;\n');
+        put(root, "src/b.ts", 'import { refund } from "#lib/pay";\nexport const b = refund;\n');
+        git(root, "add", ".");
+        git(root, "commit", "-m", "aliases");
+        put(root, "lib/pay.ts", "export const charge = 1;\n");
+        git(root, "add", ".");
+        const { report } = JSON.parse((await command(root, ...flags, "--format", "json")).out);
+        const broken = report.missing.filter((f: { ruleId: string }) => f.ruleId === "EXPORT_BREAKAGE_001");
+        expect(broken.flatMap((f: { evidence: { path: string }[] }) => f.evidence.map(e => e.path))).toEqual(expect.arrayContaining(["src/a.ts", "src/b.ts"]));
+        expect(report.unknown).toEqual([]);
+        expect(report.coverage.completeness).toBe("full");
+    });
+    it("still reports a changed config file as unchecked", async () => {
+        const root = repo();
+        put(root, "package.json", '{"name":"fixture","private":true}');
+        const { report } = JSON.parse((await command(root, "--include-untracked", "--format", "json")).out);
+        expect(report.coverage.completeness).toBe("unsupported");
+        expect(report.coverage.skippedFiles.map((f: { path: string }) => f.path)).toEqual(["package.json"]);
+    });
     it("does not count identical files with refreshed timestamps as changes", async () => { const root = repo(); put(root, "src/app.ts", "export const version = 1;\n"); expect((await snapshot(options(root))).metadata.selectedChanges).toBe(0); });
     it("does not read private configuration even when selected as env inventory", async () => { const root = repo(); put(root, ".env.local", "SECRET=never-output-this\n"); put(root, "secret.pem", "never-output-this"); const result = await snapshot(options(root, "--include-untracked", "--env-example", ".env.local")); expect(result.input.changes).toHaveLength(0); expect(result.input.retrievalNotes?.skipped).toHaveLength(2); expect(JSON.stringify(result)).not.toContain("never-output-this"); });
     it("reports unsupported changed files as incomplete", async () => { const root = repo(); put(root, "service.py", "print('hello')\n"); const result = await command(root, "--include-untracked", "--require-full", "--format", "json"); expect(result.code).toBe(3); expect(JSON.parse(result.out).report.coverage.completeness).toBe("unsupported"); });
@@ -66,30 +90,6 @@ describe("local Pre-flight snapshots", { timeout: 30000 }, () => {
             }));
         },
     );
-    it.each([["working tree", []], ["index", ["--staged"]]])("follows import aliases from tsconfig and package.json in the %s", async (_name, flags) => {
-        const root = repo();
-        put(root, "tsconfig.json", '{"compilerOptions":{"paths":{"~/*":["./lib/*"]}}}');
-        put(root, "package.json", '{"name":"fixture","imports":{"#lib/*":"./lib/*"}}');
-        put(root, "lib/pay.ts", "export const pay = 1;\nexport const refund = 2;\n");
-        put(root, "src/a.ts", 'import { pay } from "~/pay";\nexport const a = pay;\n');
-        put(root, "src/b.ts", 'import { refund } from "#lib/pay";\nexport const b = refund;\n');
-        git(root, "add", ".");
-        git(root, "commit", "-m", "aliases");
-        put(root, "lib/pay.ts", "export const charge = 1;\n");
-        git(root, "add", ".");
-        const { report } = JSON.parse((await command(root, ...flags, "--format", "json")).out);
-        const broken = report.missing.filter((f: { ruleId: string }) => f.ruleId === "EXPORT_BREAKAGE_001");
-        expect(broken.flatMap((f: { evidence: { path: string }[] }) => f.evidence.map(e => e.path))).toEqual(expect.arrayContaining(["src/a.ts", "src/b.ts"]));
-        expect(report.unknown).toEqual([]);
-        expect(report.coverage.completeness).toBe("full");
-    });
-    it("still reports a changed config file as unchecked", async () => {
-        const root = repo();
-        put(root, "package.json", '{"name":"fixture","private":true}');
-        const { report } = JSON.parse((await command(root, "--include-untracked", "--format", "json")).out);
-        expect(report.coverage.completeness).toBe("unsupported");
-        expect(report.coverage.skippedFiles.map((f: { path: string }) => f.path)).toEqual(["package.json"]);
-    });
     it("returns a safe runtime error for missing refs", async () => { const root = repo(); const result = await command(root, "--base", "missing-reference"); expect(result.code).toBe(2); expect(result.out).toBe(""); expect(result.err).toContain("local object availability"); });
     it("rejects incompatible modes and external inventory paths", () => { expect(() => options(".", "--head", "HEAD", "--staged")).toThrow(); expect(() => options(".", "--staged", "--include-untracked")).toThrow(); expect(() => options(".", "--env-example", "../secret")).toThrow(); expect(() => options(".", "--format", "xml")).toThrow(); });
 });
