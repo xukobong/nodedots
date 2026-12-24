@@ -476,18 +476,19 @@ export function exportBreakageRule(
     // One finding per set of removed names, with every file that imports them.
     const broken = new Map<string, { names: string[]; hits: { path: string; line: number }[] }>();
     for (const { names, ...hit } of conclusive) {
-      const key = names.join(",");
+      // Files can name the same exports in any order.
+      const key = [...names].sort().join(",");
       const group = broken.get(key) ?? { names, hits: [] };
       group.hits.push(hit);
       broken.set(key, group);
     }
-    for (const [key, { names, hits }] of broken) {
+    for (const { names, hits } of broken.values()) {
       const importers = [...new Set(hits.map((hit) => hit.path))];
       const several = importers.length > 1;
       const listed = importers.length > 6 ? `${importers.slice(0, 5).join(", ")}, and ${importers.length - 5} more files` : importers.join(", ");
       const baseLine = baseFile.exports.find((exp) => names.includes(importName(exp)))?.line ?? 1;
       findings.push({
-        fingerprint: fingerprint("EXPORT_BREAKAGE_001", `${change.path}:${key}`),
+        fingerprint: fingerprint("EXPORT_BREAKAGE_001", `${change.path}:${names.join(",")}`),
         ruleId: "EXPORT_BREAKAGE_001",
         ruleVersion: RULE_VERSION,
         state: "MISSING",
