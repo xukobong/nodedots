@@ -65,7 +65,7 @@ describe("agent renderer", () => {
     const files = ["a", "b"].map((name) => ({ path: `src/${name}.ts`, content: 'import { pay } from "./pay";\n' }));
     const output = renderAgent(await report({ files, changes: [{ path: "src/pay.ts", base: "export const pay = 1;\n", head: "export const charge = 1;\n" }] }), metadata, policy);
     expect(output).toContain("  pay was removed but is still imported by 2 files\n  at src/a.ts:1 Head importer references pay.\n  at src/b.ts:1 ");
-    expect(output).toContain("do: restore the export, or update every import listed above");
+    expect(output).toContain("do: restore the export, or update every file that imports it");
   });
 
   it("never gives an uncertain finding an instruction", () => {

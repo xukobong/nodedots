@@ -40,7 +40,7 @@ function instruction(finding: Finding): string {
   }
   if (finding.ruleId === "EXPORT_BREAKAGE_001") {
     const imports = finding.evidence.filter((entry) => !entry.baseSide).length;
-    return imports > 1 ? "restore the export, or update every import listed above" : `restore the export, or update the import at ${at[0]}`;
+    return imports > 1 ? "restore the export, or update every file that imports it" : `restore the export, or update the import at ${at[0]}`;
   }
   const step = finding.nextStep.replace(/ before merging\.$/, "").replace(/\.$/, "");
   return step.charAt(0).toLowerCase() + step.slice(1);
