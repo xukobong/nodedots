@@ -140,7 +140,6 @@
 .cx-page-hero h1 { font-size:clamp(2.5rem,5.2vw,4rem); font-weight:600; letter-spacing:-.048em; line-height:1.02; margin:0; text-wrap:balance; }
 .cx-page-hero .cx-lead { margin-top:24px; }
 .cx-page-hero > .cx-actions { margin-top:32px; }
-.cx-after-button { margin-left:20px; }
 .cx-roadmap h3 a { color:inherit; text-decoration:none; }
 .cx-roadmap h3 a:hover { text-decoration:underline; text-underline-offset:4px; }
 
@@ -179,7 +178,7 @@
   .cx-plan + .cx-plan { border-left:0; border-top:1px solid var(--line); }
   .cx-page-hero { padding:64px 0 56px; }
 }
-@media (max-width:640px) { .cx-after-button { display:block; margin:20px 0 0; } .cx-plan { padding:28px 24px; } }
+@media (max-width:640px) { .cx-plan { padding:28px 24px; } }
 
 /* Roadmap: directions beyond code */
 .cx-directions { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border-top:1px solid var(--line); }
