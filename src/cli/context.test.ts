@@ -90,7 +90,7 @@ describe("nodedots context", { timeout: 30000 }, () => {
     for (let index = 0; index < 30; index += 1) put(`many/${index}.ts`, 'import { getSession } from "../lib/auth";\n');
     const { out } = await context(["lib/auth.ts"]);
     expect(out).toContain("PARTIAL 1 source file was not read: big.ts.");
-    expect(out).toMatch(/and \d+ more; use --format json/);
+    expect(out).toMatch(/and \d+ more; raise --max-items/);
     expect(JSON.parse((await context(["lib/auth.ts", "--format", "json"])).out).files[0].importedBy).toHaveLength(33);
   });
 });

@@ -353,9 +353,10 @@ function emptyExtraction(path: string): ExtractedFile {
 /**
  * Extract relationships from a JavaScript or TypeScript file using the
  * TypeScript parser. Only syntax is read: comments, strings, and template
- * text never produce matches, and no type information is assumed.
+ * text never produce matches, and no type information is assumed. Pass
+ * `hashes: false` to leave out export hashes when nothing is compared.
  */
-export function extractFile(path: string, content: string): ExtractedFile {
+export function extractFile(path: string, content: string, { hashes = true }: { hashes?: boolean } = {}): ExtractedFile {
   const kind = scriptKindOf(path);
   const result = emptyExtraction(path);
   if (kind === null) return result;
@@ -377,7 +378,7 @@ export function extractFile(path: string, content: string): ExtractedFile {
       isDefault: options.isDefault ?? false,
       kind: options.kind ?? (isTypeDeclaration(body) ? "type" : "value"),
       reexport: options.reexport,
-      hash: declarationHash(body, locals),
+      hash: hashes ? declarationHash(body, locals) : "",
     });
   };
 

@@ -1,9 +1,11 @@
-import { analyze } from "@nodedots/engine";
 import { findings } from "@/workspace/model";
 import type { ImpactReport } from "@nodedots/engine/types";
 import { context } from "./context";
-import { snapshot } from "./git";
-import { CliError, help, parseContextOptions, parseOptions, type Options } from "./options";
+import { check } from "./check";
+import { hook } from "./hook";
+import { init } from "./init";
+import { serve } from "./mcp";
+import { CliError, help, parseContextOptions, parseCwd, parseInitOptions, parseOptions, type Options } from "./options";
 import { renderAgent } from "./render-agent";
 import { renderGithub, renderMarkdown } from "./render";
 export const version = "0.3.1";
@@ -28,11 +30,26 @@ export async function run(args: string[], cwd: string, stdout: (text: string) =>
             stdout(await context(parseContextOptions(args, cwd), version));
             return 0;
         }
-        const options = parseOptions(args, cwd), { input, metadata } = await snapshot(options), report = await analyze(input, { enrichment: false });
-        if (metadata.selectedChanges > 0 && input.changes.length === 0)
-            report.coverage.completeness = "unsupported";
-        if (input.retrievalNotes!.truncation.length && report.coverage.completeness === "full")
-            report.coverage.completeness = "partial";
+        if (args[0] === "init") {
+            stdout(await init(parseInitOptions(args, cwd)));
+            return 0;
+        }
+        if (args[0] === "mcp") {
+            // Claude Code names the project here, whatever folder it starts servers in.
+            const start = process.env.CLAUDE_PROJECT_DIR || cwd, folder = parseCwd(args.slice(1), start);
+            // A client that does not fill in ${workspaceFolder} passes it through as written.
+            await serve(folder.startsWith("${") ? start : folder, version, stdout);
+            return 0;
+        }
+        if (args[0] === "hook") {
+            if (args[1] !== "stop")
+                throw new CliError("Use ‘nodedots hook stop’ as a Claude Code Stop hook.");
+            const output = await hook(process.stdin, parseCwd(args.slice(2), cwd));
+            if (output)
+                stdout(output);
+            return 0;
+        }
+        const options = parseOptions(args, cwd), { report, metadata } = await check(options);
         const code = exitCode(report, options), result = { ...metadata, cliVersion: version, advisory: true, exitCode: code, report };
         const policy = { failOn: options.failOn, requireFull: options.requireFull, exitCode: code };
         if (options.format === "json")

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "nodedots": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "nodedots@0",
+        "mcp",
+        "--cwd",
+        "${workspaceFolder}"
+      ]
+    }
+  }
+}

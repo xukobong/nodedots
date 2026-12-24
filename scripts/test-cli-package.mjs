@@ -48,6 +48,9 @@ try {
   git(cwd,"commit","-m","head");put(cwd,fixture.path,"dirty local contents\n");const committed=execute(process.execPath,[installed,"check","--cwd",cwd,"--base","HEAD~1","--head","HEAD","--env-example",fixture.inventory,"--format","json"]);assert.equal(committed.status,0);assert.equal(JSON.parse(committed.stdout).mode,"commits");
   console.log(`${fixture.name}: installed command, JSON/text, policy, and commit checks passed`);
  }
+ const discover=spawnSync(process.execPath,[installed,"mcp"],{cwd:temp,encoding:"utf8",timeout:30000,input:JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-11-25"}})+"\n"+JSON.stringify({jsonrpc:"2.0",id:2,method:"tools/list"})+"\n"});
+ assert.equal(discover.status,0);assert.deepEqual(discover.stdout.trim().split("\n").map(line=>JSON.parse(line)).at(-1).result.tools.map(tool=>tool.name),["nodedots_context","nodedots_check"]);
+ console.log("mcp: installed server answered and stopped when input closed");
  const invalid=execute(process.execPath,[installed,"check","--format","invalid"]);assert.equal(invalid.status,2);assert.equal(invalid.stdout,"");
  console.log(`Validated ${registry?"registry":"source"} ${pkg.name}@${pkg.version} on ${process.platform}, Node ${process.version}; archive ${archive}`);
 }finally{

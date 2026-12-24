@@ -129,7 +129,7 @@ function namedPackage(path: string, content: string): NamedPackage[] {
 export function fileContext(input: ContextInput, paths: string[]): FileContext[] {
   const contents = new Map(input.files.map((file) => [normalizePath(file.path), file.content]));
   const files = new Map<string, ExtractedFile>();
-  for (const [path, content] of contents) files.set(path, extractFile(path, content));
+  for (const [path, content] of contents) files.set(path, extractFile(path, content, { hashes: false }));
 
   const resolver = createResolver(new Set(files.keys()), parseModuleConfigs(contents));
   const packages = [...contents].flatMap(([path, content]) => (isPackageConfigPath(path) ? namedPackage(path, content) : []));

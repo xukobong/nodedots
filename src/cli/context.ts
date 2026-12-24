@@ -2,11 +2,8 @@ import { realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileContext, supportsContext, type FileContext } from "@nodedots/engine/context";
 import { snapshot } from "./git";
-import { CliError, type ContextOptions } from "./options";
+import { CliError, MAX_CONTEXT_FILES, type ContextOptions } from "./options";
 import { oneLine } from "./render-agent";
-
-/** Cap on importers, callers, and exports listed per file in text output. */
-const MAX_ROWS = 25;
 
 /** Repository paths a FILE argument may mean, most likely first. */
 async function candidates(root: string, cwd: string, file: string): Promise<string[]> {
@@ -43,6 +40,14 @@ export async function context(options: ContextOptions, cliVersion: string): Prom
             throw new CliError(`${file} is not supported. context reads JavaScript and TypeScript files.`);
         paths.push(path);
     }
+    if (options.changed) {
+        const changed = input.changes.filter(change => change.head !== null && supportsContext(change.path)).map(change => change.path).sort();
+        if (changed.length > MAX_CONTEXT_FILES)
+            truncation.push(`Showing ${MAX_CONTEXT_FILES} of ${changed.length} changed files; name the others to see them.`);
+        paths.push(...changed.slice(0, MAX_CONTEXT_FILES));
+        if (paths.length === 0 && options.format === "text")
+            return "No changed JavaScript or TypeScript files.\n";
+    }
     const result = fileContext({ files, exampleEnvPath: options.envExample }, paths);
     // Only files that could hold an import matter here, not images or docs.
     const unread = skipped.filter(item => supportsContext(item.path));
@@ -51,21 +56,21 @@ export async function context(options: ContextOptions, cliVersion: string): Prom
         return JSON.stringify({ schemaVersion: 1, cliVersion, files: result, unread, truncated: truncation.length > 0 }, null, 2) + "\n";
     const notes = [...truncation, ...(unread.length > 0 ? [`${unread.length} source ${unread.length === 1 ? "file was" : "files were"} not read: ${list(unread.map(item => item.path), 5)}.`] : [])];
     return [
-        ...result.flatMap(file => [...describe(file), ""]),
+        ...result.flatMap(file => [...describe(file, options.maxItems), ""]),
         ...(partial ? [`PARTIAL ${oneLine(notes.join(" "))}`] : []),
         "NOTE Found by reading imports and URLs in the code. Uses that only exist at runtime are not shown.",
     ].join("\n") + "\n";
 }
 
-function list(items: string[], limit = MAX_ROWS): string {
+function list(items: string[], limit: number): string {
     return items.length <= limit ? items.join(", ") : `${items.slice(0, limit).join(", ")}, and ${items.length - limit} more`;
 }
 
-function rows(items: string[]): string[] {
-    return items.length <= MAX_ROWS ? items : [...items.slice(0, MAX_ROWS), `and ${items.length - MAX_ROWS} more; use --format json for all of them`];
+function rows(items: string[], limit: number): string[] {
+    return items.length <= limit ? items : [...items.slice(0, limit), `and ${items.length - limit} more; raise --max-items to see them`];
 }
 
-function describe(file: FileContext): string[] {
+function describe(file: FileContext, limit: number): string[] {
     const lines: string[] = [];
     const add = (label: string, value: string, nested: string[] = []) => {
         lines.push(`  ${label.padEnd(12)}${oneLine(value)}`, ...nested.map(item => `    ${oneLine(item)}`));
@@ -74,24 +79,24 @@ function describe(file: FileContext): string[] {
         ...file.exports.map(item => `${item.name} (${item.kind === "type" ? "type, " : ""}line ${item.line})`),
         ...file.exportsAllFrom.map(specifier => `everything from ${specifier}`),
     ];
-    add("exports", exported.length > 0 ? list(exported) : "none");
+    add("exports", exported.length > 0 ? list(exported, limit) : "none");
     const importers = file.importedBy.map(item => {
         const names = item.names.includes("*") ? "the whole module" : item.names.join(", ");
         return `${item.path}:${item.line}  ${item.reexports ? "re-exports " : ""}${names}${item.via ? `  (via ${item.via})` : ""}`;
     });
     const users = new Set(file.importedBy.map(item => item.path)).size;
-    add("imported by", users === 0 ? "no file found" : `${users} ${users === 1 ? "file" : "files"}`, rows(importers));
+    add("imported by", users === 0 ? "no file found" : `${users} ${users === 1 ? "file" : "files"}`, rows(importers, limit));
     if (file.route) {
         add("route", `${file.route.route}  ${file.route.methods.join(", ") || "no methods found"}`);
         const calls = file.route.calledBy.map(call => `${call.path}:${call.line}  ${call.method ?? "fetch"} ${call.url}`);
-        add("called by", calls.length === 0 ? "no fetch found" : `${calls.length} ${calls.length === 1 ? "fetch" : "fetches"}`, rows(calls));
+        add("called by", calls.length === 0 ? "no fetch found" : `${calls.length} ${calls.length === 1 ? "fetch" : "fetches"}`, rows(calls, limit));
     }
     else if (file.frameworkEntry)
         add("loaded by", "a framework or tool, so it may have no importers");
-    add("tests", file.tests.length === 0 ? "none found" : list(file.tests.map(test => test.match === "import" ? test.path : `${test.path} (similar name only)`)));
+    add("tests", file.tests.length === 0 ? "none found" : list(file.tests.map(test => test.match === "import" ? test.path : `${test.path} (similar name only)`), limit));
     if (file.env.length > 0) {
         const inventory = file.envInventory;
-        add("env", list(file.env.map(item => `${item.name} (line ${item.line}${item.inInventory === false ? `, not in ${inventory}` : ""})`)));
+        add("env", list(file.env.map(item => `${item.name} (line ${item.line}${item.inInventory === false ? `, not in ${inventory}` : ""})`), limit));
     }
     if (file.boundary)
         add("boundary", "auth: review session and access checks after changing this file");

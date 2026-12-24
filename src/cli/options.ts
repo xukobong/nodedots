@@ -15,6 +15,8 @@ export const help = `NodeDots Pre-flight CLI · source preview
 
 Usage: nodedots check [options]
        nodedots context FILE... [options]
+       nodedots init --agents [LIST]
+       nodedots mcp
 
 check: compare a change with the code that depends on it
 
@@ -30,16 +32,23 @@ check: compare a change with the code that depends on it
 
 context: show what files connect to before you change them (working tree)
 
+  --changed             Every changed file, instead of FILE
+  --max-items N         Longest list in text output (default: 25)
   --cwd PATH            Directory that FILE paths start from (default: current directory)
   --format FORMAT       text or json (default: text)
   --env-example PATH    Repository-relative inventory
+
+init --agents: add setup files for coding agents; existing files are kept
+  LIST                  claude, cursor, codex (default: the ones this repository uses)
+
+mcp: serve context and check to a coding agent over standard input and output
 
   --help                Show usage
   --version             Show CLI version
 
 Exit codes: 0 = policy passed; 1 = finding threshold reached;
             2 = input/runtime error; 3 = required coverage incomplete.
-Reads Git/source locally. No upload, code execution, fixes, or automatic hooks.
+Reads Git/source locally. No upload, code execution, or fixes. Only init writes files.
 `;
 export function parseOptions(args: string[], cwd: string): Options {
     if (args[0] !== "check")
@@ -100,10 +109,12 @@ export type ContextOptions = {
     format: "text" | "json";
     envExample?: string;
     files: string[];
+    changed: boolean;
+    maxItems: number;
 };
 export const MAX_CONTEXT_FILES = 20;
 export function parseContextOptions(args: string[], cwd: string): ContextOptions {
-    const options: ContextOptions = { cwd, format: "text", files: [] };
+    const options: ContextOptions = { cwd, format: "text", files: [], changed: false, maxItems: 25 };
     const flags = new Set<string>();
     for (let i = 1; i < args.length; i++) {
         const arg = args[i];
@@ -118,11 +129,15 @@ export function parseContextOptions(args: string[], cwd: string): ContextOptions
             options.files.push(arg);
             continue;
         }
-        if (!["--cwd", "--format", "--env-example"].includes(arg))
+        if (!["--cwd", "--format", "--env-example", "--changed", "--max-items"].includes(arg))
             throw new CliError(`Unknown option for context: ${arg}`);
         if (flags.has(arg))
             throw new CliError(`Repeated option: ${arg}`);
         flags.add(arg);
+        if (arg === "--changed") {
+            options.changed = true;
+            continue;
+        }
         const value = args[++i];
         if (!value || value.startsWith("--") || value.includes("\0"))
             throw new CliError(`Missing or invalid value for ${arg}.`);
@@ -130,15 +145,64 @@ export function parseContextOptions(args: string[], cwd: string): ContextOptions
             options.cwd = value;
         else if (arg === "--env-example")
             options.envExample = value;
+        else if (arg === "--max-items") {
+            if (!/^[1-9]\d{0,3}$/.test(value))
+                throw new CliError("--max-items must be a number from 1 to 9999.");
+            options.maxItems = Number(value);
+        }
         else if (value === "text" || value === "json")
             options.format = value;
         else
             throw new CliError("Context format must be text or json.");
     }
-    if (options.files.length === 0)
+    if (options.changed && options.files.length > 0)
+        throw new CliError("Use --changed or name files, not both.");
+    if (options.files.length === 0 && !options.changed)
         throw new CliError("Name at least one file, such as ‘nodedots context src/app.ts’.");
     if (options.files.length > MAX_CONTEXT_FILES)
         throw new CliError(`Name at most ${MAX_CONTEXT_FILES} files at a time.`);
     checkInventoryPath(options.envExample);
+    return options;
+}
+/** `mcp` and `hook` take only a repository folder. */
+export function parseCwd(args: string[], cwd: string): string {
+    if (args.length === 0)
+        return cwd;
+    if (args.length !== 2 || args[0] !== "--cwd" || !args[1] || args[1].startsWith("--") || args[1].includes("\0"))
+        throw new CliError("The only option here is --cwd PATH.");
+    return args[1];
+}
+export const AGENTS = ["claude", "cursor", "codex"] as const;
+export type Agent = typeof AGENTS[number];
+export type InitOptions = {
+    cwd: string;
+    /** Null to use the agents the repository is already set up for. */
+    agents: Agent[] | null;
+};
+export function parseInitOptions(args: string[], cwd: string): InitOptions {
+    const options: InitOptions = { cwd, agents: null };
+    let asked = false;
+    for (let i = 1; i < args.length; i++) {
+        const next = args[i + 1];
+        const value = next !== undefined && !next.startsWith("--") ? next : undefined;
+        if (args[i] === "--agents" && !asked) {
+            asked = true;
+            if (value !== undefined) {
+                const names = value.split(",").map(name => name.trim());
+                if (!names.every((name): name is Agent => (AGENTS as readonly string[]).includes(name)))
+                    throw new CliError(`Agents must be ${AGENTS.join(", ")}, separated by commas.`);
+                options.agents = [...new Set(names)];
+                i++;
+            }
+        }
+        else if (args[i] === "--cwd" && value !== undefined && !value.includes("\0")) {
+            options.cwd = value;
+            i++;
+        }
+        else
+            throw new CliError(`Unknown, repeated, or incomplete option for init: ${args[i]}`);
+    }
+    if (!asked)
+        throw new CliError("Use ‘nodedots init --agents’ to add setup files for coding agents.");
     return options;
 }

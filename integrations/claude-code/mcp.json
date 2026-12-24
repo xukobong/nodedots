@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "nodedots": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "nodedots@0",
+        "mcp"
+      ]
+    }
+  }
+}

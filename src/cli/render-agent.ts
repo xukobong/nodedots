@@ -61,6 +61,14 @@ function capped(lines: string[]): string[] {
   return [...lines.slice(0, MAX_CONTEXT_LINES), `  and ${lines.length - MAX_CONTEXT_LINES} more; use --format json for all of them`];
 }
 
+/** The high-severity fixes alone, for a hook that holds an agent back; empty when there are none. */
+export function renderHighFixes(report: ImpactReport): string {
+  return findings(report)
+    .filter((item) => agentLabel(item) === "FIX" && item.severity === "high")
+    .flatMap((item) => block(item, "FIX"))
+    .join("\n");
+}
+
 export function renderAgent(report: ImpactReport, metadata: RenderMetadata & { includesUntracked?: boolean }, policy: RenderPolicy): string {
   const { coverage } = report;
   // New files are the easiest thing for an agent to leave out of a check.

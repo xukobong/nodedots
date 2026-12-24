@@ -1,6 +1,6 @@
-# Instructions for coding agents
+# AGENTS.md
 
-Copy the sections below into your repository's `AGENTS.md` or `CLAUDE.md`. It needs a `nodedots` version after 0.3.1, Node.js 22 or newer, and Git.
+For Codex and other agents that read `AGENTS.md`. `npx nodedots@0 init --agents codex` adds it for you, or copy the sections below. They need a `nodedots` version after 0.3.1, Node.js 22 or newer, and Git.
 
 ```markdown
 ## Before you edit

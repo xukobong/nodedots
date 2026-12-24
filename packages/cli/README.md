@@ -74,9 +74,17 @@ lib/auth.ts
   boundary    auth: review session and access checks after changing this file
 ```
 
-It reads your working tree, including new files, and takes up to 20 JavaScript or TypeScript files. `unknown` lines name code that may use the file but could not be traced. Add `--format json` for scripts.
+It reads your working tree, including new files, and takes up to 20 JavaScript or TypeScript files. `--changed` covers every changed file instead. `unknown` lines name code that may use the file but could not be traced. Add `--format json` for scripts.
 
-To have an agent run both, add [this snippet](https://github.com/xukobong/nodedots/blob/main/integrations/agents-md.md) to your repository's `AGENTS.md` or `CLAUDE.md`. The check uses `--include-untracked` because agents often create files that Git does not track yet.
+To set up an agent, run this in your repository:
+
+```bash
+npx nodedots init --agents
+```
+
+It adds the files for the agents the repository uses (Claude Code, Cursor, or `AGENTS.md` for Codex and others) and never changes a file you already have. [See what each one does](https://github.com/xukobong/nodedots/tree/main/integrations). Other MCP clients can start `npx -y nodedots@0 mcp`, a local server with both commands as read-only tools.
+
+To do it by hand, add [this snippet](https://github.com/xukobong/nodedots/blob/main/integrations/agents-md.md) to your repository's `AGENTS.md` or `CLAUDE.md`. The check uses `--include-untracked` because agents often create files that Git does not track yet.
 
 ## Output and exit codes
 
