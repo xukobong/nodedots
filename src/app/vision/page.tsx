@@ -20,7 +20,7 @@ export default function RoadmapPage() {
       </Section>
       <Section id="early" title="In early access" lead="Hosted reports for GitHub pull requests. Join early access to try them first.">
         <AvailabilityList showStatus={false} items={roadmap.filter(item => item.status === "early")} />
-        <a className="cx-button" href="/waitlist">Join early access</a>
+        <a className="button" href="/waitlist">Join early access</a>
       </Section>
       <Section id="planned" title="Planned" lead="Next for code, once pull request reports are open to everyone.">
         <AvailabilityList showStatus={false} items={roadmap.filter(item => item.status === "planned")} />

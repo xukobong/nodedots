@@ -86,7 +86,7 @@ function HeaderNavigation({ pathname, reduced }: { pathname: string; reduced: bo
         event.preventDefault(); links[next]?.focus();
       }} /></div></div>}
     </div>)}{(reduced ? [navActions.roadmap] : directItems).map(item => <a className="nd-direct-link" key={item.id} href={item.href} aria-current={current(item.href) ? "page" : undefined}>{item.label}{getNavBadge(item) && <small className="nd-nav-badge">{getNavBadge(item)}</small>}</a>)}</nav>
-    <div className="nd-header-actions"><div className="nd-desktop-actions"><GitHubButton /><ThemeToggle /></div>{!reduced && <a className="wl-pill nd-join" href={navActions.join.href}>{navActions.join.label}</a>}<button className="nd-menu-button" ref={menuButton} type="button" aria-label={sheet ? navText.closeMenu : navText.openMenu} aria-expanded={sheet} aria-controls="nd-mobile-navigation" onClick={() => { cancel(); setOpen(null); setSheet(!sheet); }}><Icon name={sheet ? "close" : "menu"} /></button></div>
+    <div className="nd-header-actions"><div className="nd-desktop-actions"><GitHubButton /><ThemeToggle /></div>{!reduced && <a className="button button-small nd-join" href={navActions.join.href}>{navActions.join.label}</a>}<button className="nd-menu-button" ref={menuButton} type="button" aria-label={sheet ? navText.closeMenu : navText.openMenu} aria-expanded={sheet} aria-controls="nd-mobile-navigation" onClick={() => { cancel(); setOpen(null); setSheet(!sheet); }}><Icon name={sheet ? "close" : "menu"} /></button></div>
     {sheet && <MobileMenu groups={groups} openGroup={open} toggle={id => setOpen(open === id ? null : id)} current={current} close={closeSheet} reduced={reduced} />}
   </div></header></>;
 }

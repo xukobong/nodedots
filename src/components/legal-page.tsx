@@ -21,8 +21,8 @@ export function LegalPage({ path, title, intro, children }: { path: string; titl
           {updated && <p className="legal-updated">Last updated <time dateTime={updated}>{formatDate(updated)}</time></p>}
           {children}
           <div className="doc-actions">
-            {path !== "/legal" && <a className="clarity-docs-button" href="/legal">All legal documents</a>}
-            <a className="clarity-docs-button" href="/contact">Contact NodeDots</a>
+            {path !== "/legal" && <a className="button button-secondary" href="/legal">All legal documents</a>}
+            <a className="button button-secondary" href="/contact">Contact NodeDots</a>
           </div>
         </article>
       </main>

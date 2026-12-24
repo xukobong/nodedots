@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./marketing.css";
 import "./waitlist/waitlist.css";
-import "./clarity.css";
 import "./navigation.css";
 import "./accounts.css";
 import "./doc.css";

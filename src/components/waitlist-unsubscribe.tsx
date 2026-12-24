@@ -13,7 +13,6 @@ export function WaitlistUnsubscribe({ token }: { token: string | null }) {
   } catch { setStatus("error"); }
  }
  return <div className="wl-page">
-  <div className="wl-glow" aria-hidden="true" />
   <header className="wl-header wl-width"><a className="brand" href="/waitlist"><Mark /><span>NodeDots</span></a><ThemeToggle /></header>
   <main className="wl-hero wl-width">
    <p className="wl-eyebrow">Your email preferences</p>

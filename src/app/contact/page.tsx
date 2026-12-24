@@ -12,7 +12,7 @@ export default function ContactPage() {
         <div>
           <h2>Bugs and feature requests</h2>
           <p>Open an issue on GitHub. If you can, include the command you ran and what it printed.</p>
-          <a className="cx-button" href={`${githubProject.href}/issues`} target="_blank" rel="noopener noreferrer">Open an issue</a>
+          <a className="button" href={`${githubProject.href}/issues`} target="_blank" rel="noopener noreferrer">Open an issue</a>
         </div>
         <div>
           <h2>Everything else</h2>

@@ -1,17 +1,13 @@
 .wl-page { position:relative; isolation:isolate; overflow:clip; min-height:100vh; background:var(--paper); }
 .wl-width { width:min(1080px,calc(100% - 48px)); margin-inline:auto; }
-.wl-glow { position:absolute; z-index:-1; pointer-events:none; top:-220px; left:-10%; width:120%; height:850px; opacity:.45; background:radial-gradient(ellipse at 20% 35%,#ffd7a8,transparent 48%),radial-gradient(ellipse at 50% 25%,#efc6e8,transparent 48%),radial-gradient(ellipse at 85% 35%,#b8c5ff,transparent 50%); filter:blur(65px); mask-image:linear-gradient(#000 35%,transparent 100%); }
-[data-theme="dark"] .wl-glow { opacity:.18; }
 .wl-header { display:flex; justify-content:space-between; align-items:center; min-height:96px; gap:20px; }
 .wl-header .brand { font-size:20px; letter-spacing:-.04em; gap:10px; }
 .wl-page .brand-mark { width:29px; height:29px; }
 .wl-header nav { display:flex; align-items:center; gap:16px; }
-.wl-pill { display:inline-flex; align-items:center; justify-content:center; gap:18px; border-radius:999px; background:var(--btn); color:var(--btnfg); min-height:42px; padding:10px 20px; font-size:14px; }
-.wl-pill:hover { opacity:.85; }
 .wl-page .theme-toggle { border-radius:50%; border-color:var(--line); width:42px; height:42px; }
 .wl-hero { text-align:center; padding-block:78px 80px; }
-.wl-eyebrow { display:inline-flex; align-items:center; gap:10px; margin:0 0 28px; font-size:14px; color:var(--muted); }
-.wl-eyebrow > span:first-child { background:#c4e75d; width:8px; height:8px; border-radius:50%; box-shadow:0 0 0 4px #c4e75d25; }
+.wl-eyebrow { display:inline-flex; align-items:center; gap:10px; margin:0 0 28px; font-size:var(--text-caption); color:var(--muted); }
+.wl-eyebrow > span:first-child { background:var(--violet); width:8px; height:8px; border-radius:50%; }
 .wl-hero h1 { font-size:clamp(44px,7.8vw,86px); line-height:1.03; font-weight:500; letter-spacing:-.065em; margin:0; text-wrap:balance; }
 .wl-hero h1 > span { color:var(--muted); }
 .wl-lead { margin:26px auto 32px; max-width:550px; color:var(--muted); font-size:19px; line-height:1.6; }
@@ -21,15 +17,15 @@
 .wl-signup .signup-row input { flex:1; width:0; min-width:0; height:50px; padding-inline:18px; border:0; border-radius:999px; background:transparent; color:var(--ink); font-size:16px; }
 .wl-signup .button { height:50px; border-radius:999px; padding-inline:22px; gap:8px; white-space:nowrap; font-size:15px; }
 .wl-signup .button .state-dot { display:none; }
-.wl-signup .signup-notice { margin:16px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
+.wl-signup .signup-notice { margin:16px 0 0; color:var(--muted); font-size:var(--text-small); line-height:1.6; }
 .wl-signup .form-message:empty { display:none; }
-.wl-signup .form-message { margin:16px 0 0; font-size:14px; justify-content:center; }
+.wl-signup .form-message { margin:16px 0 0; font-size:var(--text-caption); justify-content:center; }
 .wl-page h2 { font-size:clamp(28px,4vw,40px); font-weight:500; letter-spacing:-.045em; line-height:1.12; margin:0; }
 @media(max-width:800px) { .wl-hero { padding-block:60px; }
 }
 @media(max-width:540px) {
  .wl-width { width:calc(100% - 40px); } .wl-header { min-height:80px; } .wl-header nav { gap:12px; } .wl-header .brand { font-size:18px; } .wl-hero { padding-block:48px 60px; }
- .wl-eyebrow { font-size:13px; margin-bottom:24px; } .wl-hero h1 { font-size:clamp(38px,10.4vw,56px); }
+ .wl-eyebrow { font-size:var(--text-small); margin-bottom:24px; } .wl-hero h1 { font-size:clamp(38px,10.4vw,56px); }
  .wl-lead { font-size:16px; margin-block:24px 28px; }
  .wl-signup .signup-row { flex-direction:column; border-radius:26px; padding:7px; } .wl-signup .signup-row input { width:100%; flex:auto; } .wl-signup .button { width:100%; }
 }
@@ -38,4 +34,4 @@
 /* Shared signup rhythm: one continuous consent sentence on wide screens. */
 .wl-signup { max-width: 900px; }
 .wl-signup .signup-row { max-width: 520px; margin-inline: auto; }
-.wl-signup .signup-notice { font-size: 13px; }
+.wl-signup .signup-notice { font-size: var(--text-small); }

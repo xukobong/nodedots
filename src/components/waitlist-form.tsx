@@ -153,7 +153,7 @@ export function WaitlistForm({ idPrefix = "wl" }: { idPrefix?: string }) {
         <p className="signup-confirmation-email">{email.trim()}</p>
         {emailConfirmation === "sent" && <p className="signup-confirmation-note">A confirmation email is on its way. Check your inbox or spam folder.</p>}
         {emailConfirmation === "pending" && <p className="signup-confirmation-note">Your signup is saved. We couldn&apos;t send a confirmation email yet.</p>}
-        <button ref={confirmationButton} className="signup-confirmation-done" type="button" onClick={() => setConfirmationOpen(false)}>Got it</button>
+        <button ref={confirmationButton} className="button" type="button" onClick={() => setConfirmationOpen(false)}>Got it</button>
         <p className="signup-confirmation-footer">Connect the dots before you act.</p>
       </dialog>
 

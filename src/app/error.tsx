@@ -13,7 +13,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
     <PageShell>
       <title>Something went wrong | NodeDots</title>
       <PageHero title="This page didn’t load" lead="Something went wrong on our side. Try again; it may have been a one-off.">
-        <div className="cx-actions"><button type="button" className="cx-button" onClick={retry}>Try again</button></div>
+        <div className="cx-actions"><button type="button" className="button" onClick={retry}>Try again</button></div>
         {digest && <p className="cx-fine">If it keeps happening, <a className="cx-link" href="/contact">contact us</a> and include this code: <code>{digest}</code></p>}
       </PageHero>
       <NextSteps />

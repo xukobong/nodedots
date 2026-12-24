@@ -33,7 +33,7 @@ export default function PricingPage() {
             <li>AI change verification</li>
             <li>Automatic reviews on new commits</li>
           </ul>
-          <div className="cx-plan-foot"><a className="cx-button" href="/waitlist">Join early access</a></div>
+          <div className="cx-plan-foot"><a className="button" href="/waitlist">Join early access</a></div>
         </section>
       </div>
       <CtaBand title="Start free, on your next change">
