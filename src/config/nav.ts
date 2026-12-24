@@ -49,8 +49,8 @@ export const directItems = [docsItem, pricingItem] as const;
 export const navActions = {
   join: item("join", "Get started", "/doc/pre-flight-cli", "Run your first check with the free CLI.", "terminal", "live", "company"),
   roadmap: item("whats-next", "Roadmap", "/vision", "What is available, in early access, and planned.", "roadmap", "live", "resources"),
-  social: item("x", "Follow the story on X", "https://x.com/nodedots", "@nodedots on X (opens in a new tab)", "x", "live", "company"),
-  linkedin: item("linkedin", "Follow on LinkedIn", "https://www.linkedin.com/company/nodedots/", "NodeDots on LinkedIn (opens in a new tab)", "linkedin", "live", "company"),
+  social: item("x", "NodeDots on X", "https://x.com/nodedots", "@nodedots on X (opens in a new tab)", "x", "live", "company"),
+  linkedin: item("linkedin", "NodeDots on LinkedIn", "https://www.linkedin.com/company/nodedots/", "NodeDots on LinkedIn (opens in a new tab)", "linkedin", "live", "company"),
 };
 export const navText = {
   brand: "NodeDots", home: "NodeDots home", navigation: "Main navigation", footer: "Footer navigation",

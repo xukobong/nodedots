@@ -3,6 +3,7 @@ import { Footer } from "./navigation/footer";
 import { InstallCommand } from "./install-command";
 import { AvailabilityList } from "./page-kit";
 import { CliOutput } from "./cli-output";
+import { FindingList } from "./finding-list";
 import { exampleFindings, exampleOutput } from "@/content/example";
 import { upcoming } from "@/content/roadmap";
 import { marketingFaq } from "@/lib/marketing-faq";
@@ -114,12 +115,7 @@ export function ConnectLanding() {
               {/* Focusable so keyboard users can scroll long lines. */}
               {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
               <pre className="cx-yaml" tabIndex={0} role="group" aria-label="Workflow step"><code>{actionYaml}</code></pre>
-              <div className="cx-check" role="group" aria-label="Example pull request check">
-                <div className="cx-check-row cx-check-head"><span className="cx-check-icon cx-action" aria-hidden="true" />NodeDots Pre-flight<small>{exampleFindings.length} findings</small></div>
-                {exampleFindings.map(finding => (
-                  <div className="cx-check-row" key={finding.fingerprint}><span className={`cx-sev cx-sev-${finding.severity}`}>{finding.severity}</span><span>{finding.title}<code>{finding.evidence[0].path}:{finding.evidence[0].startLine}</code></span></div>
-                ))}
-              </div>
+              <FindingList label="Example pull request check" />
             </div>
           </div>
         </section>

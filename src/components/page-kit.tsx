@@ -54,13 +54,13 @@ export function CtaBand({ title, children }: { title: ReactNode; children?: Reac
   );
 }
 
-/** A list of items with their availability, used by the home page, roadmap and early access. */
-export function AvailabilityList({ items }: { items: readonly { status: Availability; name: string; text: string; href?: string }[] }) {
+/** Items with their availability. Pass showStatus={false} where the heading already says it. */
+export function AvailabilityList({ items, showStatus = true }: { showStatus?: boolean; items: readonly { status: Availability; name: string; text: string; href?: string }[] }) {
   return (
-    <ul className="cx-roadmap">
+    <ul className={`cx-roadmap ${showStatus ? "" : "cx-roadmap-plain"}`}>
       {items.map(item => (
         <li key={item.name}>
-          <Status kind={item.status} />
+          {showStatus && <Status kind={item.status} />}
           <h3>{item.href ? <a href={item.href}>{item.name}</a> : item.name}</h3>
           <p>{item.text}</p>
         </li>

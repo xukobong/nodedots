@@ -10,12 +10,12 @@ export default function ContactPage() {
       <PageHero title="Contact" lead="Questions, feedback, or a story about something a change missed? Here is where to find us." />
       <div className="cx-split cx-contact">
         <div>
-          <h3>Bugs and feature requests</h3>
-          <p>Open an issue on GitHub. Include the command you ran and its output if you can.</p>
+          <h2>Bugs and feature requests</h2>
+          <p>Open an issue on GitHub. If you can, include the command you ran and what it printed.</p>
           <a className="cx-button" href={`${githubProject.href}/issues`} target="_blank" rel="noopener noreferrer">Open an issue</a>
         </div>
         <div>
-          <h3>Everything else</h3>
+          <h2>Everything else</h2>
           <p>Follow and message NodeDots on X at @nodedots, or follow the company page on LinkedIn.</p>
           <div className="cx-contact-links">
             <a className="cx-link" href={navActions.social.href} target="_blank" rel="noopener noreferrer">{navActions.social.label}</a>
@@ -23,7 +23,7 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-      <p className="cx-note cx-contact-note">A dedicated support email and response times are to be announced. For security issues, see <a href="/security">Security</a>.</p>
+      <p className="cx-note cx-contact-note">There is no support email yet. To report a vulnerability privately, follow the <a href="/security">security guidance</a>.</p>
     </PageShell>
   );
 }

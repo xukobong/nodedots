@@ -16,7 +16,8 @@ async function findPage(params: Params["params"]) {
 
 export async function generateMetadata({ params }: Params) {
   const page = await findPage(params);
-  return pageMetadata(page.href, `${page.name} (planned) | NodeDots`, page.text);
+  // A plan is too thin to be worth a search result.
+  return { ...pageMetadata(page.href, `${page.name} (planned) | NodeDots`, page.text), robots: { index: false, follow: true } };
 }
 
 export default async function PlannedProductPage({ params }: Params) { return <ComingSoon page={await findPage(params)} />; }

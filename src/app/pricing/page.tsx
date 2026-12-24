@@ -38,6 +38,7 @@ export default function PricingPage() {
       </div>
       <CtaBand title="Start free, on your next change">
         <InstallCommand command="npx nodedots check" />
+        <a className="cx-link ex-cta-link" href="/example">See an example report</a>
       </CtaBand>
     </PageShell>
   );

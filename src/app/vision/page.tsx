@@ -16,14 +16,14 @@ export default function RoadmapPage() {
         lead="NodeDots starts with code: trace a change before you merge it. Here is what you can use today, what is in early access, and what comes after."
       />
       <Section id="now" title="Available now" lead="Free and open source. Both run where your code already is.">
-        <AvailabilityList items={roadmap.filter(item => item.status === "live")} />
+        <AvailabilityList showStatus={false} items={roadmap.filter(item => item.status === "live")} />
       </Section>
       <Section id="early" title="In early access" lead="Hosted reports for GitHub pull requests. Join early access to try them first.">
-        <AvailabilityList items={roadmap.filter(item => item.status === "early")} />
+        <AvailabilityList showStatus={false} items={roadmap.filter(item => item.status === "early")} />
         <a className="cx-button" href="/waitlist">Join early access</a>
       </Section>
       <Section id="planned" title="Planned" lead="Next for code, once pull request reports are open to everyone.">
-        <AvailabilityList items={roadmap.filter(item => item.status === "planned")} />
+        <AvailabilityList showStatus={false} items={roadmap.filter(item => item.status === "planned")} />
       </Section>
       <Section id="beyond" title="Beyond code" lead="The same question, asked before other decisions: what does this connect to, and what is missing? These are directions we are exploring, not products.">
         <ul className="cx-directions">

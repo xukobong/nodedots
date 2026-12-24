@@ -11,7 +11,7 @@ export default function AboutPage() {
       <SiteStructuredData path="/about" title="About NodeDots" description="NodeDots helps you connect the dots before you act, starting with code: trace a change through everything it touches before you merge." breadcrumbs={[{ name: "About", path: "/about" }]} />
       <PageHero title="About NodeDots" lead="Most mistakes aren't in the change itself. They are in what the change forgot to reach." />
       <div className="cx-prose">
-        <p>A pull request shows you the lines that changed. It doesn&apos;t show the billing lookup that still reads the old user ID, the environment variable nobody added to the example file, or the test that still checks the old shape. Those are the dots NodeDots connects.</p>
+        <p>A pull request shows you the lines that changed. It doesn&apos;t show the billing file that still imports a function you renamed, the environment variable nobody added to the example file, or the code that lost its test. Those are the dots NodeDots connects. You can see all three in the <a href="/example">example report</a>.</p>
         <p>We start with code. The Pre-flight CLI and the GitHub Action read a change with the TypeScript compiler, follow it through imports, configuration, and tests, and report what has to move with it. Every finding points to a line of code, and anything NodeDots can&apos;t verify is listed as unknown rather than guessed.</p>
         <p>It is built for developers and small teams who ship quickly, including teams working with AI coding agents. It complements your tests, linters, and human review; it doesn&apos;t replace them.</p>
         <h2>What comes next</h2>

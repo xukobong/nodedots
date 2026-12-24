@@ -1,4 +1,5 @@
 import { AvailabilityList, PageHero, PageShell, Section } from "@/components/page-kit";
+import { FindingList } from "@/components/finding-list";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { InstallCommand } from "@/components/install-command";
 import { SiteStructuredData } from "@/components/site-structured-data";
@@ -21,8 +22,14 @@ export default function EarlyAccessPage() {
         >
           <div className="cx-signup wl-signup" id="join"><WaitlistForm idPrefix="early-access" /></div>
         </PageHero>
+        <Section id="preview" title="What you'd see on a pull request" lead="Each finding on the pull request itself, with the line it rests on. These come from our example change; the hosted design may look different.">
+          <div className="cx-preview">
+            <FindingList label="Preview of findings on a pull request" />
+            <p>A two-file sign-in change that breaks checkout, a page outside the diff. The free CLI already finds this. Hosted NodeDots brings it to every pull request, with nothing to set up in CI. <a className="cx-link" href="/example">Read the full example</a></p>
+          </div>
+        </Section>
         <Section id="included" title="What's in early access">
-          <AvailabilityList items={earlyAccess} />
+          <AvailabilityList showStatus={false} items={earlyAccess} />
         </Section>
         <Section id="today" status="live" title="Don't want to wait?" lead="The trace behind the hosted reports is free to use today, in your terminal or your CI.">
           <div className="cx-split">

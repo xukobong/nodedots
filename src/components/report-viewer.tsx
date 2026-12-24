@@ -221,11 +221,11 @@ export function ReportViewer({
             </div>
             <div>
               <dt>Changed</dt>
-              <dd>{report.changed.length} files</dd>
+              <dd>{report.changed.length} {report.changed.length === 1 ? "file" : "files"}</dd>
             </div>
             <div>
               <dt>Affected</dt>
-              <dd>{report.affected.length} components</dd>
+              <dd>{report.affected.length} {report.affected.length === 1 ? "component" : "components"}</dd>
             </div>
             <div>
               <dt>Findings</dt>
