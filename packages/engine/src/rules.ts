@@ -235,7 +235,7 @@ export function isFrameworkEntry(path: string): boolean {
 }
 
 /** Importers name a default export "default", whatever its local name. */
-function importName(exp: { name: string; isDefault: boolean }): string {
+export function importName(exp: { name: string; isDefault: boolean }): string {
   return exp.isDefault ? "default" : exp.name;
 }
 
@@ -575,6 +575,10 @@ export function prismaEnumRule(ctx: RuleContext): RuleResult {
 
 const AUTH_BOUNDARY = /(^|\/)(middleware|auth|session|permission|role)s?(\.|_|\/|$)/i;
 
+export function isAuthBoundary(path: string): boolean {
+  return AUTH_BOUNDARY.test(path);
+}
+
 /**
  * AUTH_BOUNDARY_001 — an explicit review policy: auth-boundary changes
  * require manual review. Static analysis cannot verify runtime behavior,
@@ -583,7 +587,7 @@ const AUTH_BOUNDARY = /(^|\/)(middleware|auth|session|permission|role)s?(\.|_|\/
 export function authBoundaryRule(ctx: RuleContext): RuleResult {
   const findings: Finding[] = [];
   for (const change of ctx.changes) {
-    if (!AUTH_BOUNDARY.test(change.path)) continue;
+    if (!isAuthBoundary(change.path)) continue;
     findings.push({
       fingerprint: fingerprint("AUTH_BOUNDARY_001", change.path),
       ruleId: "AUTH_BOUNDARY_001",

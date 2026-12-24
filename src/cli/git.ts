@@ -268,5 +268,5 @@ export async function snapshot(options: Options) {
         if (JSON.stringify([...latest]) !== JSON.stringify([...indexTree]))
             throw new CliError("The Git index changed during the check. Retry.");
     }
-    return { input, metadata: { schemaVersion: 1, base, head: head ?? (options.staged ? "index" : "working-tree"), mode: head ? "commits" : options.staged ? "staged" : "working-tree", selectedChanges: changed.size, analyzedChanges: input.changes.length, includesUntracked: options.includeUntracked } };
+    return { root, input, metadata: { schemaVersion: 1, base, head: head ?? (options.staged ? "index" : "working-tree"), mode: head ? "commits" : options.staged ? "staged" : "working-tree", selectedChanges: changed.size, analyzedChanges: input.changes.length, includesUntracked: options.includeUntracked } };
 }

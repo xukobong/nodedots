@@ -59,7 +59,24 @@ STATUS 1 to fix, 0 to review; full coverage. Run again after editing.
 - `UNKNOWN` and `SKIPPED`: what the check could not establish. They carry no instruction, and an agent should not act on them.
 - `STATUS`: always the last line. `clean` means no findings in the checked scope, not that the change is safe.
 
-To have an agent run it, add [this snippet](https://github.com/xukobong/nodedots/blob/main/integrations/agents-md.md) to your repository's `AGENTS.md` or `CLAUDE.md`. It uses `--include-untracked` because agents often create files that Git does not track yet.
+Before an edit, `nodedots context` shows what a file connects to:
+
+```text
+$ npx nodedots context lib/auth.ts
+lib/auth.ts
+  exports     getSession (line 1)
+  imported by 3 files
+    app/new.ts:1  getSession
+    app/page.tsx:1  getSession  (via lib/index.ts)
+    lib/index.ts:1  re-exports the whole module
+  tests       lib/auth.test.ts
+  env         SESSION_KEY (line 1, not in .env.example)
+  boundary    auth: review session and access checks after changing this file
+```
+
+It reads your working tree, including new files, and takes up to 20 JavaScript or TypeScript files. `unknown` lines name code that may use the file but could not be traced. Add `--format json` for scripts.
+
+To have an agent run both, add [this snippet](https://github.com/xukobong/nodedots/blob/main/integrations/agents-md.md) to your repository's `AGENTS.md` or `CLAUDE.md`. The check uses `--include-untracked` because agents often create files that Git does not track yet.
 
 ## Output and exit codes
 

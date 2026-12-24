@@ -1,8 +1,14 @@
 # Instructions for coding agents
 
-Copy the section below into your repository's `AGENTS.md` or `CLAUDE.md`. It needs a `nodedots` version after 0.3.1, Node.js 22 or newer, and Git.
+Copy the sections below into your repository's `AGENTS.md` or `CLAUDE.md`. It needs a `nodedots` version after 0.3.1, Node.js 22 or newer, and Git.
 
 ```markdown
+## Before you edit
+
+Before you change a file that other code may use, run
+`npx nodedots@0 context path/to/file.ts`. Read the files that import what you are
+changing. `unknown` means the check could not tell, so search for those yourself.
+
 ## Before you finish
 
 Run `npx nodedots@0 check --include-untracked --format agent`. If you have already

@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./context": "./src/context.ts",
     "./types": "./src/types.ts",
     "./extract": "./src/extract.ts",
     "./eligibility": "./src/eligibility.ts",

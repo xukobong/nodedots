@@ -44,6 +44,7 @@ try {
   if(fixture.missing)assert(report.report.missing.length>0,"Expected an environment finding.");
   const gated=execute(process.execPath,[installed,...args,"--fail-on","low"]);assert.equal(gated.status,fixture.missing?1:JSON.parse(gated.stdout).exitCode);
   const text=execute(process.execPath,[installed,"check","--cwd",cwd,"--staged","--env-example",fixture.inventory]);assert.equal(text.status,0);assert(text.stdout.includes("NodeDots Pre-flight"));
+  if(fixture.path.startsWith("src/")){const about=execute(process.execPath,[installed,"context",fixture.path,"--cwd",cwd,"--env-example",fixture.inventory,"--format","json"]);assert.equal(about.status,0);assert.equal(JSON.parse(about.stdout).files[0].env[0].inInventory,false);}
   git(cwd,"commit","-m","head");put(cwd,fixture.path,"dirty local contents\n");const committed=execute(process.execPath,[installed,"check","--cwd",cwd,"--base","HEAD~1","--head","HEAD","--env-example",fixture.inventory,"--format","json"]);assert.equal(committed.status,0);assert.equal(JSON.parse(committed.stdout).mode,"commits");
   console.log(`${fixture.name}: installed command, JSON/text, policy, and commit checks passed`);
  }

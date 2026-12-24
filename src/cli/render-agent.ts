@@ -15,7 +15,7 @@ const MAX_CONTEXT_LINES = 10;
 
 type Label = "FIX" | "REVIEW" | "UNKNOWN";
 
-function oneLine(value: string): string {
+export function oneLine(value: string): string {
   return value.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ");
 }
 
