@@ -242,6 +242,18 @@ describe("fixture eval", () => {
     expect(many.explanation).toContain("and 75 more files");
   });
 
+  it("export-rename: groups files that name the removed exports in a different order", async () => {
+    const report = await analyze({
+      changes: [{ path: "lib/a.ts", base: "export const one = 1, two = 2;\n", head: "export const three = 3;\n" }],
+      files: [
+        { path: "app/x.ts", content: 'import { two, one } from "../lib/a";\n' },
+        { path: "app/y.ts", content: 'import { one, two } from "../lib/a";\n' },
+      ],
+    });
+    const breakages = report.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001");
+    expect(breakages.map((f) => f.title)).toEqual(["two, one was removed but is still imported by 2 files"]);
+  });
+
   it("export-barrel-default: star barrel ignores default while direct default import still fails", async () => {
     const barrelOnly = await analyze(exportBarrelDefault());
     expect(barrelOnly.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001")).toEqual([]);
