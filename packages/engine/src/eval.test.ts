@@ -219,6 +219,29 @@ describe("fixture eval", () => {
     expect(breakages.map((f) => f.evidence[0].path)).toEqual(["app/page.tsx"]);
   });
 
+  it("export-rename: one finding lists every file that still imports the name", async () => {
+    const importers = (count: number) => Array.from({ length: count }, (_, index) => ({ path: `app/${index}.ts`, content: 'import { oldHelper } from "../lib/format";\n' }));
+    const breakage = async (count: number) => {
+      const input = exportRename();
+      const report = await analyze({ ...input, files: importers(count) });
+      const found = report.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001");
+      expect(found).toHaveLength(1);
+      return found[0];
+    };
+    const one = await breakage(1);
+    const three = await breakage(3);
+    // Saved decisions are matched by fingerprint, so it cannot depend on the importers.
+    expect(three.fingerprint).toBe(one.fingerprint);
+    expect(one.title).toBe("oldHelper was removed but is still imported");
+    expect(three.title).toBe("oldHelper was removed but is still imported by 3 files");
+    expect(three.evidence.map((item) => item.path)).toEqual(["app/0.ts", "app/1.ts", "app/2.ts", "lib/format.ts"]);
+    expect(three.explanation).toContain("app/0.ts, app/1.ts, app/2.ts");
+    const many = await breakage(80);
+    expect(many.title).toContain("by 80 files");
+    expect(many.evidence).toHaveLength(51);
+    expect(many.explanation).toContain("and 75 more files");
+  });
+
   it("export-barrel-default: star barrel ignores default while direct default import still fails", async () => {
     const barrelOnly = await analyze(exportBarrelDefault());
     expect(barrelOnly.missing.filter((f) => f.ruleId === "EXPORT_BREAKAGE_001")).toEqual([]);

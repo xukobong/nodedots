@@ -61,6 +61,13 @@ describe("agent renderer", () => {
     expect(as({ state: "UNCERTAIN" })).toBe("UNKNOWN");
   });
 
+  it("points to every broken import, not only the first", async () => {
+    const files = ["a", "b"].map((name) => ({ path: `src/${name}.ts`, content: 'import { pay } from "./pay";\n' }));
+    const output = renderAgent(await report({ files, changes: [{ path: "src/pay.ts", base: "export const pay = 1;\n", head: "export const charge = 1;\n" }] }), metadata, policy);
+    expect(output).toContain("  pay was removed but is still imported by 2 files\n  at src/a.ts:1 Head importer references pay.\n  at src/b.ts:1 ");
+    expect(output).toContain("do: restore the export, or update every import listed above");
+  });
+
   it("never gives an uncertain finding an instruction", () => {
     const uncertain: Finding = { ...exampleReport.missing[0], fingerprint: "u", state: "UNCERTAIN", title: "Maybe related" };
     const output = renderAgent({ ...exampleReport, missing: [], conflicting: [], untested: [], actionRequired: [], uncertain: [uncertain] }, metadata, policy);

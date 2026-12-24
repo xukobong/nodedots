@@ -308,6 +308,9 @@ export function testCoverageRule(ctx: RuleContext): RuleResult {
   return { outcome: findings.length > 0 ? "violated" : "satisfied", findings, unknown: [] };
 }
 
+/** Imports shown as evidence of one removed export; the finding still states the full count. */
+const MAX_LISTED_IMPORTS = 50;
+
 /**
  * EXPORT_BREAKAGE_001 — removed or renamed exports still referenced by
  * head importers. Conclusive static name resolution is Missing; namespace
@@ -470,9 +473,21 @@ export function exportBreakageRule(
       }
     }
 
-    for (const hit of conclusive) {
+    // One finding per set of removed names, with every file that imports them.
+    const broken = new Map<string, { names: string[]; hits: { path: string; line: number }[] }>();
+    for (const { names, ...hit } of conclusive) {
+      const key = names.join(",");
+      const group = broken.get(key) ?? { names, hits: [] };
+      group.hits.push(hit);
+      broken.set(key, group);
+    }
+    for (const [key, { names, hits }] of broken) {
+      const importers = [...new Set(hits.map((hit) => hit.path))];
+      const several = importers.length > 1;
+      const listed = importers.length > 6 ? `${importers.slice(0, 5).join(", ")}, and ${importers.length - 5} more files` : importers.join(", ");
+      const baseLine = baseFile.exports.find((exp) => names.includes(importName(exp)))?.line ?? 1;
       findings.push({
-        fingerprint: fingerprint("EXPORT_BREAKAGE_001", `${change.path}:${hit.names.join(",")}`),
+        fingerprint: fingerprint("EXPORT_BREAKAGE_001", `${change.path}:${key}`),
         ruleId: "EXPORT_BREAKAGE_001",
         ruleVersion: RULE_VERSION,
         state: "MISSING",
@@ -483,26 +498,28 @@ export function exportBreakageRule(
           explanation: "Conclusive static resolution: the importer names the removed export and the file still imports this path.",
         },
         origin: "rule",
-        title: `${hit.names.join(", ")} was removed but is still imported`,
-        explanation: `${change.path} no longer exports ${hit.names.join(", ")}, but ${hit.path} still imports ${hit.names.length > 1 ? "them" : "it"} from this path. The import is broken.`,
+        title: `${names.join(", ")} was removed but is still imported${several ? ` by ${importers.length} files` : ""}`,
+        explanation: several
+          ? `${change.path} no longer exports ${names.join(", ")}, but ${importers.length} files still import ${names.length > 1 ? "them" : "it"} from this path: ${listed}. The imports are broken.`
+          : `${change.path} no longer exports ${names.join(", ")}, but ${listed} still imports ${names.length > 1 ? "them" : "it"} from this path. The import is broken.`,
         evidence: [
-          {
+          ...hits.slice(0, MAX_LISTED_IMPORTS).map((hit) => ({
             path: hit.path,
             startLine: hit.line,
             endLine: hit.line,
-            origin: "rule",
-            note: `Head importer references ${hit.names.join(", ")}.`,
-          },
+            origin: "rule" as const,
+            note: `Head importer references ${names.join(", ")}.`,
+          })),
           {
             path: change.path,
-            startLine: baseFile.exports.find((exp) => hit.names.includes(importName(exp)))?.line ?? 1,
-            endLine: baseFile.exports.find((exp) => hit.names.includes(importName(exp)))?.line ?? 1,
+            startLine: baseLine,
+            endLine: baseLine,
             origin: "rule",
             baseSide: true,
             note: "Base export that no longer exists in head.",
           },
         ],
-        nextStep: `Restore the export, update ${hit.path}, or confirm the removal is intentional before merging.`,
+        nextStep: `Restore the export, update ${several ? `the ${importers.length} files that import it` : listed}, or confirm the removal is intentional before merging.`,
       });
     }
     if (inconclusive.length > 0 && conclusive.length === 0) {

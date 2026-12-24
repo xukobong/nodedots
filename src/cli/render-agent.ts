@@ -38,7 +38,10 @@ function instruction(finding: Finding): string {
     const inventory = finding.evidence.at(-1)?.path;
     if (name && inventory) return `add ${name}= to ${inventory}, without a real value; if a secret manager supplies it, leave it and say so`;
   }
-  if (finding.ruleId === "EXPORT_BREAKAGE_001" && at[0]) return `restore the export, or update the import at ${at[0]}`;
+  if (finding.ruleId === "EXPORT_BREAKAGE_001") {
+    const imports = finding.evidence.filter((entry) => !entry.baseSide).length;
+    return imports > 1 ? "restore the export, or update every import listed above" : `restore the export, or update the import at ${at[0]}`;
+  }
   const step = finding.nextStep.replace(/ before merging\.$/, "").replace(/\.$/, "");
   return step.charAt(0).toLowerCase() + step.slice(1);
 }
