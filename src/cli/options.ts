@@ -6,7 +6,7 @@ export type Options = {
     head?: string;
     staged: boolean;
     includeUntracked: boolean;
-    format: "text" | "json" | "markdown" | "github";
+    format: "text" | "json" | "markdown" | "github" | "agent";
     failOn: "none" | "high" | "medium" | "low";
     requireFull: boolean;
     envExample?: string;
@@ -20,7 +20,7 @@ Usage: nodedots check [options]
   --head REF            Compare committed snapshots instead of local files
   --staged              Analyze the index; ignore unstaged file contents
   --include-untracked   Include non-ignored untracked files in working-tree mode
-  --format FORMAT       text, json, markdown, or github annotations (default: text)
+  --format FORMAT       text, json, markdown, github, or agent (default: text)
   --fail-on LEVEL       none, high, medium, low (default: none / advisory)
   --require-full        Exit 3 for incomplete scope or withheld findings
   --env-example PATH    Repository-relative inventory (default: discover a standard root inventory)
@@ -64,8 +64,8 @@ export function parseOptions(args: string[], cwd: string): Options {
         else if (flag === "--env-example")
             options.envExample = value;
         else if (flag === "--format") {
-            if (!["text", "json", "markdown", "github"].includes(value))
-                throw new CliError("Format must be text, json, markdown, or github.");
+            if (!["text", "json", "markdown", "github", "agent"].includes(value))
+                throw new CliError("Format must be text, json, markdown, github, or agent.");
             options.format = value as Options["format"];
         }
         else {

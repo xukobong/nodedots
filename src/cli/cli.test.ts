@@ -66,6 +66,17 @@ describe("local Pre-flight snapshots", { timeout: 30000 }, () => {
             }));
         },
     );
+    it("tells a coding agent what to fix, and what was left out", async () => {
+        const root = repo();
+        const before = await command(root, "--format", "agent");
+        expect(before.out).toMatch(/^STATUS nothing checked/);
+        put(root, "src/new.ts", "export const value = process.env.FIXTURE_NEW_KEY;\n");
+        expect((await command(root, "--format", "agent")).out).toContain("add --include-untracked");
+        const checked = await command(root, "--include-untracked", "--format", "agent", "--fail-on", "medium");
+        expect(checked.code).toBe(1);
+        expect(checked.out).toContain("do: add FIXTURE_NEW_KEY= to .env.example");
+        expect(checked.out).toContain("Exit 1: --fail-on medium.");
+    });
     it("returns a safe runtime error for missing refs", async () => { const root = repo(); const result = await command(root, "--base", "missing-reference"); expect(result.code).toBe(2); expect(result.out).toBe(""); expect(result.err).toContain("local object availability"); });
     it("rejects incompatible modes and external inventory paths", () => { expect(() => options(".", "--head", "HEAD", "--staged")).toThrow(); expect(() => options(".", "--staged", "--include-untracked")).toThrow(); expect(() => options(".", "--env-example", "../secret")).toThrow(); expect(() => options(".", "--format", "xml")).toThrow(); });
 });
