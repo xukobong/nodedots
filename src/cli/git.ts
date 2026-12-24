@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve, relative, isAbsolute, dirname } from "node:path";
 import { checkEligible, isEnvInventoryName, MAX_FILE_BYTES, MAX_CHANGED_FILES } from "@nodedots/engine/eligibility";
+import { isModuleConfigFamilyPath } from "@nodedots/engine/resolve";
 import type { AnalysisInput } from "@nodedots/engine/types";
 import { CliError, type Options } from "./options";
 const MAX_FILES = 10000, MAX_BYTES = 100000000, MAX_GIT_OUTPUT = 104000000;
@@ -76,6 +77,8 @@ function eligible(path: string, example?: string) {
         return check.reason!;
     return /\.(tsx?|jsx?|mjs|cjs|mts|cts|prisma)$/i.test(path) || path === example || inventory ? null : "outside supported source scope";
 }
+/** tsconfig, jsconfig, and package.json files say where import aliases point. */
+function resolvesImports(path: string) { return isModuleConfigFamilyPath(path) && checkEligible(path, 0).eligible; }
 async function blobs(root: string, entries: Inventory) {
     const objects = [...new Set([...entries.values()].filter(e => /^100(644|755)$/.test(e.mode)).map(e => e.oid))], result = new Map<string, Buffer>();
     if (!objects.length)
@@ -167,7 +170,7 @@ export async function snapshot(options: Options) {
         }
     const input: AnalysisInput = { files: [], changes: [], exampleEnvPath: options.envExample, retrievalNotes: { skipped: [], truncation: [], forkPartial: null } };
     const skipped = input.retrievalNotes!.skipped;
-    const candidates = [...new Set([...changed, ...headTree.keys()])].filter(p => !eligible(p, options.envExample));
+    const candidates = [...new Set([...changed, ...headTree.keys()])].filter(p => !eligible(p, options.envExample) || resolvesImports(p));
     const selected = new Set(candidates.slice(0, MAX_FILES));
     if (candidates.length > MAX_FILES)
         input.retrievalNotes!.truncation.push(`Local inventory capped at ${MAX_FILES} files.`);
@@ -192,7 +195,9 @@ export async function snapshot(options: Options) {
         if (excluded) {
             if (changed.has(path))
                 skipped.push({ path, reason: excluded });
-            continue;
+            // Read to follow aliases, but a change to one is still not checked.
+            if (!resolvesImports(path) || !selected.has(path))
+                continue;
         }
         if (!selected.has(path)) {
             skipped.push({ path, reason: "local inventory budget" });
@@ -235,7 +240,13 @@ export async function snapshot(options: Options) {
             }
         }
         if (reason) {
-            skipped.push({ path, reason });
+            if (!excluded || !changed.has(path))
+                skipped.push({ path, reason });
+            continue;
+        }
+        if (excluded) {
+            if (after !== null)
+                input.files.push({ path, content: after });
             continue;
         }
         if (!head && !options.staged && changed.has(path) && before !== null && after !== null && before.replace(/\r\n/g, "\n") === after.replace(/\r\n/g, "\n") && old?.mode === current?.mode)

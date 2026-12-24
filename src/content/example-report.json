@@ -1,7 +1,7 @@
 {
   "output": [
     "NodeDots Pre-flight · staged",
-    "2 selected changes · 5 files examined · full coverage",
+    "2 selected changes · 6 files examined · full coverage",
     "",
     "HIGH · MISSING · getUser was removed but is still imported",
     "src/lib/auth.ts no longer exports getUser, but src/billing/lookup.ts still imports it from this path. The import is broken.",
@@ -213,7 +213,7 @@
     ],
     "coverage": {
       "completeness": "full",
-      "analyzedFiles": 5,
+      "analyzedFiles": 6,
       "skippedFiles": [],
       "changedFilesAnalyzed": 2,
       "changedFilesIgnored": 0,
