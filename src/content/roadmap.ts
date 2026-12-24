@@ -10,6 +10,7 @@ export const roadmap: readonly RoadmapItem[] = [
   { status: "early", name: "Pull request impact reports", text: "The same trace, posted on every pull request, with a map of what the change reaches." },
   { status: "early", name: "AI change verification", text: "Check what a coding agent changed against everything that depends on it." },
   { status: "early", name: "Automatic reviews", text: "A fresh report on each new commit, delivered as an advisory GitHub review." },
+  { status: "planned", name: "NodeDots for coding agents", text: "Your coding agent sees what a file connects to before it edits, and what it broke before it finishes. Free, in the CLI, with no account." },
   { status: "planned", name: "Software memory", text: "Why a file exists, and what has always changed with it.", href: "/product/software-memory" },
   { status: "planned", name: "Architecture drift", text: "Notice when a change pulls away from the structure you intended.", href: "/product/architecture-drift" },
 ];
