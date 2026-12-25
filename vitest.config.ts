@@ -9,6 +9,6 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "packages/engine/src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "packages/engine/src/**/*.test.ts", "eval/*.test.mjs"],
   },
 });
