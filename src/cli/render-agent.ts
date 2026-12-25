@@ -62,21 +62,21 @@ function capped(lines: string[]): string[] {
 }
 
 /** The high-severity fixes alone, for a hook that holds an agent back; empty when there are none. */
-export function renderHighFixes(report: ImpactReport): string {
+export function renderHighFixes(report: ImpactReport, older: ReadonlySet<Finding> = new Set()): string {
   return findings(report)
-    .filter((item) => agentLabel(item) === "FIX" && item.severity === "high")
+    .filter((item) => !older.has(item) && agentLabel(item) === "FIX" && item.severity === "high")
     .flatMap((item) => block(item, "FIX"))
     .join("\n");
 }
 
-export function renderAgent(report: ImpactReport, metadata: RenderMetadata & { includesUntracked?: boolean }, policy: RenderPolicy): string {
+export function renderAgent(report: ImpactReport, metadata: RenderMetadata & { includesUntracked?: boolean }, policy: RenderPolicy, older: ReadonlySet<Finding> = new Set()): string {
   const { coverage } = report;
   // New files are the easiest thing for an agent to leave out of a check.
   const untracked = metadata.mode === "working-tree" && !metadata.includesUntracked ? " New untracked files were not checked; add --include-untracked." : "";
   const exit = policy.exitCode === 1 ? ` Exit 1: --fail-on ${policy.failOn}.` : policy.exitCode === 3 ? " Exit 3: --require-full." : "";
   if (metadata.selectedChanges === 0) return `STATUS nothing checked: no changes against the base. For committed work, add --base REF.${untracked}${exit}\n`;
 
-  const items = findings(report);
+  const items = findings(report).filter((item) => !older.has(item));
   const fix = items.filter((item) => agentLabel(item) === "FIX");
   const review = items.filter((item) => agentLabel(item) === "REVIEW");
   const unknown = [
@@ -88,6 +88,7 @@ export function renderAgent(report: ImpactReport, metadata: RenderMetadata & { i
   const lines = [...fix.flatMap((item) => block(item, "FIX")), ...review.flatMap((item) => block(item, "REVIEW"))];
   const context = [...capped(unknown), ...capped(skipped)];
   if (context.length > 0) lines.push(...context, "");
+  if (older.size > 0) lines.push(`NOTE ${count(older.size, "finding was", "findings were")} there before this change and ${older.size === 1 ? "is" : "are"} left out. Use --format json for ${older.size === 1 ? "it" : "them"}.`, "");
 
   const withheld = Math.max(0, coverage.totalCandidates - coverage.publishedFindings);
   const scope = [

@@ -156,6 +156,16 @@ describe("role enum mismatch", () => {
   });
 });
 
+describe("deliberate option lists", () => {
+  const band = async (list: string) =>
+    (await analyze({ files: [{ path: "schema.prisma", content: "enum Status {\n  PAID\n  SHIPPED\n  CANCELLED\n}\n" }], changes: [{ path: "lib/open.ts", base: null, head: `export const OPEN = ${list};\n` }] }, { enrichment: false })).conflicting[0]?.confidence.band;
+
+  it("is sure about a value the schema lacks, and less sure about one left out", async () => {
+    expect(await band('["PAID", "RETURNED"]')).toBe("high");
+    expect(await band('["PAID", "SHIPPED"]')).toBe("medium");
+  });
+});
+
 describe("export breakage (rule family 4)", () => {
   it("reports a removed export with a base-side citation", async () => {
     const report = await analyze(exportRename());
@@ -217,6 +227,28 @@ describe("API contracts (rule family 2)", () => {
     const methodFindings = report.conflicting.filter((item) => item.ruleId === "API_METHOD_001");
     expect(methodFindings).toHaveLength(1);
     expect(methodFindings[0]?.title).toContain("HEAD /api/submit");
+  });
+});
+
+describe("which route answers", () => {
+  const files = [
+    { path: "app/api/cart/[id]/route.ts", content: "export async function GET() {}\nexport async function DELETE() {}\n" },
+    { path: "app/api/cart/clear/route.ts", content: "export async function POST() {}\n" },
+    { path: "app/api/[...rest]/route.ts", content: "export async function PUT() {}\n" },
+  ];
+  const conflicts = async (call: string) =>
+    (await analyze({ files, changes: [{ path: "client/cart.ts", base: null, head: `export const go = (id: string) => ${call};\n` }] }, { enrichment: false })).conflicting.map((item) => item.evidence[1]?.path);
+
+  it("sends a literal URL to the most specific route", async () => {
+    expect(await conflicts('fetch("/api/cart/clear", { method: "POST" })')).toEqual([]);
+    expect(await conflicts('fetch("/api/cart/clear", { method: "GET" })')).toEqual(["app/api/cart/clear/route.ts"]);
+    expect(await conflicts('fetch("/api/cart/42", { method: "PUT" })')).toEqual(["app/api/cart/[id]/route.ts"]);
+    expect(await conflicts('fetch("/api/other/42", { method: "PUT" })')).toEqual([]);
+  });
+
+  it("accepts a built URL when one of the routes it could reach handles the method", async () => {
+    expect(await conflicts('fetch(`/api/cart/${id}`, { method: "DELETE" })')).toEqual([]);
+    expect((await conflicts('fetch(`/api/cart/${id}`, { method: "PATCH" })')).length).toBeGreaterThan(0);
   });
 });
 

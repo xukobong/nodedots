@@ -7,7 +7,7 @@
  */
 
 import { type Evidence, type Finding, type RuleOutcome, type UnknownItem } from "./types";
-import { type ExportDef, type ExtractedFile, type PrismaEnum, type RouteDef, matchRoute } from "./extract";
+import { type ExportDef, type ExtractedFile, type PrismaEnum, type RouteDef, matchRoute, servingRoutes } from "./extract";
 
 export const RULE_VERSION = "1";
 
@@ -176,9 +176,10 @@ export function apiMethodRule(ctx: RuleContext): RuleResult {
   for (const [path, file] of ctx.head) {
     for (const fetch of file.fetches) {
       if (!fetch.url.startsWith("/") || fetch.method === null) continue;
-      for (const route of ctx.routes) {
-        if (!matchRoute(route.route, fetch.url)) continue;
-        if (isMethodHandled(route.methods, fetch.method)) continue;
+      const { method } = fetch, routes = servingRoutes(ctx.routes, fetch.url);
+      // When several routes could answer, one that handles the method is enough.
+      if (routes.some((route) => isMethodHandled(route.methods, method))) continue;
+      for (const route of routes) {
         findings.push({
           fingerprint: fingerprint("API_METHOD_001", `${path}:${fetch.url}:${fetch.method}`),
           ruleId: "API_METHOD_001",
@@ -561,8 +562,9 @@ export function prismaEnumRule(ctx: RuleContext): RuleResult {
           facet: "CONFLICTING",
           severity: "high",
           confidence: {
-            band: "high",
-            explanation: `Both contracts are parsed: enum ${headEnum.name} (${headEnum.values.join(", ")}) and the UI list (${list.values.join(", ")}).`,
+            // A value the schema lacks is wrong. A shorter list can be deliberate.
+            band: extraInUi.length > 0 ? "high" : "medium",
+            explanation: `Both contracts are parsed: enum ${headEnum.name} (${headEnum.values.join(", ")}) and the UI list (${list.values.join(", ")}).${extraInUi.length > 0 ? "" : " The list may leave values out on purpose."}`,
           },
           origin: "rule",
           title: `Option list and ${headEnum.name} enum disagree`,
