@@ -52,9 +52,14 @@ for (let run = 1; run <= Number(options.runs); run++)
   });
 
 const known = parseBundle(readFileSync(join(EVAL, "shop.txt"), "utf8")).map((file) => file.path);
-// Settings of the session that starts this must not reach the agents, and neither must its keys.
-const env = { ...process.env };
-for (const name of ["CLAUDECODE", "CLAUDE_PROJECT_DIR", "CLAUDE_EFFORT", "CLAUDE_CODE_SYNC_PLUGINS", "CLAUDE_CODE_SYNC_SKILLS", "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD", "CLAUDE_ADDITIONAL_DIRECTORIES", "GH_TOKEN", "GITHUB_TOKEN", "CLOUDSDK_AUTH_ACCESS_TOKEN"]) delete env[name];
+// The agent gets what it needs to start, reach the network, and sign in. Nothing else from here reaches it.
+const PASSED = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_\w+|TERM|TZ|TMP|TMPDIR|TEMP|(HTTPS?|NO|ALL)_PROXY|NODE_EXTRA_CA_CERTS|SSL_CERT_FILE|SystemRoot|USERPROFILE|APPDATA|LOCALAPPDATA|ANTHROPIC_\w+|CLAUDE_\w+)$/i;
+const KEPT_BACK = new Set(["CLAUDE_PROJECT_DIR", "CLAUDE_EFFORT", "CLAUDE_CODE_SYNC_PLUGINS", "CLAUDE_CODE_SYNC_SKILLS", "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD", "CLAUDE_ADDITIONAL_DIRECTORIES"]);
+const env = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => PASSED.test(name) && !KEPT_BACK.has(name))),
+  // Claude Code keeps its own sign-in, and hides it from the commands that the agent runs.
+  CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1",
+};
 
 function agent(root, prompt, args) {
   return new Promise((resolve) => {
@@ -86,6 +91,8 @@ async function worker() {
       if (summary === null) throw new Error(`The agent stopped without a result (code ${code}). ${stderr.slice(-300)}`);
       Object.assign(record, summary);
       spent += summary.costUsd;
+      // The answers are in this folder. An agent that came across it was not tested fairly.
+      if (stdout.includes(EVAL)) throw new Error("The agent saw the benchmark's own files.");
       const connected = summary.servers.join() === (arm === "plain" ? "" : "nodedots:connected");
       if (!connected) throw new Error(`Unexpected MCP servers: ${summary.servers.join() || "none"}`);
       if (/error/.test(summary.ended) && summary.costUsd === 0) throw new Error(`The agent could not run: ${summary.ended}`);

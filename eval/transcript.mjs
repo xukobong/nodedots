@@ -60,6 +60,8 @@ export function summarize(lines, root, known) {
     model: init?.model ?? null,
     agentVersion: init?.claude_code_version ?? null,
     servers: (init?.mcp_servers ?? []).map((server) => `${server.name}:${server.status}`),
+    skills: init?.skills ?? [],
+    plugins: (init?.plugins ?? []).map((plugin) => plugin.name),
     filesOpened: opened.size,
     readCalls,
     textRead,

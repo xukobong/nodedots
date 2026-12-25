@@ -67,7 +67,7 @@ export function report(all) {
     "## Finished correctly, by task", "",
     `| Task | ${names.join(" | ")} |`, `|${" --- |".repeat(names.length + 1)}`,
     ...ids.map((id) => `| ${id} | ${names.map((arm) => { const list = of(arm).filter((run) => run.task === id); return `${list.filter((run) => run.success).length} of ${list.length}`; }).join(" | ")} |`), "",
-    `Errors left out: ${all.length - runs.length}. Runs that looked outside the app folder: ${runs.filter((run) => run.outside.length > 0).length}.`, "",
+    `Attempts left out because of an error: ${all.length - runs.length}. Runs that looked outside the app folder: ${runs.filter((run) => run.outside.length > 0).length}.`, "",
   ].join("\n");
 }
 

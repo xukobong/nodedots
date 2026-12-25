@@ -22,9 +22,11 @@ The model, effort, prompt, and built-in tools are the same in all three. The pro
 
 NodeDots has no part in it. A run is correct when hidden checks, the type checker, and the app's own tests all pass. `node eval/grade.mjs --self` proves the judging: for each task, a whole answer has to pass, and an untouched or careless one has to fail.
 
+The agents work in a temporary folder. If one comes across this folder, which holds the answers, its run is thrown out and done again.
+
 ## Run it
 
-You need Node.js 22.18 or newer and Claude Code. **This starts AI agents and costs money.** They can run shell commands without asking, so use a container or a spare machine.
+You need Node.js 22.18 or newer and Claude Code. **This starts AI agents and costs money.** They can run shell commands without asking, and they can read any file your user can, so use a container or a spare machine without other sign-ins.
 
 ```bash
 npm ci
