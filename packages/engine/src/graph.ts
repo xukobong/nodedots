@@ -7,7 +7,7 @@
  */
 
 import { MAX_TRAVERSAL_DEPTH, MAX_VISITED_ENTITIES, normalizePath } from "./eligibility";
-import { type ExtractedFile, matchRoute } from "./extract";
+import { type ExtractedFile, servingRoutes } from "./extract";
 import { createResolver, type ModuleResolver } from "./resolve";
 
 export type EdgeRelation = "IMPORTS" | "TESTED_BY" | "CONFIGURED_BY" | "READS" | "HAS_ROUTE";
@@ -56,6 +56,7 @@ export function buildGraph(input: GraphInput): {
   unresolvedImports: { path: string; specifier: string; line: number }[];
 } {
   const edges: GraphEdge[] = [];
+  const routes = [...input.routePatterns].map(([route, { path }]) => ({ route, path }));
   const outgoing = new Map<string, EdgeRelation[]>();
   const reverse = new Map<string, { from: string; relation: EdgeRelation; line: number }[]>();
   const unresolvedImports: { path: string; specifier: string; line: number }[] = [];
@@ -89,11 +90,7 @@ export function buildGraph(input: GraphInput): {
       }
     }
     for (const fetch of file.fetches) {
-      for (const [pattern, route] of input.routePatterns) {
-        if (matchRoute(pattern, fetch.url)) {
-          addEdge(from, route.path, "READS", fetch.line);
-        }
-      }
+      for (const { path } of servingRoutes(routes, fetch.url)) addEdge(from, path, "READS", fetch.line);
     }
   }
 

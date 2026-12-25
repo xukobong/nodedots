@@ -120,6 +120,52 @@ describe("Claude Code Stop hook", { timeout: 30000 }, () => {
   });
 });
 
+describe("findings from before the change", { timeout: 30000 }, () => {
+  const agent = async () => (await command("check", "--include-untracked", "--format", "agent")).out;
+  const stop = () => hook(Readable.from([JSON.stringify({ cwd: root })]), root);
+  const commit = () => { git("add", "."); git("commit", "-m", "next"); };
+
+  it("leaves them out for agents, says so, and keeps them elsewhere", async () => {
+    put("app/api/orders/route.ts", "export async function GET() {}\n");
+    put("client/orders.ts", 'export const place = () => fetch("/api/orders", { method: "POST" });\n');
+    commit();
+    put("src/pay.ts", "// Lines move.\nexport const pay = 1;\n");
+    const out = await agent();
+    expect(out).not.toContain("API_METHOD_001");
+    expect(out).toContain("NOTE 1 finding was there before this change and is left out.");
+    expect(await stop()).toBe("");
+    expect((await command("check")).out).toContain("POST /api/orders is not handled by the route");
+  });
+
+  it("does not let many older findings hide a new one", async () => {
+    put("app/api/orders/route.ts", "export async function GET() {}\n");
+    for (let i = 10; i < 40; i++) put(`client/old${i}.ts`, 'export const place = () => fetch("/api/orders", { method: "POST" });\n');
+    commit();
+    rmSync(join(root, "client/old10.ts"));
+    put("client/zz-new.ts", 'export const drop = () => fetch("/api/orders", { method: "DELETE" });\n');
+    const out = await agent();
+    expect(out.match(/API_METHOD_001/g)).toHaveLength(1);
+    expect(out).toContain("DELETE /api/orders");
+    expect(out).toContain("NOTE 29 findings were there");
+    // More new findings than fit are counted.
+    for (let i = 10; i < 40; i++) put(`client/new${i}.ts`, 'export const drop = () => fetch("/api/orders", { method: "DELETE" });\n');
+    const many = await agent();
+    expect(many.match(/^FIX/gm)).toHaveLength(20);
+    expect(many).toMatch(/\d+ more findings not shown/);
+  });
+
+  it("still reports a caller that did not change when its route does", async () => {
+    put("app/api/orders/route.ts", "export async function GET() {}\n");
+    put("client/orders.ts", 'export const list = () => fetch("/api/orders", { method: "GET" });\n');
+    commit();
+    put("app/api/orders/route.ts", "export async function PUT() {}\n");
+    expect(await agent()).toContain("FIX high API_METHOD_001");
+    expect(await stop()).toContain("GET /api/orders");
+    rmSync(join(root, "app/api/orders/route.ts"));
+    expect(await agent()).toContain("FIX medium API_ROUTE_001");
+  });
+});
+
 describe("nodedots init --agents", { timeout: 30000 }, () => {
   it("adds AGENTS.md when it finds no agent, and does nothing the second time", async () => {
     expect((await command("init", "--agents")).out).toContain("created  AGENTS.md");

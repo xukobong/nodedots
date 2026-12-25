@@ -108,7 +108,7 @@ export const rules: RuleDoc[] = [
       finding: { severity: "high", state: "CONFLICTING", title: "Option list and Role enum disagree" },
     },
     fix: ["Add the missing value to the list, or remove the one the schema rejects.", "Where you can, build the list from the generated Prisma enum so the two can't drift."],
-    limits: ["A list that leaves a value out on purpose is reported too.", "An unrelated list that happens to share a word with an enum can be reported."],
+    limits: ["A list that leaves a value out on purpose is reported too, with medium confidence.", "An unrelated list that happens to share a word with an enum can be reported."],
   },
   {
     id: "ENV_EXAMPLE_001",
