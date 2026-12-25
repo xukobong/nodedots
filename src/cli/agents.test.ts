@@ -137,6 +137,23 @@ describe("findings from before the change", { timeout: 30000 }, () => {
     expect((await command("check")).out).toContain("POST /api/orders is not handled by the route");
   });
 
+  it("does not let many older findings hide a new one", async () => {
+    put("app/api/orders/route.ts", "export async function GET() {}\n");
+    for (let i = 10; i < 40; i++) put(`client/old${i}.ts`, 'export const place = () => fetch("/api/orders", { method: "POST" });\n');
+    commit();
+    rmSync(join(root, "client/old10.ts"));
+    put("client/zz-new.ts", 'export const drop = () => fetch("/api/orders", { method: "DELETE" });\n');
+    const out = await agent();
+    expect(out.match(/API_METHOD_001/g)).toHaveLength(1);
+    expect(out).toContain("DELETE /api/orders");
+    expect(out).toContain("NOTE 29 findings were there");
+    // More new findings than fit are counted.
+    for (let i = 10; i < 40; i++) put(`client/new${i}.ts`, 'export const drop = () => fetch("/api/orders", { method: "DELETE" });\n');
+    const many = await agent();
+    expect(many.match(/^FIX/gm)).toHaveLength(20);
+    expect(many).toMatch(/\d+ more findings not shown/);
+  });
+
   it("still reports a caller that did not change when its route does", async () => {
     put("app/api/orders/route.ts", "export async function GET() {}\n");
     put("client/orders.ts", 'export const list = () => fetch("/api/orders", { method: "GET" });\n');

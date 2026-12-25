@@ -54,6 +54,8 @@ export interface AnalyzeOptions {
    * explicit providers (including a keyed LLM) for model inference.
    */
   enrichment?: EnrichmentProvider[] | false;
+  /** How many findings to publish. Defaults to 20; the rest are counted in the coverage. */
+  maxFindings?: number;
   onStage?: (stage:"mapping"|"checking"|"preparing") => Promise<void>;
 }
 
@@ -377,5 +379,5 @@ export async function analyze(input: AnalysisInput, options: AnalyzeOptions = {}
 
   // 7–9. Dedupe, rank, publish, checklist.
   await options.onStage?.("preparing");
-  return assembleReport({ changed, affected, findings, unknown, coverage }).report;
+  return assembleReport({ changed, affected, findings, unknown, coverage, limit: options.maxFindings }).report;
 }

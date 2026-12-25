@@ -6,6 +6,7 @@
  * Paths, names and URLs come from the analyzed repository, so every value is
  * kept on one indented line and cannot pose as a FIX or STATUS line.
  */
+import { MAX_PUBLISHED_FINDINGS } from "@nodedots/engine/eligibility";
 import type { Finding, ImpactReport } from "@nodedots/engine/types";
 import { findings } from "@/workspace/model";
 import type { RenderMetadata, RenderPolicy } from "./render";
@@ -65,6 +66,7 @@ function capped(lines: string[]): string[] {
 export function renderHighFixes(report: ImpactReport, older: ReadonlySet<Finding> = new Set()): string {
   return findings(report)
     .filter((item) => !older.has(item) && agentLabel(item) === "FIX" && item.severity === "high")
+    .slice(0, MAX_PUBLISHED_FINDINGS)
     .flatMap((item) => block(item, "FIX"))
     .join("\n");
 }
@@ -76,7 +78,8 @@ export function renderAgent(report: ImpactReport, metadata: RenderMetadata & { i
   const exit = policy.exitCode === 1 ? ` Exit 1: --fail-on ${policy.failOn}.` : policy.exitCode === 3 ? " Exit 3: --require-full." : "";
   if (metadata.selectedChanges === 0) return `STATUS nothing checked: no changes against the base. For committed work, add --base REF.${untracked}${exit}\n`;
 
-  const items = findings(report).filter((item) => !older.has(item));
+  const mine = findings(report).filter((item) => !older.has(item));
+  const items = mine.slice(0, MAX_PUBLISHED_FINDINGS);
   const fix = items.filter((item) => agentLabel(item) === "FIX");
   const review = items.filter((item) => agentLabel(item) === "REVIEW");
   const unknown = [
@@ -90,7 +93,7 @@ export function renderAgent(report: ImpactReport, metadata: RenderMetadata & { i
   if (context.length > 0) lines.push(...context, "");
   if (older.size > 0) lines.push(`NOTE ${count(older.size, "finding was", "findings were")} there before this change and ${older.size === 1 ? "is" : "are"} left out. Use --format json for ${older.size === 1 ? "it" : "them"}.`, "");
 
-  const withheld = Math.max(0, coverage.totalCandidates - coverage.publishedFindings);
+  const withheld = mine.length - items.length + Math.max(0, coverage.totalCandidates - coverage.publishedFindings);
   const scope = [
     ...(coverage.completeness === "full" ? ["full coverage"] : coverage.completeness === "partial" ? ["partial coverage"] : ["none of the changed files could be checked"]),
     ...(skipped.length > 0 ? [`${count(skipped.length, "file")} skipped`] : []),
