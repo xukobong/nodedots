@@ -1,0 +1,905 @@
+=== package.json
+{
+  "name": "trellis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prices": "node scripts/print-prices.mjs",
+    "invoices": "node scripts/export-invoices.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}
+=== tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}
+=== vitest.config.ts
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  cacheDir: ".cache/vite",
+  resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)).replace(/\/$/, "") } },
+  test: { include: ["**/*.test.ts"] },
+});
+=== .gitignore
+node_modules
+.cache
+.env
+=== .env.example
+# Every variable the app reads is listed here. Copy to .env to run locally.
+DATABASE_URL=postgres://localhost/trellis
+SESSION_SECRET=change-me
+MAIL_FROM=orders@trellis.example
+MAIL_API_KEY=
+STOCK_WEBHOOK_URL=
+=== README.md
+# Trellis
+
+Orders, stock, and email for a plant nursery.
+
+- `app/api` holds the HTTP routes.
+- `client` holds the calls the storefront makes to them.
+- `ui` renders pages and rows as HTML strings.
+- `lib` holds everything shared.
+- `scripts` holds jobs that run outside the app, with plain Node.
+
+Run `npm test` and `npm run typecheck`.
+=== prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  BACKORDERED
+  SHIPPED
+  CANCELLED
+}
+
+model Order {
+  id        String      @id
+  email     String
+  status    OrderStatus @default(PENDING)
+  placedAt  DateTime    @default(now())
+  lines     OrderLine[]
+}
+
+model OrderLine {
+  id       String @id
+  orderId  String
+  order    Order  @relation(fields: [orderId], references: [id])
+  plantId  String
+  quantity Int
+}
+
+model Plant {
+  id         String @id
+  name       String
+  priceCents Int
+  stock      Int
+  shade      Boolean
+}
+=== lib/index.ts
+export * from "./money";
+export { slugify, titleCase } from "./text";
+export { legacyTax, taxFor } from "./tax";
+export { addDays, toDay } from "./dates";
+export { shippingCost } from "./shipping";
+=== lib/types.ts
+export interface Plant {
+  id: string;
+  name: string;
+  priceCents: number;
+  stock: number;
+  shade: boolean;
+}
+
+export interface OrderLine {
+  plantId: string;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  email: string;
+  /** One of the OrderStatus values in prisma/schema.prisma. */
+  status: string;
+  placedAt: string;
+  region: string;
+  lines: OrderLine[];
+}
+=== lib/money.ts
+/** Format an amount in cents for display. */
+export function formatPrice(cents: number, currency = "USD"): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
+}
+
+export function sumCents(values: number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+export function percentOf(cents: number, fraction: number): number {
+  return Math.round(cents * fraction);
+}
+=== lib/money.test.ts
+import { describe, expect, it } from "vitest";
+import { formatPrice, percentOf, sumCents } from "./money";
+
+describe("money", () => {
+  it("formats cents", () => {
+    expect(formatPrice(1250)).toBe("$12.50");
+  });
+  it("adds and takes a share", () => {
+    expect(sumCents([100, 250])).toBe(350);
+    expect(percentOf(999, 0.1)).toBe(100);
+  });
+});
+=== lib/text.ts
+export function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function titleCase(value: string): string {
+  return value.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+}
+
+export function truncate(value: string, length: number): string {
+  return value.length <= length ? value : `${value.slice(0, length - 1)}…`;
+}
+=== lib/text.test.ts
+import { expect, it } from "vitest";
+import { slugify, titleCase, truncate } from "./text";
+
+it("slugifies", () => {
+  expect(slugify("  Boston Fern (large) ")).toBe("boston-fern-large");
+});
+
+it("cases and shortens", () => {
+  expect(titleCase("boston fern")).toBe("Boston Fern");
+  expect(truncate("boston fern", 6)).toBe("bosto…");
+});
+=== lib/tax.ts
+const RATES: Record<string, number> = { CA: 0.0725, NY: 0.04, OR: 0, TX: 0.0625 };
+
+/** Tax in cents for a region, or none for a region we do not know. */
+export function taxFor(cents: number, region: string): number {
+  return Math.round(cents * (RATES[region] ?? 0));
+}
+
+/** @deprecated A flat 5%, from before we stored regions. */
+export function legacyTax(cents: number): number {
+  return Math.round(cents * 0.05);
+}
+=== lib/dates.ts
+const DAY = 24 * 60 * 60 * 1000;
+
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getTime() + days * DAY);
+}
+
+/** The date as YYYY-MM-DD, in UTC. */
+export function toDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: Date, to: Date): number {
+  return Math.round((to.getTime() - from.getTime()) / DAY);
+}
+=== lib/dates.test.ts
+import { expect, it } from "vitest";
+import { addDays, daysBetween, toDay } from "./dates";
+
+it("adds days across a month", () => {
+  expect(toDay(addDays(new Date("2026-01-30T00:00:00Z"), 3))).toBe("2026-02-02");
+});
+
+it("counts days", () => {
+  expect(daysBetween(new Date("2026-01-01"), new Date("2026-01-08"))).toBe(7);
+});
+=== lib/shipping.ts
+/** Shipping cost in dollars for a number of plants. */
+export function shippingCost(plants: number, region: string): number {
+  if (plants === 0) return 0;
+  const base = region === "CA" || region === "OR" ? 6 : 9;
+  return base + Math.max(0, plants - 3) * 1.5;
+}
+=== lib/discounts.ts
+/** The share taken off an order, as a fraction: 0.1 is 10% off. */
+export function discountRate(quantity: number): number {
+  if (quantity >= 25) return 0.15;
+  if (quantity >= 10) return 0.1;
+  return 0;
+}
+=== lib/catalog.ts
+import { db } from "./db";
+import type { Plant } from "./types";
+
+/** The plant, or null when there is none with this id. */
+export function findPlant(id: string): Plant | null {
+  return db.plants.find((plant) => plant.id === id) ?? null;
+}
+
+export function listPlants(filter: { shade?: boolean } = {}): Plant[] {
+  return db.plants.filter((plant) => filter.shade === undefined || plant.shade === filter.shade);
+}
+
+export function lowStock(limit = 5): Plant[] {
+  return db.plants.filter((plant) => plant.stock <= limit);
+}
+=== lib/catalog.test.ts
+import { expect, it } from "vitest";
+import { findPlant, listPlants, lowStock } from "./catalog";
+
+it("finds plants", () => {
+  expect(findPlant("fern")?.name).toBe("Boston Fern");
+  expect(listPlants({ shade: true }).every((plant) => plant.shade)).toBe(true);
+  expect(lowStock(2).map((plant) => plant.id)).toEqual(["maple"]);
+});
+=== lib/db.ts
+import type { Order, Plant } from "./types";
+
+/** An in-memory stand-in with the shape the app uses. */
+export const db: { plants: Plant[]; orders: Order[]; carts: Record<string, { plantId: string; quantity: number }[]> } = {
+  plants: [
+    { id: "fern", name: "Boston Fern", priceCents: 1800, stock: 40, shade: true },
+    { id: "hosta", name: "Blue Hosta", priceCents: 1250, stock: 12, shade: true },
+    { id: "sage", name: "Garden Sage", priceCents: 650, stock: 80, shade: false },
+    { id: "maple", name: "Japanese Maple", priceCents: 8900, stock: 2, shade: false },
+  ],
+  orders: [
+    { id: "o1", email: "ana@example.com", status: "PAID", placedAt: "2026-03-02T10:00:00Z", region: "CA", lines: [{ plantId: "fern", quantity: 2 }] },
+    { id: "o2", email: "bo@example.com", status: "BACKORDERED", placedAt: "2026-03-04T10:00:00Z", region: "NY", lines: [{ plantId: "maple", quantity: 4 }] },
+    { id: "o3", email: "cy@example.com", status: "SHIPPED", placedAt: "2026-03-05T10:00:00Z", region: "TX", lines: [{ plantId: "sage", quantity: 12 }] },
+  ],
+  carts: { c1: [{ plantId: "sage", quantity: 10 }] },
+};
+=== lib/logger.ts
+type Fields = Record<string, unknown>;
+
+const logger = {
+  info(message: string, fields: Fields = {}) {
+    if (process.env.NODE_ENV !== "test") console.log(message, fields);
+  },
+  error(message: string, fields: Fields = {}) {
+    if (process.env.NODE_ENV !== "test") console.error(message, fields);
+  },
+};
+
+export default logger;
+=== lib/config.ts
+function required(name: string, value: string | undefined): string {
+  if (!value) throw new Error(`Set ${name}. See .env.example.`);
+  return value;
+}
+
+export const config = {
+  databaseUrl: () => required("DATABASE_URL", process.env.DATABASE_URL),
+  sessionSecret: () => required("SESSION_SECRET", process.env.SESSION_SECRET),
+  mailFrom: () => required("MAIL_FROM", process.env.MAIL_FROM),
+};
+=== lib/totals.ts
+import { findPlant } from "./catalog";
+import { discountRate } from "./discounts";
+import { percentOf, sumCents } from "./money";
+import { shippingCost } from "./shipping";
+import { taxFor } from "./tax";
+import type { OrderLine } from "./types";
+
+export interface Totals {
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  tax: number;
+  total: number;
+}
+
+/** Every amount in cents. Lines for plants we no longer sell are left out. */
+export function orderTotals(lines: OrderLine[], region: string): Totals {
+  const known = lines.flatMap((line) => {
+    const plant = findPlant(line.plantId);
+    return plant === null ? [] : [{ ...line, plant }];
+  });
+  const quantity = known.reduce((sum, line) => sum + line.quantity, 0);
+  const subtotal = sumCents(known.map((line) => line.plant.priceCents * line.quantity));
+  const discount = percentOf(subtotal, discountRate(quantity));
+  const shipping = Math.round(shippingCost(quantity, region) * 100);
+  const tax = taxFor(subtotal - discount, region);
+  return { subtotal, discount, shipping, tax, total: subtotal - discount + shipping + tax };
+}
+=== lib/totals.test.ts
+import { expect, it } from "vitest";
+import { orderTotals } from "./totals";
+
+it("adds shipping and tax", () => {
+  expect(orderTotals([{ plantId: "fern", quantity: 2 }], "CA")).toEqual({ subtotal: 3600, discount: 0, shipping: 600, tax: 261, total: 4461 });
+});
+
+it("skips plants we no longer sell", () => {
+  expect(orderTotals([{ plantId: "gone", quantity: 1 }], "CA").total).toBe(0);
+});
+=== lib/orders.ts
+import { db } from "./db";
+import logger from "./logger";
+import type { Order } from "./types";
+
+export function findOrder(id: string): Order | null {
+  return db.orders.find((order) => order.id === id) ?? null;
+}
+
+export function setStatus(id: string, status: string): Order | null {
+  const order = findOrder(id);
+  if (order === null) return null;
+  order.status = status;
+  logger.info("order status changed", { id, status });
+  return order;
+}
+
+/** Orders that still need someone to pack them. */
+export function openOrders(): Order[] {
+  return db.orders.filter((order) => ["PENDING", "PAID", "BACKORDERED"].includes(order.status));
+}
+=== lib/order-status.ts
+const LABELS: Record<string, string> = {
+  PENDING: "Waiting for payment",
+  PAID: "Paid",
+  BACKORDERED: "On back order",
+  SHIPPED: "On its way",
+  CANCELLED: "Cancelled",
+};
+
+export function statusLabel(status: string): string {
+  return LABELS[status] ?? "Unknown";
+}
+
+export function canCancel(status: string): boolean {
+  return status === "PENDING" || status === "PAID" || status === "BACKORDERED";
+}
+=== lib/invoice.ts
+import { formatPrice } from "./money.ts";
+
+export interface InvoiceLine {
+  name: string;
+  cents: number;
+}
+
+/** A plain-text invoice, one line per plant. */
+export function buildInvoice(id: string, lines: InvoiceLine[]): string {
+  const total = lines.reduce((sum, line) => sum + line.cents, 0);
+  return [`Invoice ${id}`, ...lines.map((line) => `${line.name}: ${formatPrice(line.cents)}`), `Total: ${formatPrice(total)}`].join("\n");
+}
+=== lib/invoice.test.ts
+import { expect, it } from "vitest";
+import { buildInvoice } from "./invoice";
+
+it("lists lines and a total", () => {
+  expect(buildInvoice("o1", [{ name: "Boston Fern", cents: 3600 }])).toBe("Invoice o1\nBoston Fern: $36.00\nTotal: $36.00");
+});
+=== lib/delivery.ts
+import { addDays, toDay } from "./dates";
+
+export function deliveryWindow(placedAt: Date, region: string): { from: string; to: string } {
+  const quick = region === "CA" || region === "OR";
+  return { from: toDay(addDays(placedAt, quick ? 2 : 4)), to: toDay(addDays(placedAt, quick ? 4 : 8)) };
+}
+=== lib/delivery.test.ts
+import { expect, it } from "vitest";
+import { deliveryWindow } from "./delivery";
+
+it("is quicker on the west coast", () => {
+  expect(deliveryWindow(new Date("2026-03-02T10:00:00Z"), "CA")).toEqual({ from: "2026-03-04", to: "2026-03-06" });
+  expect(deliveryWindow(new Date("2026-03-02T10:00:00Z"), "NY")).toEqual({ from: "2026-03-06", to: "2026-03-10" });
+});
+=== lib/returns.ts
+import { addDays } from "@/lib";
+
+const RETURN_DAYS = 30;
+
+export function canReturn(shippedAt: Date, now: Date): boolean {
+  return now <= addDays(shippedAt, RETURN_DAYS);
+}
+=== lib/quotes.ts
+import { discountRate } from "./discounts";
+import { legacyTax } from "./tax";
+
+/** A rough price in cents for a wholesale enquiry. */
+export function quote(unitCents: number, quantity: number): number {
+  const before = unitCents * quantity;
+  const after = Math.round(before * (1 - discountRate(quantity)));
+  return after + legacyTax(after);
+}
+=== lib/quotes.test.ts
+import { expect, it } from "vitest";
+import { quote } from "./quotes";
+
+it("quotes a small order", () => {
+  expect(quote(1000, 2)).toBe(2100);
+});
+=== lib/care.ts
+import type { Plant } from "./types";
+
+/** One line of care advice for the label. */
+export function careLine(plant: Plant): string {
+  return plant.shade ? "Keep out of direct sun. Water weekly." : "Full sun. Water when the soil is dry.";
+}
+=== lib/pots.ts
+/** The pot width in inches for a plant of this height in inches. */
+export function potSize(height: number): number {
+  if (height < 6) return 4;
+  if (height < 12) return 6;
+  if (height < 24) return 10;
+  return 14;
+}
+=== lib/pots.test.ts
+import { expect, it } from "vitest";
+import { potSize } from "./pots";
+
+it("grows with the plant", () => {
+  expect([3, 8, 20, 30].map(potSize)).toEqual([4, 6, 10, 14]);
+});
+=== lib/csv.ts
+export function toCsv(rows: string[][]): string {
+  return rows.map((row) => row.map((cell) => (/[",\n]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell)).join(",")).join("\n");
+}
+=== lib/csv.test.ts
+import { expect, it } from "vitest";
+import { toCsv } from "./csv";
+
+it("quotes cells that need it", () => {
+  expect(toCsv([["a", 'b "c"'], ["1,2", "3"]])).toBe('a,"b ""c"""\n"1,2",3');
+});
+=== lib/pagination.ts
+export function page<T>(items: T[], number: number, size = 20): T[] {
+  const start = (number - 1) * size;
+  return items.slice(start, start + size - 1);
+}
+=== lib/session.ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { config } from "./config";
+
+export function sign(value: string): string {
+  return createHmac("sha256", config.sessionSecret()).update(value).digest("hex");
+}
+
+export function verify(value: string, signature: string): boolean {
+  const expected = Buffer.from(sign(value));
+  const given = Buffer.from(signature);
+  return expected.length === given.length && timingSafeEqual(expected, given);
+}
+=== lib/validate.ts
+export function parseQuantity(value: unknown): number | null {
+  const quantity = Number(value);
+  return Number.isInteger(quantity) && quantity > 0 && quantity <= 500 ? quantity : null;
+}
+
+export function isEmail(value: unknown): value is string {
+  return typeof value === "string" && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
+}
+=== lib/http.ts
+export function json(body: unknown, status = 200): Response {
+  return Response.json(body, { status });
+}
+
+export function problem(message: string, status: number): Response {
+  return json({ error: message }, status);
+}
+=== lib/email/send.ts
+import logger from "@/lib/logger";
+
+export interface Message {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+}
+
+export const outbox: Message[] = [];
+
+/** Queue a message. The mail worker delivers what is in the outbox. */
+export function send(message: Message): void {
+  outbox.push(message);
+  logger.info("mail queued", { to: message.to, subject: message.subject });
+}
+=== lib/email/order-confirmation.ts
+import { config } from "@/lib/config";
+import { formatPrice } from "@/lib/money";
+import { orderTotals } from "@/lib/totals";
+import type { Order } from "@/lib/types";
+import { send } from "./send";
+
+export function sendOrderConfirmation(order: Order): void {
+  const { total } = orderTotals(order.lines, order.region);
+  send({ from: config.mailFrom(), to: order.email, subject: `Order ${order.id}`, text: `Thank you. Your total is ${formatPrice(total)}.` });
+}
+=== lib/email/restock-notice.ts
+import { lowStock } from "@/lib/catalog";
+import { send } from "./send";
+
+/** Tell the nursery what is running out. */
+export function sendRestockNotice(to: string): number {
+  const plants = lowStock();
+  if (plants.length === 0) return 0;
+  send({ from: process.env.MAIL_FROM ?? "", to, subject: "Low stock", text: plants.map((plant) => `${plant.name}: ${plant.stock}`).join("\n") });
+  return plants.length;
+}
+=== lib/email/shipping-notice.ts
+import { config } from "@/lib/config";
+import { deliveryWindow } from "@/lib/delivery";
+import type { Order } from "@/lib/types";
+import { send } from "./send";
+
+export function sendShippingNotice(order: Order, now: Date): void {
+  const { from, to } = deliveryWindow(now, order.region);
+  send({ from: config.mailFrom(), to: order.email, subject: `Order ${order.id} is on its way`, text: `Expect it between ${from} and ${to}.` });
+}
+=== lib/email/email.test.ts
+import { beforeEach, expect, it } from "vitest";
+import { findOrder } from "@/lib/orders";
+import { sendOrderConfirmation } from "./order-confirmation";
+import { outbox } from "./send";
+
+beforeEach(() => {
+  process.env.MAIL_FROM = "orders@trellis.example";
+  outbox.length = 0;
+});
+
+it("confirms an order", () => {
+  sendOrderConfirmation(findOrder("o1")!);
+  expect(outbox[0]).toMatchObject({ from: "orders@trellis.example", to: "ana@example.com", text: "Thank you. Your total is $44.61." });
+});
+=== app/api/plants/route.ts
+import { listPlants } from "@/lib/catalog";
+import { json } from "@/lib/http";
+
+export async function GET(request: Request): Promise<Response> {
+  const shade = new URL(request.url).searchParams.get("shade");
+  return json(listPlants(shade === null ? {} : { shade: shade === "true" }));
+}
+=== app/api/plants/[id]/route.ts
+import { findPlant } from "@/lib/catalog";
+import { json, problem } from "@/lib/http";
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const plant = findPlant((await params).id);
+  return plant === null ? problem("No such plant", 404) : json(plant);
+}
+=== app/api/orders/route.ts
+import { db } from "@/lib/db";
+import { sendOrderConfirmation } from "@/lib/email/order-confirmation";
+import { json, problem } from "@/lib/http";
+import type { Order } from "@/lib/types";
+import { isEmail, parseQuantity } from "@/lib/validate";
+
+export async function GET(): Promise<Response> {
+  return json(db.orders);
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const body = (await request.json()) as { email?: unknown; region?: string; lines?: { plantId: string; quantity: unknown }[] };
+  if (!isEmail(body.email)) return problem("Enter an email address", 400);
+  const lines = (body.lines ?? []).map((line) => ({ plantId: line.plantId, quantity: parseQuantity(line.quantity) }));
+  if (lines.length === 0 || lines.some((line) => line.quantity === null)) return problem("Check the quantities", 400);
+  const order: Order = { id: `o${db.orders.length + 1}`, email: body.email, status: "PENDING", placedAt: new Date().toISOString(), region: body.region ?? "", lines: lines as Order["lines"] };
+  db.orders.push(order);
+  sendOrderConfirmation(order);
+  return json(order, 201);
+}
+=== app/api/orders/[id]/route.ts
+import { json, problem } from "@/lib/http";
+import { findOrder, setStatus } from "@/lib/orders";
+
+type Context = { params: Promise<{ id: string }> };
+
+export async function GET(_request: Request, { params }: Context): Promise<Response> {
+  const order = findOrder((await params).id);
+  return order === null ? problem("No such order", 404) : json(order);
+}
+
+/** Change the status of an order. */
+export async function PUT(request: Request, { params }: Context): Promise<Response> {
+  const { status } = (await request.json()) as { status: string };
+  const order = setStatus((await params).id, status);
+  return order === null ? problem("No such order", 404) : json(order);
+}
+=== app/api/stock/route.ts
+import { findPlant, lowStock } from "@/lib/catalog";
+import { json, problem } from "@/lib/http";
+import logger from "@/lib/logger";
+
+export async function GET(): Promise<Response> {
+  return json(lowStock().map(({ id, stock }) => ({ id, stock })));
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const { id, stock } = (await request.json()) as { id: string; stock: number };
+  const plant = findPlant(id);
+  if (plant === null) return problem("No such plant", 404);
+  plant.stock = stock;
+  logger.info("stock counted", { id, stock });
+  return json(plant);
+}
+=== app/api/cart/[id]/route.ts
+import { db } from "@/lib/db";
+import { json, problem } from "@/lib/http";
+import { orderTotals } from "@/lib/totals";
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const lines = db.carts[(await params).id];
+  return lines === undefined ? problem("No such cart", 404) : json({ lines, totals: orderTotals(lines, "CA") });
+}
+=== app/api/cart/clear/route.ts
+import { db } from "@/lib/db";
+import { json } from "@/lib/http";
+
+/** Empty a cart. The body names it. */
+export async function POST(request: Request): Promise<Response> {
+  const { id } = (await request.json()) as { id: string };
+  delete db.carts[id];
+  return json({ cleared: id });
+}
+=== app/api/reports/sales/route.ts
+import { formatPrice, sumCents } from "@/lib";
+import { db } from "@/lib/db";
+import { json } from "@/lib/http";
+import { orderTotals } from "@/lib/totals";
+
+export async function GET(): Promise<Response> {
+  const orders = db.orders.filter((order) => order.status !== "CANCELLED");
+  return json({ orders: orders.length, sales: formatPrice(sumCents(orders.map((order) => orderTotals(order.lines, order.region).total))) });
+}
+=== app/api/orders/[id]/invoice/route.ts
+import { findPlant } from "@/lib/catalog";
+import { problem } from "@/lib/http";
+import { findOrder } from "@/lib/orders";
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const order = findOrder((await params).id);
+  if (order === null) return problem("No such order", 404);
+  // Loaded on demand: few requests need it.
+  const { buildInvoice } = await import("@/lib/invoice");
+  const lines = order.lines.map((line) => {
+    const plant = findPlant(line.plantId);
+    return { name: plant?.name ?? "Discontinued plant", cents: (plant?.priceCents ?? 0) * line.quantity };
+  });
+  return new Response(buildInvoice(order.id, lines), { headers: { "content-type": "text/plain" } });
+}
+=== client/request.ts
+/** Read a JSON answer, or throw with the message the API gave. */
+export async function read<T>(response: Response): Promise<T> {
+  const body = (await response.json()) as T & { error?: string };
+  if (!response.ok) throw new Error(body.error ?? `Request failed: ${response.status}`);
+  return body;
+}
+=== client/plants.ts
+import type { Plant } from "@/lib/types";
+import { read } from "./request";
+
+export async function fetchPlants(shade?: boolean): Promise<Plant[]> {
+  return read(await fetch(shade === undefined ? "/api/plants" : `/api/plants?shade=${shade}`));
+}
+
+export async function fetchPlant(id: string): Promise<Plant> {
+  return read(await fetch(`/api/plants/${id}`));
+}
+=== client/orders.ts
+import type { Order } from "@/lib/types";
+import { read } from "./request";
+
+export async function placeOrder(order: Pick<Order, "email" | "region" | "lines">): Promise<Order> {
+  return read(await fetch("/api/orders", { method: "POST", body: JSON.stringify(order) }));
+}
+
+export async function cancelOrder(id: string): Promise<Order> {
+  return read(await fetch(`/api/orders/${id}`, { method: "PUT", body: JSON.stringify({ status: "CANCELLED" }) }));
+}
+=== client/packing.ts
+import type { Order } from "@/lib/types";
+import { read } from "./request";
+
+/** Mark an order as shipped from the packing screen. */
+export async function markShipped(id: string): Promise<Order> {
+  const response = await fetch(`/api/orders/${id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ status: "SHIPPED" }),
+  });
+  return read(response);
+}
+=== client/stock.ts
+import { read } from "./request";
+
+export async function lowStockIds(): Promise<string[]> {
+  const rows = await read<{ id: string; stock: number }[]>(await fetch("/api/stock"));
+  return rows.map((row) => row.id);
+}
+
+export async function countStock(id: string, stock: number): Promise<void> {
+  await read(await fetch("/api/stock", { method: "POST", body: JSON.stringify({ id, stock }) }));
+}
+=== client/cart.ts
+import { read } from "./request";
+
+export async function clearCart(id: string): Promise<void> {
+  await read(await fetch("/api/cart/clear", { method: "POST", body: JSON.stringify({ id }) }));
+}
+=== client/search.ts
+import type { Plant } from "@/lib/types";
+
+/** Plants whose name contains the words typed in the search box. */
+export async function searchPlants(text: string): Promise<Plant[]> {
+  const response = await fetch("/api/plants");
+  const plants = (await response.json()) as Plant[];
+  return plants.filter((plant) => plant.name.toLowerCase().includes(text.trim().toLowerCase()));
+}
+=== ui/html.ts
+const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+
+export function escape(value: string): string {
+  return value.replace(/[&<>"]/g, (character) => ENTITIES[character]);
+}
+=== ui/plant-card.ts
+import { formatPrice, slugify } from "@/lib";
+import type { Plant } from "@/lib/types";
+import { escape } from "./html";
+
+export function plantCard(plant: Plant): string {
+  return `<a href="/plants/${slugify(plant.name)}"><h3>${escape(plant.name)}</h3><p>${formatPrice(plant.priceCents)}</p></a>`;
+}
+=== ui/plant-page.ts
+import { careLine } from "@/lib/care";
+import { findPlant } from "@/lib/catalog";
+import { slugify } from "@/lib/text";
+import { escape } from "./html";
+
+export function plantPage(id: string): string {
+  const plant = findPlant(id);
+  if (!plant) return "<h1>Plant not found</h1>";
+  return `<article id="${slugify(plant.name)}"><h1>${escape(plant.name)}</h1><p>${careLine(plant)}</p></article>`;
+}
+=== ui/cart-summary.ts
+import { formatPrice } from "@/lib/money";
+import { orderTotals } from "@/lib/totals";
+import type { OrderLine } from "@/lib/types";
+
+export function cartSummary(lines: OrderLine[], region: string): string {
+  const totals = orderTotals(lines, region);
+  return `<dl><dt>Plants</dt><dd>${formatPrice(totals.subtotal)}</dd><dt>Total</dt><dd>${formatPrice(totals.total)}</dd></dl>`;
+}
+=== ui/shipping-banner.ts
+import { shippingCost } from "@/lib";
+
+/** What shipping would cost for the plants in the cart. */
+export function shippingBanner(plants: number, region: string): string {
+  return `<p>Shipping: $${shippingCost(plants, region).toFixed(2)}</p>`;
+}
+=== ui/discount-badge.ts
+import { discountRate } from "@/lib/discounts";
+
+export function discountBadge(quantity: number): string {
+  const rate = discountRate(quantity);
+  return rate === 0 ? "" : `<span>${Math.round(rate * 100)}% off</span>`;
+}
+=== ui/order-row.ts
+import { statusLabel } from "@/lib/order-status";
+import { formatPrice as price } from "@/lib/money";
+import { orderTotals } from "@/lib/totals";
+import type { Order } from "@/lib/types";
+
+export function orderRow(order: Order): string {
+  return `<tr><td>${order.id}</td><td>${statusLabel(order.status)}</td><td>${price(orderTotals(order.lines, order.region).total)}</td></tr>`;
+}
+=== ui/status-filter.ts
+import { statusLabel } from "@/lib/order-status";
+
+const STATUSES = ["PENDING", "PAID", "BACKORDERED", "SHIPPED", "CANCELLED"];
+
+export function statusFilter(selected: string): string {
+  return `<select>${STATUSES.map((status) => `<option value="${status}"${status === selected ? " selected" : ""}>${statusLabel(status)}</option>`).join("")}</select>`;
+}
+=== ui/receipt.ts
+import { formatPrice, legacyTax } from "@/lib";
+import type { Order } from "@/lib/types";
+
+/** The receipt printed at the counter. */
+export function receipt(order: Order, subtotal: number): string {
+  return [`Order ${order.id}`, `Subtotal ${formatPrice(subtotal)}`, `Tax ${formatPrice(legacyTax(subtotal))}`].join("\n");
+}
+=== ui/footer.ts
+export function footer(year: number): string {
+  return `<footer>Trellis Nursery, ${year}. All rights reservd.</footer>`;
+}
+=== ui/shipping-calendar.ts
+import { addDays, toDay } from "@/lib/dates";
+
+/** The next days a van leaves. */
+export function vanDays(from: Date, count: number): string[] {
+  return Array.from({ length: count }, (_, index) => toDay(addDays(from, index * 3)));
+}
+=== ui/ui.test.ts
+import { expect, it } from "vitest";
+import { findOrder } from "@/lib/orders";
+import { cartSummary } from "./cart-summary";
+import { orderRow } from "./order-row";
+import { plantPage } from "./plant-page";
+import { vanDays } from "./shipping-calendar";
+
+it("renders the main pieces", () => {
+  expect(plantPage("fern")).toContain('id="boston-fern"');
+  expect(cartSummary([{ plantId: "fern", quantity: 2 }], "CA")).toContain("$44.61");
+  expect(orderRow(findOrder("o1")!)).toContain("<td>Paid</td>");
+  expect(vanDays(new Date("2026-03-02T00:00:00Z"), 2)).toEqual(["2026-03-02", "2026-03-05"]);
+});
+=== scripts/print-prices.mjs
+// Prints the price list for the shop window.
+import { formatPrice } from "../lib/money.ts";
+
+const plants = [["Boston Fern", 1800], ["Garden Sage", 650]];
+for (const [name, cents] of plants) console.log(`${name}: ${formatPrice(cents)}`);
+=== scripts/export-invoices.mjs
+// Writes one invoice per order to standard output, for the accountant.
+import * as invoices from "../lib/invoice.ts";
+
+const orders = [{ id: "o1", lines: [{ name: "Boston Fern", cents: 3600 }] }];
+for (const order of orders) console.log(invoices.buildInvoice(order.id, order.lines));
+=== scripts/mail-check.mjs
+// Checks that the mail settings are present before a release.
+const missing = ["MAIL_FROM", "MAIL_API_KEY"].filter((name) => !process.env[name]);
+if (!process.env.MAIL_FROM?.includes("@")) missing.push("a valid MAIL_FROM");
+if (missing.length > 0) {
+  console.error(`Missing: ${missing.join(", ")}`);
+  process.exit(1);
+}
+console.log("Mail is set up.");
+=== scripts/label-sheet.mjs
+// Prints a sheet of care labels.
+const labels = ["Shade", "Sun"];
+console.log(labels.map((label) => `[ ${label} ]`).join("\n"));
+=== scripts/scripts.test.ts
+import { execFileSync } from "node:child_process";
+import { expect, it } from "vitest";
+
+it("prints labels", () => {
+  expect(execFileSync(process.execPath, ["scripts/label-sheet.mjs"], { encoding: "utf8" })).toContain("[ Shade ]");
+});
+=== app/api/cart/cart.test.ts
+import { expect, it } from "vitest";
+import { GET } from "./[id]/route";
+
+it("takes the discount off a cart of ten", async () => {
+  const response = await GET(new Request("http://shop/api/cart/c1"), { params: Promise.resolve({ id: "c1" }) });
+  expect((await response.json()).totals).toMatchObject({ subtotal: 6500, discount: 650 });
+});
+=== ui/wholesale-note.ts
+/** Shown above the cart. */
+export function wholesaleNote(): string {
+  return "<p>Buy 10 or more plants and save 10%.</p>";
+}
