@@ -53,10 +53,12 @@ export function assembleReport(input: {
   findings: Finding[];
   unknown: UnknownItem[];
   coverage: Coverage;
+  /** How many findings to publish. */
+  limit?: number;
 }): AssembledReport {
   const unique = dedupeFindings(input.findings);
   const ranked = rankFindings(unique);
-  const published = ranked.slice(0, MAX_PUBLISHED_FINDINGS);
+  const published = ranked.slice(0, input.limit ?? MAX_PUBLISHED_FINDINGS);
 
   const missing = published.filter((finding) => finding.state === "MISSING" && finding.facet !== "UNTESTED");
   const conflicting = published.filter((finding) => finding.state === "CONFLICTING");

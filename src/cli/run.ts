@@ -49,7 +49,7 @@ export async function run(args: string[], cwd: string, stdout: (text: string) =>
                 stdout(output);
             return 0;
         }
-        const options = parseOptions(args, cwd), { report, metadata } = await check(options);
+        const options = parseOptions(args, cwd), { report, metadata, older } = await check(options);
         const code = exitCode(report, options), result = { ...metadata, cliVersion: version, advisory: true, exitCode: code, report };
         const policy = { failOn: options.failOn, requireFull: options.requireFull, exitCode: code };
         if (options.format === "json")
@@ -59,7 +59,7 @@ export async function run(args: string[], cwd: string, stdout: (text: string) =>
         else if (options.format === "github")
             stdout(renderGithub(report, metadata, policy));
         else if (options.format === "agent")
-            stdout(renderAgent(report, metadata, policy));
+            stdout(renderAgent(report, metadata, policy, older));
         else {
             const lines = [`NodeDots Pre-flight · ${metadata.mode}`, `Base: ${metadata.base} · Head: ${metadata.head}`, `${metadata.selectedChanges} selected changes · ${report.coverage.analyzedFiles} files examined · ${report.coverage.completeness} coverage`, ""];
             if (!metadata.selectedChanges)

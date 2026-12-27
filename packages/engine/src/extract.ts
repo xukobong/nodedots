@@ -1081,3 +1081,23 @@ export function matchRoute(pattern: string, url: string): boolean {
       segment.startsWith(":") || segment === urlSegments[index] || (urlSegments[index] ?? "").includes("${}"),
   );
 }
+
+/** Next.js tries a fixed segment before a parameter, and a catch-all last. */
+function specificity(pattern: string): string {
+  return pattern
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => (!segment.startsWith(":") ? "0" : /[*+]$/.test(segment) ? "2" : "1"))
+    .join("");
+}
+
+/**
+ * The routes that can answer a fetched URL. A literal URL has one answer, the
+ * most specific match. A URL with a substitution could reach any match.
+ */
+export function servingRoutes<T extends { route: string }>(routes: readonly T[], url: string): T[] {
+  const matches = routes.filter((route) => matchRoute(route.route, url));
+  if (matches.length < 2 || (url.split("?")[0] ?? url).includes("${}")) return matches;
+  const best = matches.map((route) => specificity(route.route)).sort()[0];
+  return matches.filter((route) => specificity(route.route) === best);
+}

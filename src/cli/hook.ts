@@ -23,8 +23,8 @@ export async function hook(stdin: Readable, fallbackCwd: string): Promise<string
         if (event.stop_hook_active === true)
             return "";
         const cwd = typeof event.cwd === "string" && event.cwd ? event.cwd : fallbackCwd;
-        const { report } = await check({ cwd, base: "HEAD", staged: false, includeUntracked: true, format: "agent", failOn: "none", requireFull: false });
-        const fixes = renderHighFixes(report);
+        const { report, older } = await check({ cwd, base: "HEAD", staged: false, includeUntracked: true, format: "agent", failOn: "none", requireFull: false });
+        const fixes = renderHighFixes(report, older);
         if (!fixes)
             return "";
         const reason = `NodeDots found code that the uncommitted changes break:\n\n${fixes}\nFix these, then check again with the nodedots_check tool or \`npx nodedots@0 check --include-untracked --format agent\`. If a finding is wrong, or you did not make the change, leave the code as it is and tell the user.`;

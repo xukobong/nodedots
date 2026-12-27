@@ -13,7 +13,7 @@ import {
   extractFile,
   extractRoute,
   type ExtractedFile,
-  matchRoute,
+  servingRoutes,
   parseEnvExample,
   resolvePageExtensionsForPath,
   scriptKindOf,
@@ -85,10 +85,6 @@ export interface ContextInput {
 /** Whether `fileContext` can describe this kind of file. */
 export function supportsContext(path: string): boolean {
   return scriptKindOf(path) !== null;
-}
-
-function parameters(route: string): number {
-  return route.split("/").filter((segment) => segment.startsWith(":")).length;
 }
 
 function byPath(a: { path: string; line?: number }, b: { path: string; line?: number }): number {
@@ -306,12 +302,7 @@ export function fileContext(input: ContextInput, paths: string[]): FileContext[]
     if (own === undefined) return null;
     const calledBy = [...files].flatMap(([path, file]) =>
       file.fetches.flatMap((call) => {
-        if (!matchRoute(own.route, call.url)) return [];
-        // A literal URL goes to the most specific route that matches it.
-        const moreSpecific =
-          !call.url.includes("${}") &&
-          routes.some((route) => parameters(route.route) < parameters(own.route) && matchRoute(route.route, call.url));
-        return moreSpecific ? [] : [{ path, line: call.line, method: call.method, url: call.url }];
+        return !servingRoutes(routes, call.url).includes(own) ? [] : [{ path, line: call.line, method: call.method, url: call.url }];
       }),
     );
     return { route: own.route, methods: own.methods, calledBy: calledBy.sort(byPath) };
